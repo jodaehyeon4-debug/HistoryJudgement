@@ -1,3 +1,8 @@
+const ICO=(d)=>`<svg class="ico" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICO_LOCK=ICO('<rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>');
+const ICO_LENS=ICO('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/>');
+const ICO_BOOK=ICO('<path d="M2 3.5h4.5A1.5 1.5 0 0 1 8 5v8a1.5 1.5 0 0 0-1.5-1.5H2zM14 3.5H9.5A1.5 1.5 0 0 0 8 5v8a1.5 1.5 0 0 1 1.5-1.5H14z"/>');
+const ICO_FILE=ICO('<path d="M3 2.5h6.5L13 6v7.5H3z"/><path d="M9.5 2.5V6H13"/>');
 /* ===== 등장인물: 새 인물 = 설정 한 줄 ===== */
 const CAST={
   judge:{name:'재판장 해치',kind:'haechi'},
@@ -350,7 +355,7 @@ async function doPresent(id){
     L.bonusDone=true; S.stamps=(S.stamps||0)+1; { const lg=S.log[S.log.length-1]; if(lg){ lg.ok=true; lg.bonus=true; } } track('bonus',{key:CX.T.key||'',line:CX.vis[CX.pos]+1,ev:id});
     Music.stop(0.02); Music.sting('realize'); await wait(300); await shout('objection'); showEvidence(id);
     for(const x of (L.bonus.hit||[])) await say(x[0]==='ME'?ME():x[0],x[1],x[2]);
-    hideEvidence(); toast('🔍 명탐정 도장! 숨은 모순을 하나 더 찾았어요'); await say('judge','normal','…거기까지 보았구려. [[명탐정 도장]]을 하나 찍어 주겠소. 이 말은 판결과 상관없으니 계속하시오.');
+    hideEvidence(); toast('명탐정 도장을 받았어요. 숨은 모순을 하나 더 찾았어요'); await say('judge','normal','…거기까지 보았구려. [[명탐정 도장]]을 하나 찍어 주겠소. 이 말은 판결과 상관없으니 계속하시오.');
     bgm('cross'); S.busy=false; enterCross(CX.pos); return;
   }
   await wrongPresent(card);
@@ -604,8 +609,8 @@ function talkTo(){
   S.talked=S.talked||new Set(); S.unlocked=S.unlocked||new Set();
   showNpc(np); S.busy=true;
   const list=()=>{
-    openSheet(`<h2>${esc(String(NAMES[np.who]||CAST[np.who].name).replace(/^(증인|피고|피해자) /,''))}에게 묻기</h2><p class="lead">물어볼 것을 고르세요. 🔒은 증거를 보여 줘야 열리는 이야기예요.</p>
-      <div class="choices">${np.topics.map((t,i)=>{ if(!avail(t)) return ''; const lk=t.lock&&!S.unlocked.has(t.id); return `<button class="choice${S.talked.has(t.id)?' done':''}" type="button" data-i="${i}"><span class="ck">${lk?'🔒':S.talked.has(t.id)?'✓':i+1}</span>${esc(t.t)}</button>`; }).join('')}</div>
+    openSheet(`<h2>${esc(String(NAMES[np.who]||CAST[np.who].name).replace(/^(증인|피고|피해자) /,''))}에게 묻기</h2><p class="lead">물어볼 것을 고르세요. 자물쇠 표시(${ICO_LOCK})가 붙은 이야기는 증거를 보여 줘야 열려요.</p>
+      <div class="choices">${np.topics.map((t,i)=>{ if(!avail(t)) return ''; const lk=t.lock&&!S.unlocked.has(t.id); return `<button class="choice${S.talked.has(t.id)?' done':''}" type="button" data-i="${i}"><span class="ck">${lk?ICO_LOCK:S.talked.has(t.id)?'✓':i+1}</span>${esc(t.t)}</button>`; }).join('')}</div>
       <div class="sheet-foot"><button class="abtn" type="button" data-act="tshow">증거 보여 주기 <span class="ckey">P</span></button><button class="abtn primary" type="button" data-act="tend">그만 묻기</button></div>`,true);
     onSheetClose=()=>{ hideNpc(); S.busy=false; renderInvBar(); };
     sheetCard.querySelector('[data-act=tend]').addEventListener('click',closeSheet);
@@ -644,7 +649,7 @@ function renderInvBar(){
   const lockd=r=>r.need&&!S.found.has(r.need);
   const rooms=R?`<div class="ib-rooms" role="group" aria-label="구역 이동">
       <button class="ib-arrow" type="button" data-step="-1"${ri<=0?' disabled':''} aria-label="왼쪽 구역으로 (A)"><span aria-hidden="true">◀</span><span class="ckey">A</span></button>
-      ${R.map(r=>`<button class="ib-room${invLoc.id===r.id?' on':''}${lockd(r)?' locked':''}" type="button" data-room="${r.id}" aria-pressed="${invLoc.id===r.id}">${lockd(r)?'<span aria-hidden="true">🔒</span> ':''}${esc(r.name)}</button>`).join('<span class="ib-dot" aria-hidden="true"></span>')}
+      ${R.map(r=>`<button class="ib-room${invLoc.id===r.id?' on':''}${lockd(r)?' locked':''}" type="button" data-room="${r.id}" aria-pressed="${invLoc.id===r.id}">${lockd(r)?ICO_LOCK+' ':''}${esc(r.name)}</button>`).join('<span class="ib-dot" aria-hidden="true"></span>')}
       <button class="ib-arrow" type="button" data-step="1"${ri>=R.length-1?' disabled':''} aria-label="오른쪽 구역으로 (D)"><span class="ckey">D</span><span aria-hidden="true">▶</span></button>
     </div>`:`<div class="ib-rooms ib-single">${esc(invParent?invParent.name:'')}</div>`;
   const people=np?`<div class="ib-people"><button class="ib-act talk" type="button" data-act="talk">${esc(josa(String(NAMES[np.who]||CAST[np.who].name).replace(/^(증인|피고|피해자) /,''),'와','과'))} 이야기하기<span class="ckey">T</span></button><button class="ib-act" type="button" data-act="show">증거 보여 주기<span class="ckey">P</span></button></div>`:'';
@@ -708,9 +713,9 @@ sheetEl.addEventListener('click',e=>{ if(e.target===sheetEl && sheetCloseable) c
 const dots=n=>`<span class="dots">${'●'.repeat(n)}${'○'.repeat(3-n)}</span>`;
 function recDetail(e,picked){
   return `<div class="big">${evArt(e)}</div><span class="chip">${e.type}</span> ${evChips(e)}${isUsed(e.id)?' <span class="usedmark">✕ 이미 쓴 증거 · 다시 낼 수 없어요</span>':picked?' <span class="selmark">✓ 고름</span>':''}
-    <h4>${esc(e.title)}</h4><p class="body">${esc(e.body)}</p>${S.zoomed&&S.zoomed.has(e.id)&&e.zoom?`<p class="zoomnote">🔍 ${esc(plain(e.zoom.note||e.zoom.say[e.zoom.say.length-1]))}</p>`:''}
+    <h4>${esc(e.title)}</h4><p class="body">${esc(e.body)}</p>${S.zoomed&&S.zoomed.has(e.id)&&e.zoom?`<p class="zoomnote">${ICO_LENS} ${esc(plain(e.zoom.note||e.zoom.say[e.zoom.say.length-1]))}</p>`:''}
     <p class="src">출처: ${esc(e.src)}</p><p class="rel">믿을 만한 정도 ${dots(e.trust)} ${TRUSTW[e.trust]}. ${esc(e.note)}</p>
-    <button class="abtn zoomb" type="button" data-zoom="${e.id}">🔍 확대해 보기</button>`;
+    <button class="abtn zoomb" type="button" data-zoom="${e.id}">${ICO_LENS} 확대해 보기</button>`;
 }
 /* 증거 확대: 증거 그림을 크게 보고, 확대해야만 보이는 단서(날짜 칸, 서명, 매화 얼룩)를 찾는다 */
 async function openZoom(id,back){
@@ -728,7 +733,7 @@ async function openZoom(id,back){
 function openTerms(back){
   const D=CASE_DATA[S.case], all=(D&&D.terms)||[], got=all.filter(x=>S.terms&&S.terms.has(x.w));
   openSheet(`<h2>용어 카드</h2><p class="lead">처음 나온 어려운 말을 모아 두었어요. 용어 카드는 증거가 아니라서 법정에 낼 수는 없어요.</p>
-    ${got.length?`<div class="terms">${got.map(x=>`<div class="term"><span class="term-ic" aria-hidden="true">${x.ic||'📖'}</span><b>${esc(x.w)}</b><p>${esc(x.d)}</p></div>`).join('')}</div>`:'<p>아직 모은 용어 카드가 없어요.</p>'}
+    ${got.length?`<div class="terms">${got.map(x=>`<div class="term"><span class="seal term-ic" aria-hidden="true">${esc([...x.w][0])}</span><b>${esc(x.w)}</b><p>${esc(x.d)}</p></div>`).join('')}</div>`:'<p>아직 모은 용어 카드가 없어요.</p>'}
     <div class="sheet-foot"><button class="abtn primary" type="button" data-act="tback">${back?'증거 수첩으로':'닫기'}</button></div>`,true);
   sheetCard.querySelector('[data-act=tback]').addEventListener('click',closeSheet);
   onSheetClose=back?()=>setTimeout(back,40):null;
@@ -929,7 +934,7 @@ function openJukebox(){
   const B=ASSETS.bg||{};
   const render=()=>{
     const cur=Music.current;
-    sheetCard.innerHTML=`<h2>BGM 주크박스</h2>
+    sheetCard.innerHTML=`<h2>음악 듣기</h2>
       <p class="lead">곡은 모두 이 페이지가 코드로 직접 연주합니다. 재판이 흘러가는 순서대로 놓았고, 곡마다 처음 한 마디는 장면을 여는 도입부, 4마디마다 장단 넘김이 들어갑니다.</p>
       ${Music.on?'':'<p class="mute-note">지금 소리가 꺼져 있어요. 위의 ‘소리 끔’ 단추를 눌러 켜세요.</p>'}
       <div class="jb">${TRACK_ORDER.map((id,n)=>{ const T=TRACKS[id], on=cur===id, bg=B[TRACK_SCENE[id]]; return `<button class="jb-t${on?' on':''}" type="button" data-play="${id}" aria-pressed="${on}">
@@ -1008,7 +1013,7 @@ function renderRoles(){
   const C=CASES.find(c=>c.n===CASE_SEL)||CASES[0];
   rolesEl.innerHTML=`<h2 class="roles-h">사건과 역할을 고르세요</h2>
     <label class="sid-row">신참 법관 이름표 (번호나 별명) <input id="sidIn" type="text" maxlength="12" autocomplete="off" placeholder="예) 5반 12번" value="${esc(store.get('yj-sid')||'')}"> <small>이름은 쓰지 마세요. 선생님이 기록을 모을 때만 써요.</small></label>
-    <div class="case-tabs" role="tablist">${CASES.map(c=>`<button class="case-tab${c.n===C.n?' on':''}" type="button" role="tab" aria-selected="${c.n===C.n}" data-case="${c.n}"><b>사건 ${c.n}</b>${c.t}<small>${c.d}</small><i class="yr">${c.n===1?'첫 재판 · ':''}${CASE_YEAR[c.n]||''}</i>${TEXTBOOK[c.n]?`<i class="tbp">📖 교과서 ${TEXTBOOK[c.n].pages}</i>`:''}</button>`).join('')}</div>
+    <div class="case-tabs" role="tablist">${CASES.map(c=>`<button class="case-tab${c.n===C.n?' on':''}" type="button" role="tab" aria-selected="${c.n===C.n}" data-case="${c.n}"><b>사건 ${c.n}</b>${c.t}<small>${c.d}</small><i class="yr">${c.n===1?'첫 재판 · ':''}${CASE_YEAR[c.n]||''}</i>${TEXTBOOK[c.n]?`<i class="tbp">${ICO_BOOK} 교과서 ${TEXTBOOK[c.n].pages}</i>`:''}</button>`).join('')}</div>
     <p class="roles-lead">${C.n===1?'사건 1은 검사 자리에서 해 볼 수 있어요.':C.lead||'사건 2부터는 변호인 자리도 열립니다. 같은 사건을 다른 자리에서 다시 해 보세요.'}</p>
     <div class="role-grid">${ROLES.map(r=>{ const ok=C.ready.includes(r.id), lockTxt=(C.locked&&C.locked[r.id])||'준비 중'; return `<div class="role${ok?' ready':''}${C.main===r.id?' main':''}">${ok?(C.main===r.id?'<span class="lock main">기본</span>':''):`<span class="lock">${esc(lockTxt)}</span>`}<div class="role-pic" style="--glow:${r.glow}">${rolePic(r)}</div><h3>${r.name}<span>${r.who}</span></h3><p class="goal">${r.goal}</p><p class="how">${r.how}</p>${ok?storyButtons(r):`<button class="go" type="button" disabled>${C.locked&&C.locked[r.id]?esc(C.locked[r.id])+'이에요':'기획 확인 뒤 제작'}</button>`}</div>`; }).join('')}</div>`;
   { const si=$('#sidIn'); if(si) si.addEventListener('change',()=>store.set('yj-sid',si.value.trim().slice(0,12))); }
@@ -1105,7 +1110,7 @@ stageEl.addEventListener('pointerup',endDrag); stageEl.addEventListener('pointer
 (function dust(){ let h=''; for(let i=0;i<18;i++){ const l=(i*53)%100, t=40+(i*37)%60, d=8+(i*7)%9, dl=-(i*1.3)%12; h+=`<i style="left:${l}%;top:${t}%;animation-duration:${d}s;animation-delay:${dl}s"></i>`; } $('#dust').innerHTML=h; })();
 S.trust=bellsMax(); renderSound(); renderGauge(); renderRoles(); paintMuk(); paintPapersBtn();
 setView('judge','judge','smile'); setName('guide');
-textEl.textContent='역사 법정에 오신 것을 환영합니다. 아래에서 역할을 고르세요. 글상자를 누르면 다음 말로 넘어갑니다.';
+textEl.textContent='아래에서 역할을 고르면 첫 재판이 열려요. 글상자를 누르면 다음 말로 넘어가요.';
 showTitle();
 
 if(location.hash==='#dbg') window.__dbg={setView:setView,setName:setName,titleCard:titleCard};

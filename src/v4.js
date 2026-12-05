@@ -92,7 +92,7 @@ async function filePaper(p){
   L.push(rec); L.sort((a,b)=>a.case-b.case); store.set('yj-papers',JSON.stringify(L));
   track('paper',{id:p.id,self:rec.self,plum:rec.plum});
   await say('judge','normal',p.say||'법정 서고에서 이런 종이가 나왔소. [[따로 보관하시오]]. ‘수상한 종이’ 묶음에 넣어 두겠소.');
-  toast('🗂️ 수상한 종이 묶음에 한 장이 늘었다'); paintPapersBtn();
+  toast('수상한 종이 묶음에 한 장이 늘었어요'); paintPapersBtn();
 }
 function openPapers(){
   const L=loadPapers();
@@ -189,7 +189,7 @@ function boardHTML(D,o){
       <div class="cb-meter" role="img" aria-label="끝낸 친구 ${done}명, 하는 중 ${on}명"><i class="d" style="width:${pct(done)}%"></i><i class="o" style="width:${pct(on)}%"></i></div>
       ${c?`<p class="cb-cnt">끝낸 친구 <b>${done}</b>/${N}명${on?` · 하는 중 ${on}명`:''}</p>`:'<p class="cb-cnt">아직 아무도 열지 않았어요</p>'}
       ${charges.length?(show?`<ul class="cb-vk">${vk}</ul>`:'<p class="cb-hide">판결은 모두 끝내면 보여요</p>'):''}
-      ${hasPaper&&c?`<p class="cb-paper">🗂️ 수상한 종이 <b>${c.paper.size}</b>명${!o.big&&c.paper.size?` <small>(스스로 찾음 ${c.self.size} · 매화 얼룩 ${c.plum.size})</small>`:''}</p>`:''}
+      ${hasPaper&&c?`<p class="cb-paper">${ICO_FILE} 수상한 종이 <b>${c.paper.size}</b>명${!o.big&&c.paper.size?` <small>(스스로 찾음 ${c.self.size} · 매화 얼룩 ${c.plum.size})</small>`:''}</p>`:''}
     </li>`; }).join('');
   const legend=`<div class="cb-legend"><span><i class="d"></i>끝낸 친구</span><span><i class="o"></i>하는 중</span>${Object.keys(VK).map(k=>`<span><i class="k-${k}"></i>${VK[k]}</span>`).join('')}</div>`;
   return `<div class="stats cb-stats"><div class="stat">함께한 신참 법관<b>${N}명</b></div><div class="stat">끝낸 재판<b>${tot.done}번</b></div><div class="stat">내린 판결<b>${tot.v}개</b></div><div class="stat">모은 수상한 종이<b>${tot.p}장</b></div></div>${legend}<ol class="cb-tl">${cards}</ol>`;
@@ -262,7 +262,7 @@ async function caseIntro(){ await roleCard(); await textbookCard(); await recall
 function textbookCard(){
   const T=TEXTBOOK[S.case]; if(!T) return Promise.resolve();
   return new Promise(res=>{
-    openSheet(`<h2>교과서를 펴요</h2><div class="bgcard tbcard"><span class="bg-ic" aria-hidden="true">📖</span><div><p class="tb-where"><b>${TB_BOOK} ${esc(T.pages)}</b><br><small>${esc(T.unit)} · 「${esc(T.topic)}」</small></p><p>${esc(T.book)}</p></div></div><p class="lead">재판에서는 교과서에 짧게 나온 일을 증거로 더 깊이 따져요.</p><div class="sheet-foot"><button class="abtn primary" type="button" id="sheetGo">재판 시작</button></div>`,false);
+    openSheet(`<h2>교과서를 펴요</h2><div class="bgcard tbcard"><span class="seal bg-ic" aria-hidden="true">책</span><div><p class="tb-where"><b>${TB_BOOK} ${esc(T.pages)}</b><br><small>${esc(T.unit)} · 「${esc(T.topic)}」</small></p><p>${esc(T.book)}</p></div></div><p class="lead">재판에서는 교과서에 짧게 나온 일을 증거로 더 깊이 따져요.</p><div class="sheet-foot"><button class="abtn primary" type="button" id="sheetGo">재판 시작</button></div>`,false);
     $('#sheetGo').addEventListener('click',()=>{ closeSheet(); res(); });
   });
 }
@@ -270,7 +270,7 @@ function textbookCompare(){
   const T=TEXTBOOK[S.case]; if(!T) return Promise.resolve();
   track('textbook',{pages:T.pages});
   return new Promise(res=>{
-    openSheet(`<h2>교과서와 맞대 보기</h2><div class="tbcmp"><section><h3>📖 교과서 ${esc(T.pages)}</h3><p>${esc(T.book)}</p></section><section><h3>⚖️ 재판에서 더 따진 것</h3><ul>${T.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></section></div><p class="lead">교과서를 다시 펴서, 재판에서 알게 된 것을 그 쪽 여백에 한 줄 적어 보세요.</p><div class="sheet-foot"><button class="abtn primary" type="button" id="sheetGo">다음</button></div>`,false);
+    openSheet(`<h2>교과서와 맞대 보기</h2><div class="tbcmp"><section><h3>${ICO_BOOK} 교과서 ${esc(T.pages)}</h3><p>${esc(T.book)}</p></section><section><h3>⚖️ 재판에서 더 따진 것</h3><ul>${T.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></section></div><p class="lead">교과서를 다시 펴서, 재판에서 알게 된 것을 그 쪽 여백에 한 줄 적어 보세요.</p><div class="sheet-foot"><button class="abtn primary" type="button" id="sheetGo">다음</button></div>`,false);
     $('#sheetGo').addEventListener('click',()=>{ closeSheet(); res(); });
   });
 }
@@ -280,7 +280,7 @@ function textbookTableHTML(){
 async function bgCard(day){
   const B=XD(S.case).bgCards, C=B&&B[day]; if(!C) return;
   await new Promise(res=>{
-    openSheet(`<h2>법정에 들어가기 전에</h2><div class="bgcard"><span class="bg-ic" aria-hidden="true">${C.ic||'🗺️'}</span><p>${esc(C.t)}</p></div><div class="sheet-foot"><button class="abtn primary" type="button" id="sheetGo">법정으로</button></div>`,false);
+    openSheet(`<h2>법정에 들어가기 전에</h2><div class="bgcard"><span class="seal bg-ic" aria-hidden="true">옛일</span><p>${esc(C.t)}</p></div><div class="sheet-foot"><button class="abtn primary" type="button" id="sheetGo">법정으로</button></div>`,false);
     $('#sheetGo').addEventListener('click',()=>{ closeSheet(); res(); });
   });
 }
@@ -397,7 +397,7 @@ async function caseFinale(){ const X=XD(S.case); await textbookCompare(); if(X.l
 function teaserCard(t){
   return new Promise(res=>{
     Music.sting('title');
-    openSheet(`<h2>다음 사건 예고</h2><div class="bgcard teaser"><span class="bg-ic" aria-hidden="true">🔔</span><p>${t.replace(/\[\[(.*?)\]\]/g,'<b class="kw">$1</b>')}</p></div><div class="sheet-foot"><button class="abtn primary" type="button" id="sheetGo">재판 기록 보기</button></div>`,false);
+    openSheet(`<h2>다음 사건 예고</h2><div class="bgcard teaser"><span class="seal bg-ic" aria-hidden="true">예고</span><p>${t.replace(/\[\[(.*?)\]\]/g,'<b class="kw">$1</b>')}</p></div><div class="sheet-foot"><button class="abtn primary" type="button" id="sheetGo">재판 기록 보기</button></div>`,false);
     $('#sheetGo').addEventListener('click',()=>{ closeSheet(); res(); });
   });
 }

@@ -152,7 +152,7 @@ async function d1_10(){
   await say('player','confident','다시 읽겠습니다. [[외교권을 넘긴]] 죄, [[군대를 해산]]하게 한 죄, [[조약에 서명]]한 죄, [[작위와 돈]]을 받은 죄입니다.');
   await say('judge','normal','같은 사람이 10년 사이에 [[어디로 갔는지]] 따라가 보시오.');
   await say('judge','normal','그리고 지난 재판들의 [[수상한 종이]]를 모두 증거 수첩에 넣어 두겠소.');
-  { const had=new Set(loadPapers().map(x=>x.case)); PFS.forEach(id=>S.found.add(id)); track('papers_held',{played:[...had]}); toast(`🗂️ 수상한 종이 ${PFS.length}장이 증거 수첩에 들어왔다`); }
+  { const had=new Set(loadPapers().map(x=>x.case)); PFS.forEach(id=>S.found.add(id)); track('papers_held',{played:[...had]}); toast(`수상한 종이 ${PFS.length}장이 증거 수첩에 들어왔다`); }
   await timeline('이완용의 길',[{y:'1896',t:'독립협회 위원장, 독립문'},{y:'1905',t:'을사늑약'},{y:'1907',t:'고종 퇴위, 군대 해산'},{y:'1910',t:'병합 조약'},{y:'1919',t:'3·1 운동'}],'하루씩 따라갑니다.');
   await gavel(); await titleCard('― 1일차 끝 ―','독립을 외친 사람');
   return true;

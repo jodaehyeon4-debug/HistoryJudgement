@@ -926,7 +926,7 @@ function bgm(id){ S.bgm=id; Music.play(id); }
 function openJukebox(){
   const render=()=>{
     const cur=Music.current;
-    sheetCard.innerHTML=`<h2>BGM 주크박스</h2>
+    sheetCard.innerHTML=`<h2>음악 듣기</h2>
       <p class="lead">곡은 모두 이 페이지가 코드로 직접 연주합니다. 음원 파일도, 다른 게임의 음악도 쓰지 않았습니다. 재판이 흘러가는 순서대로 놓았습니다.</p>
       ${Music.on?'':'<p class="mute-note">지금 소리가 꺼져 있어요. 위의 ‘소리 끔’ 단추를 눌러 켜세요.</p>'}
       <ol class="tracks">${TRACK_ORDER.map(id=>{ const T=TRACKS[id], on=cur===id; return `<li class="trk${on?' on':''}"><button class="abtn${on?' primary':''}" type="button" data-play="${id}" aria-pressed="${on}">${on?'■ 멈춤':'▶ 듣기'}</button><div><b>${T.title}</b><span>${T.scene}</span><small>${T.meta}</small></div></li>`; }).join('')}</ol>
@@ -985,5 +985,5 @@ document.addEventListener('keydown',e=>{
 /* ===== 첫 화면 ===== */
 renderSound(); renderGauge(); renderRoles();
 setView('witness','defendant','smug'); setName('guide');
-textEl.textContent='역사 법정에 오신 것을 환영합니다. 아래에서 역할을 고르세요. 글상자를 누르면 다음 말로 넘어갑니다.';
+textEl.textContent='아래에서 역할을 고르면 첫 재판이 열려요. 글상자를 누르면 다음 말로 넘어가요.';
 })();

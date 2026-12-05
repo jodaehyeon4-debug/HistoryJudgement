@@ -58,7 +58,7 @@ function toast(msg){ const t=$('#toast'); if(!t) return; t.hidden=true; void t.o
 function noteTerms(text){
   const D=CASE_DATA[S.case]; if(!D||!D.terms||!S.terms) return;
   const p=plain(text);
-  D.terms.forEach(x=>{ if(!S.terms.has(x.w) && p.includes(x.w)){ S.terms.add(x.w); track('term',{w:x.w}); toast(`📖 새 용어 카드: ${x.w}`); } });
+  D.terms.forEach(x=>{ if(!S.terms.has(x.w) && p.includes(x.w)){ S.terms.add(x.w); track('term',{w:x.w}); toast(`새 용어 카드: ${x.w}`); } });
 }
 
 /* ---------- 혐의 카드·용의 카드: 화면 위에 늘 띄움 ---------- */
