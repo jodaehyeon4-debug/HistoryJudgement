@@ -111,14 +111,14 @@ const TERMS3=[
 
 /* ---------- 증언 묶음 ---------- */
 /* 어부는 모든 길이와 시간을 물고기로 센다. 참고용 잉어로 재어 보면 관산성은 볼 수 없는 거리 */
-const FISH_GAG=me=>[[me,'think','잉어 서른 마리 길이요?'],['player','think','(잉어 한 마리가… 음… 계산이 안 되네.)'],[me,'normal','잉어 한 마리가 몇 자인데요?'],['fisher','angry','그야 잉어마다 다르지!'],['judge','stern','…경위, [[참고용 잉어]]를 가져오시오.'],
+const FISH_GAG=me=>[[me,'normal','잉어 서른 마리 길이요?'],[ME(),'think','(잉어 한 마리가… 음… 계산이 안 되네.)'],[me,'normal','잉어 한 마리가 몇 자인데요?'],['fisher','angry','그야 잉어마다 다르지!'],['judge','stern','…경위, [[참고용 잉어]]를 가져오시오.'],
   ['ttolbang','fish','네! 여기 있습니다! 아주 싱싱해요!'],['guide','normal','(똘방이 살아 있는 잉어를 안고 들어왔다. 잉어가 증언대에서 펄떡이더니… 해치의 얼굴에 물을 튀겼다.)'],['judge','shock','…흠. 잉어 한 마리가 한 자 남짓. 서른 마리면 [[열 걸음 남짓]]이구려.'],
   [me,'confident','관산성은 지금의 충북 옥천 근처예요. 한강 나루에서 걸어서 [[며칠]] 걸리는 곳이죠. 증인, 정말 [[직접 보셨나요]]?'],['fisher','sweat','그, 그건…'],['judge','stern','증인, 본 것과 들은 것을 나누어 증언하시오.']];
 const T3fish=()=>({key:'어부',who:'fisher',allReveal:true,wrongR:[[['fisher','angry','그건 붕어 두 마리 값어치도 안 되오!']],[['fisher','base','허허, 그걸로는 고기 한 마리도 못 낚겠구려.']],[['fisher','angry','그 증거, 강물에 던져 버리시오!']]],lines:[
   {text:'나는 이 한강 나루에서 평생 고기를 잡은 사람이오.',expr:'base',press:[['rival','normal','평생이요? 그럼 551년 일도 기억하세요?'],['fisher','base','기억하다마다. 내가 젊을 때였지.']]},
   {text:'551년, 백제와 신라가 함께 고구려를 몰아냈지. 그날은 정말 기뻤소.',expr:'base',press:[['rival','think','(그때까지는 함께 싸웠구나.)'],['fisher','base','그런데 기쁨은 오래가지 않았소.']]},
-  {text:'그런데 바로 그해, 신라 놈들이 이 나루까지 몽땅 차지했소!',expr:'angry',lie:true,ev:'J2',press:[['rival','normal','바로 그해에요?'],['fisher','angry','그렇다니까! 551년에!']],
-   hit:[['rival','present','551년의 기록입니다. 그해 한강 [[하류 6군]]은 백제가, [[상류 10군]]은 신라가 나누어 가졌어요.'],['rival','confident','이 나루가 신라 땅이 된 건 551년이 아니라 [[553년]]입니다. 증인의 말은 2년이나 앞당겨졌어요!'],['fisher','angry','으, 으윽… 몇 해 차이가 뭐 그리 대수요!']]},
+  {text:'그런데 바로 그해, 신라 놈들이 이 나루까지 몽땅 차지했소!',expr:'angry',lie:true,ev:['J2','J3'],press:[['rival','normal','바로 그해에요?'],['fisher','angry','그렇다니까! 551년에!']],
+   hit:[['rival','present','기록을 보시죠. 551년에는 한강 [[하류 6군]]은 백제가, [[상류 10군]]은 신라가 나누어 가졌어요.'],['rival','confident','이 나루가 신라 땅이 된 건 551년이 아니라 [[553년]]입니다. 증인의 말은 2년이나 앞당겨졌어요!'],['fisher','angry','으, 으윽… 몇 해 차이가 뭐 그리 대수요!']]},
   {text:'그리고 성왕을 죽이라 명한 것도 신라 왕이오. 관산성은 여기서 [[잉어 서른 마리]] 길이밖에 안 되니, 내가 다 알지!',expr:'angry',reveal:4,press:FISH_GAG('rival')},
   {text:'…직접 본 건 아니오. 장터에서 다들 그렇게 말하더란 말이오.',expr:'base',hidden:true,gives:['J8']}
 ]});
@@ -138,7 +138,8 @@ const T3haram=reveal=>({key:'하람 논고',who:'player',lines:[
   reveal?{text:'피고가 한강을 원한 까닭은 백제를 괴롭히려는 것 말고는 아무것도 없었어요.',expr:'stand',lie:true,ev:'J6',press:[['rival','think','아무것도 없었다고요?'],['player','stand','네. 미워서 빼앗은 거예요.']],
    hit:[['rival','present','한강 하구는 [[서해 바닷길]]의 문이었어요. 신라는 그 길로 중국과 오가려 했습니다.'],['rival','normal','이유가 있었다고 빼앗은 일이 옳아지는 건 아니에요. 하지만 ‘미워서 빼앗았을 뿐’이라는 말은 사실과 달라요.'],['player','upset','…']]}
    :{text:'피고가 한강을 원한 까닭은 백제를 괴롭히려는 것 말고는 아무것도 없었어요.',expr:'stand',press:[['rival','think','(진흥왕의 이유를 말하면 반박할 수 있는데… 숨기기로 했잖아.)'],['player','stand','반박하지 못하시는군요.']]},
-  {text:'551년에 함께 싸운 것도 결국 한강을 노린 속임수였습니다.',expr:'stand',press:[['rival','normal','그때 한강 하류는 누가 가졌죠?'],['player','sweat','…백제요.'],['rival','confident','속임수였다면 왜 하류를 백제에 두었을까요?']]}
+  {text:'551년에 함께 싸운 것도 결국 한강을 노린 속임수였습니다.',expr:'stand',press:[['rival','normal','그때 한강 하류는 누가 가졌죠?'],['player','sweat','…백제요.'],['rival','confident','속임수였다면 왜 하류를 백제에 두었을까요?']],
+   bonus:{ev:'J2',hit:[['ME','present','551년의 나누기 기록이에요. 하류 6군은 [[백제]]가 가졌어요. 속임수였다면 가장 좋은 땅을 내줄 까닭이 없죠.'],['player','upset','…윽.']]}}
 ]});
 const SEONG3=[['base','백제의 왕, 성왕이오.'],['base','한강 하류는 475년 고구려에 빼앗긴 뒤 [[76년 만에]] 되찾은 우리 옛 땅이었소.'],['sad','그 땅을 2년 만에, 120년 넘게 손잡아 온 이웃에게 빼앗겼소.'],['sad','나는 아들을 도우러 관산성으로 가다가… 골짜기에서 목숨을 잃었소.'],['base','내가 바라는 것은 하나요. [[있었던 일]]만큼은 지우지 말아 주시오.']];
 
@@ -170,7 +171,7 @@ async function verdictLines3(){
   await say('judge','normal','판결을 내리겠소.');
   chargeSt(0,'resp'); await say('judge','stern','혐의 ①. 피고는 120년 넘게 이어 온 동맹을 깨고, 백제가 되찾은 한강 하류를 빼앗았소. 나라의 판단이었으나 그 결과는 무겁소. [[책임 있음]]. 벌하지 않지만, 역사에 영원히 기록하오.');
   if(S.flags.drop&&S.flags.drop[1]) await say('judge','normal','혐의 ②. 검사가 스스로 거두었소. [[더 판단하지 않소]].');
-  else { chargeSt(1,'innocent'); await say('judge','normal','혐의 ②. 성왕은 싸움터에서 목숨을 잃었고, 피고가 죽이라 명했다는 증거는 없소. 전해 들은 말과 이름 없는 쪽지로는 벌할 수 없소. [[무죄]].'); }
+  else { chargeSt(1,'innocent'); await say('judge','normal','혐의 ②. 성왕은 싸움터에서 목숨을 잃었고, 피고가 죽이라 명했다는 증거는 없소. '+(S.found.has('J10')?'전해 들은 말과 이름 없는 쪽지로는':'전해 들은 말로는')+' 벌할 수 없소. [[무죄]].'); }
   if(S.flags.drop&&S.flags.drop[2]) await say('judge','normal','혐의 ③. 검사가 스스로 거두었소. [[더 판단하지 않소]].');
   else { chargeSt(2,'innocent'); await say('judge','normal','혐의 ③. 551년에 한강 하류는 백제 땅이었고, 순수비는 그 뒤에 세운 것이오. ‘처음부터’ 노렸다는 것은 증명되지 않았소. [[무죄]].'); }
   await say('judge','normal','미운 피고에게도, 법정은 [[증명된 만큼만]] 죄를 묻소. 그러나 증명된 죄는 하나도 지우지 않소.');
@@ -335,7 +336,13 @@ async function prosD1_3(){
   bgm('testimony'); await titleCard('― 증언 ―','신라가 모든 것을 빼앗았다');
   const T=T3fish(), vis=T.lines.filter(l=>!l.hidden);
   for(let i=0;i<vis.length;i++) await say('fisher',vis[i].expr,vis[i].text,{testimony:true,tag:`증언 ${i+1}/${vis.length}`});
-  await say('judge','normal','변호인, 반대 신문을 하시오. 검사는 [[지켜보시오]].');
+  await say('judge','normal','변호인이 따지기 전에, 검사가 [[자기 증인의 말]]을 먼저 가려 보시오.');
+  if(!await choose('어부의 말 가운데, 어부가 직접 보았다고 할 수 없는 말은?',[
+    {t:'551년에 백제와 신라가 함께 고구려를 몰아냈다.',ok:false,fb:'그때 어부는 이 나루에 있었소. 나루가 백제 땅이 된 일은 직접 겪은 일이오.'},
+    {t:'신라의 깃발이 이 나루에 걸렸다.',ok:false,fb:'깃발은 어부가 사는 나루의 성책에 걸렸소. 날마다 보았을 것이오.'},
+    {t:'성왕을 죽이라 명한 것은 신라 왕이다.',ok:true}],{hint:'어부는 평생 한강 나루에 있었소. 그 자리에서 볼 수 [[없는]] 일이 무엇이오?'})) return false;
+  await say('player','think','(왕이 내린 명을 나루의 어부가 어떻게 알지? …내 증인이지만, 여기가 약해.)');
+  await say('judge','normal','변호인, 반대 신문을 하시오.');
   bgm('cross');
   await shout('objection'); showEvidence('J2');
   await say('rival','present','551년의 기록입니다. 그해 한강 [[하류 6군은 백제]]가 가졌어요. 이 나루가 신라 땅이 된 건 553년이에요!',{action:true}); hideEvidence();
@@ -362,7 +369,7 @@ async function prosD2_3(){
   if(!await testimony(T,'나는 왕의 명을 받들었다','검사도 자기 증인의 말을 따져야 해요')) return false;
   bgm('crisis');
   await say('rival','normal','검사, 방금 들으셨죠? 왕의 명은 ‘구원하라’였어요.');
-  if(S.found.has('J10')) await say('rival','think','혐의 ②의 근거가 혹시 그 쪽지라면… 증거 수첩에서 [[확대해]] 보는 게 좋을 거예요.');
+  if(S.found.has('J10')) await say('rival','think','하람, 혹시 이름도 없는 쪽지 같은 걸 믿은 건 아니지? 수첩에 있는 건 전부 [[확대해]] 봐.');
   await say('judge','stern','검사, 혐의 ②를 어떻게 하겠소?');
   const drop=await withdrawChoice(1,'혐의 ②(성왕을 죽이라 명한 죄)를 어떻게 할까요?','유지합니다. 성왕은 신라군에게 목숨을 잃었습니다.','거둡니다. 왕이 죽이라 명했다는 증거가 없습니다.');
   if(drop){ await say('guide','normal','방청석에서 야유가 쏟아졌다. “백제 편 아니었어?”'); await say('judge','normal','…용기 있는 검사요.'); await say('rival','shock','하람…!'); }

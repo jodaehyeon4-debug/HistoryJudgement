@@ -5,10 +5,13 @@
    교사가 내려받을 때만 밖으로 나간다 (CSV). */
 const EVKEY='yj-events', EVMAX=12000;
 function loadEvents(){ try{ return JSON.parse(store.get(EVKEY)||'[]')||[]; }catch(e){ return []; } }
+/* run: 같은 학생이 몇 번째 판을 하는지, ver: 게임 판, vari: 사건 1 거짓말 자리의 변형 번호 */
+const GAME_VER='2026-12';
+function newRun(resume){ let n=+(store.get('yj-run')||0)||0; if(!resume||!n){ n++; store.set('yj-run',String(n)); } S.runId=n; }
 function track(kind,detail){
   try{
     const E=loadEvents();
-    E.push({t:Date.now(),sid:store.get('yj-sid')||'',case:S.case||1,role:S.role||(S.me==='rival'?'def':S.me==='daon'?'judge':'pros'),day:S.day||S.phase||0,kind:kind,detail:detail||{}});
+    E.push({t:Date.now(),sid:store.get('yj-sid')||'',case:S.case||1,role:S.role||(S.me==='rival'?'def':S.me==='daon'?'judge':'pros'),day:S.day||S.phase||0,kind:kind,run:S.runId||0,ver:GAME_VER,vari:S.variant===undefined?'':S.variant,detail:detail||{}});
     if(E.length>EVMAX) E.splice(0,E.length-EVMAX);
     store.set(EVKEY,JSON.stringify(E));
   }catch(e){}
@@ -16,25 +19,31 @@ function track(kind,detail){
 const KIND_KO={start:'시작',move:'장소 이동',inv_look:'조사',inv_miss:'헛짚음',ev_found:'증거 얻음',hint_place:'장소 힌트',talk:'이야기',show:'보여 주기',press:'더 묻기',present:'증거 제시',hint_line:'해치 힌트',choice:'고르기',reason:'판결 이유',pick:'증거 고르기',zoom:'증거 확대',observe:'버릇 살피기',claim:'주장 가르기',term:'용어 카드',day_end:'하루 끝',impression:'피고 인상',lose:'방울 모두 깨짐',case_end:'사건 끝',shadow_replay:'그림자 다시 보기'};
 function csvCell(v){ const s=String(v===undefined||v===null?'':v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
 function eventsCSV(E){
-  const head=['시각','번호_별명','사건','역할','일차','종류','종류_한글','내용'];
+  const head=['시각','번호_별명','사건','역할','일차','종류','종류_한글','내용','판_번호','게임_판','변형_번호'];
   const pad=n=>String(n).padStart(2,'0');
   const ts=t=>{ const d=new Date(t); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
-  return '﻿'+[head.join(',')].concat(E.map(e=>[ts(e.t),e.sid,e.case,e.role,e.day,e.kind,KIND_KO[e.kind]||e.kind,JSON.stringify(e.detail)].map(csvCell).join(','))).join('\n');
+  return '﻿'+[head.join(',')].concat(E.map(e=>[ts(e.t),e.sid,e.case,e.role,e.day,e.kind,KIND_KO[e.kind]||e.kind,JSON.stringify(e.detail),e.run||'',e.ver||'',e.vari===undefined?'':e.vari].map(csvCell).join(','))).join('\n');
 }
 const ROLE_KO={pros:'검사',def:'변호인',judge:'판사'};
 /* 학생별 요약: 며칠째, 어디서 막혔는지 */
 function eventSummary(E){
   const G={};
-  E.forEach(e=>{ const k=(e.sid||'(이름표 없음)')+'|'+e.case+'|'+e.role; const g=G[k]||(G[k]={sid:e.sid||'(이름표 없음)',case:e.case,role:e.role,day:0,miss:{},wrong:{},hints:0,first:e.t,last:e.t,end:null,imp:[]});
+  const bad=(g,w)=>{ g.wrong[w]=(g.wrong[w]||0)+1; };
+  E.forEach(e=>{ if(e.kind==='laugh') return; const k=(e.sid||'(이름표 없음)')+'|'+e.case+'|'+e.role; const g=G[k]||(G[k]={sid:e.sid||'(이름표 없음)',case:e.case,role:e.role,day:0,miss:{},wrong:{},hints:0,mins:0,first:e.t,last:e.t,end:null,imp:[]});
     g.day=Math.max(g.day,+e.day||0); g.last=Math.max(g.last,e.t); g.first=Math.min(g.first,e.t);
     if(e.kind==='inv_miss') g.miss[e.detail.loc]=(g.miss[e.detail.loc]||0)+1;
-    if(e.kind==='present'&&!e.detail.ok){ const w=(e.detail.key||'증언')+' '+e.detail.line+'번째 말'; g.wrong[w]=(g.wrong[w]||0)+1; }
-    if(e.kind==='claim'&&!e.detail.ok){ const w='주장 가르기'; g.wrong[w]=(g.wrong[w]||0)+1; }
+    if(e.kind==='present'&&!e.detail.ok){ const w=(e.detail.key||'증언')+' '+e.detail.line+'번째 말'; bad(g,w); }
+    if(e.kind==='claim'&&!e.detail.ok) bad(g,'주장 가르기');
+    if(e.kind==='pick'&&!e.detail.ok) bad(g,'증거 고르기');
+    if(e.kind==='reason'&&e.detail.ok===false) bad(g,'판결 이유와 근거');
+    if(e.kind==='verdict_kind'&&!e.detail.ok) bad(g,'판결의 종류');
+    if(e.kind==='choice'&&e.detail.ok===false) bad(g,'답 고르기');
+    if(e.kind==='day_end') g.mins+=+e.detail.mins||0;
     if(e.kind==='hint_line'||e.kind==='hint_place') g.hints++;
     if(e.kind==='impression') g.imp.push(({good:'좋다',unsure:'모르겠다',bad:'나쁘다',skip:'-'})[e.detail.v]||'-');
     if(e.kind==='case_end') g.end=e.detail.grade||'끝냄'; });
   const top=o=>{ const a=Object.entries(o).sort((x,y)=>y[1]-x[1])[0]; return a?`${a[0]} (${a[1]}번)`:'-'; };
-  return Object.values(G).sort((a,b)=>b.last-a.last).map(g=>({sid:g.sid,cr:`사건 ${g.case} · ${ROLE_KO[g.role]||g.role}`,day:g.end?'끝냄':(g.day?g.day+'일차':'-'),miss:top(g.miss),wrong:top(g.wrong),hints:g.hints,imp:g.imp.join('→')||'-',end:g.end||'-',mins:Math.max(1,Math.round((g.last-g.first)/60000))}));
+  return Object.values(G).sort((a,b)=>b.last-a.last).map(g=>({sid:g.sid,cr:`사건 ${g.case} · ${ROLE_KO[g.role]||g.role}`,day:g.end?'끝냄':(g.day?g.day+'일차':'-'),miss:top(g.miss),wrong:top(g.wrong),hints:g.hints,imp:g.imp.join('→')||'-',end:g.end||'-',mins:g.mins||Math.max(1,Math.min(180,Math.round((g.last-g.first)/60000)))}));
 }
 function teacherDataHTML(){
   const E=loadEvents(), sum=eventSummary(E);
@@ -56,7 +65,7 @@ function bindTeacherData(){
 /* ---------- 알림과 용어 카드 ---------- */
 function toast(msg){ const t=$('#toast'); if(!t) return; t.hidden=true; void t.offsetWidth; t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>{ t.hidden=true; },2300); }
 function noteTerms(text){
-  const D=CASE_DATA[S.case]; if(!D||!D.terms||!S.terms) return;
+  const D=XD(S.case); if(!D.terms||!S.terms) return;
   const p=plain(text);
   D.terms.forEach(x=>{ if(!S.terms.has(x.w) && p.includes(x.w)){ S.terms.add(x.w); track('term',{w:x.w}); toast(`새 용어 카드: ${x.w}`); } });
 }
@@ -121,14 +130,14 @@ const SHADOWS={
 function playShadow(kind,replay){
   const D=SHADOWS[kind]; if(!D) return Promise.resolve();
   if(!replay){ S.hist=S.hist||[]; S.hist.push({n:'장면',t:`(그림자 장면) ${D.cap}`,c:'thought',shadow:kind}); }
-  const el=$('#shadow'); controlsEl.hidden=true;
+  const el=$('#shadow'), bgmWas=S.bgm; controlsEl.hidden=true;
   el.innerHTML=SH+`<defs>${lg('shg',[[0,D.bg[0]],[1,D.bg[1]]])}</defs><rect width="1600" height="900" fill="url(#shg)"/>${D.draw()}</svg><div class="sh-cap">${esc(D.cap)}</div>`;
   el.className='shadow'; el.hidden=false; Music.stop(0.4);
   const svg=el.querySelector('svg'); if(D.pre) D.pre(svg);
   if(window.__yjFast) return new Promise(r=>setTimeout(()=>{ el.hidden=true; el.innerHTML=''; r(); },20));
   return new Promise(res=>{
     const timers=[]; let done=false;
-    const fin=()=>{ if(done) return; done=true; timers.forEach(clearTimeout); el.classList.add('cut'); setTimeout(()=>{ el.hidden=true; el.className='shadow'; el.innerHTML=''; skipCurrent=null; res(); },D.after==='plume'?1300:420);
+    const fin=()=>{ if(done) return; done=true; timers.forEach(clearTimeout); el.classList.add('cut'); setTimeout(()=>{ el.hidden=true; el.className='shadow'; el.innerHTML=''; skipCurrent=null; if(replay&&bgmWas){ S.bgm=null; bgm(bgmWas); } res(); },D.after==='plume'?1300:420);
       if(D.after==='plume') setTimeout(()=>{ el.classList.remove('cut'); el.innerHTML=SH+`<rect width="1600" height="900" fill="#000"/><path d="M700,520 C760,360 900,330 960,380 C880,390 820,440 790,520 Z" fill="#7a1f1a" opacity=".85"/></svg><div class="sh-cap">…붉은 꿩 깃털</div>`; },450); };
     timers.push(setTimeout(()=>{ if(D.move) D.move(svg); },80));
     D.seq.forEach(s=>timers.push(setTimeout(()=>Music.sting(s[1]),s[0])));
@@ -141,7 +150,7 @@ function playShadow(kind,replay){
 function darkBG(a,b){ return SV+`<defs>${lg('dkbg',[[0,a],[1,b]])}</defs><rect width="1600" height="900" fill="url(#dkbg)"/><rect y="700" width="1600" height="200" fill="#000" opacity=".25"/></svg>`; }
 const sceneView=(a,b)=>({bg:darkBG(a,b),desk:'',pos:['50%','-4%','96%'],posImg:['50%','-6%','94%']});
 const prologueView=(a,b)=>({bg:darkBG(a,b),desk:'',pos:['50%','0%','90%'],nochar:true});
-async function gotEv(id,msg){ if(S.found.has(id)) return; S.found.add(id); Music.sting('get'); track('ev_found',{id:id,from:'scene'}); showEvidence(id); await say('guide','normal',msg||`증거 수첩에 [[${EV_BY_ID[id].title}]]을(를) 넣었다.`); hideEvidence(); }
+async function gotEv(id,msg){ if(S.found.has(id)) return; S.found.add(id); Music.sting('get'); track('ev_found',{id:id,from:'scene'}); showEvidence(id); await say('guide','normal',msg||`증거 수첩에 [[${EV_BY_ID[id].title}]]${josa(EV_BY_ID[id].title,'을를')} 넣었다.`); hideEvidence(); }
 /* 결과용: 어떤 증언에서 처음 맞힌 증거 */
 function firstHit(key){ const x=(S.log||[]).find(l=>l.ok&&String(l.line).startsWith(key+' ')); return x?x.card:null; }
 
@@ -165,10 +174,10 @@ function regCase(n,def){
 const SAVEX=(n,role)=>`yj-story-${n}-${role}`;
 function hasSaveX(n,role){ try{ const v=JSON.parse(store.get(SAVEX(n,role))||'null'); return v&&v.phase?v:null; }catch(e){ return null; } }
 function clearSaveX(n,role){ try{ localStorage.removeItem(SAVEX(n,role)); }catch(e){} }
-function phaseNameX(p){ return `${Math.ceil(p/2)}일차 ${p%2?'조사':'법정'}`; }
+function phaseNameX(p){ if(p===7) return '4일차 법정'; return `${Math.ceil(p/2)}일차 ${p%2?'조사':'법정'}`; }
 function saveAtX(phase){
   store.set(SAVEX(S.case,S.role),JSON.stringify({phase:phase,found:[...S.found],seen:[...(S.seen||[])],trust:S.trust,misses:S.misses||0,presses:S.presses||0,log:S.log||[],used:[...(S.used||[])],talked:[...(S.talked||[])],unlocked:[...(S.unlocked||[])],
-    flags:S.flags||{},terms:[...(S.terms||[])],zoomed:[...(S.zoomed||[])],plums:[...(S.plums||[])],observes:S.observes||0,charges:S.charges,when:Date.now()}));
+    flags:S.flags||{},terms:[...(S.terms||[])],zoomed:[...(S.zoomed||[])],plums:[...(S.plums||[])],observes:S.observes||0,charges:S.charges,storyMode:!!S.storyMode,claimMiss:S.claimMiss||0,vkMiss:S.vkMiss||0,stamps:S.stamps||0,when:Date.now()}));
 }
 function startCaseX(n,role,resume,opt){
   const D=CASE_DATA[n]; if(!D||!D.roles[role]) return;
@@ -179,10 +188,10 @@ function startCaseX(n,role,resume,opt){
   document.body.classList.toggle('judge-mode',role==='judge');
   let from=0; const v=resume?hasSaveX(n,role):null;
   if(v){ S.found=new Set(v.found); S.seen=new Set(v.seen||[]); S.trust=v.trust||5; S.misses=v.misses||0; S.presses=v.presses||0; S.log=v.log||[]; S.used=new Set(v.used||[]); S.talked=new Set(v.talked||[]); S.unlocked=new Set(v.unlocked||[]);
-    S.flags=v.flags||{}; S.terms=new Set(v.terms||[]); S.zoomed=new Set(v.zoomed||[]); S.plums=new Set(v.plums||[]); S.observes=v.observes||0; if(v.charges) setCharges(v.charges.list,v.charges.label); renderGauge(); from=v.phase; }
+    S.flags=v.flags||{}; S.terms=new Set(v.terms||[]); S.zoomed=new Set(v.zoomed||[]); S.plums=new Set(v.plums||[]); S.observes=v.observes||0; S.storyMode=!!v.storyMode; S.claimMiss=v.claimMiss||0; S.vkMiss=v.vkMiss||0; S.stamps=v.stamps||0; if(v.charges) setCharges(v.charges.list,v.charges.label); renderGauge(); from=v.phase; }
   else clearSaveX(n,role);
   gagEv(); renderGauge(); paintMuk();
-  dayStart(); track('start',{resume:!!v,from:from,story:S.storyMode});
+  newRun(!!v); dayStart(); track('start',{resume:!!v,from:from,story:S.storyMode});
   (async()=>{ if(!from) await caseIntro(); D.roles[role](from); })();
 }
 /* 4일 진행: 날마다 [조사] → [법정] → 하루 끝. days[i] = {inv, court, learned} */
@@ -237,9 +246,9 @@ async function presentPair(lead,a,b,o){
   o=o||{};
   const first=await presentFor(lead+' (첫 번째)',[a,b],{quiet:true,noGain:true,allowUsed:true,hint:o.hint}); if(!first) return null;
   const other=first===a?b:a;
-  const second=await presentFor(`‘${EV_BY_ID[first].title}’와(과) 맞댈 두 번째 증거를 고르세요.`,[other],{quiet:true,noGain:true,allowUsed:true,hint:o.hint}); if(!second) return null;
+  const second=await presentFor(`‘${EV_BY_ID[first].title}’${josa(EV_BY_ID[first].title,'과와')} 맞댈 두 번째 증거를 고르세요.`,[other],{quiet:true,noGain:true,allowUsed:true,hint:o.hint}); if(!second) return null;
   Music.sting('realize'); showEvidence(first); await wait(500); showEvidence(second);
-  await say(ME(),'present',o.say||`‘${EV_BY_ID[first].title}’와 ‘${EV_BY_ID[second].title}’을 맞대 보면…!`); hideEvidence();
+  await say(ME(),'present',o.say||`‘${EV_BY_ID[first].title}’${josa(EV_BY_ID[first].title,'과와')} ‘${EV_BY_ID[second].title}’${josa(EV_BY_ID[second].title,'을를')} 맞대 보면…!`); hideEvidence();
   await gainTrust(); track('pair',{a:first,b:second}); return [first,second];
 }
 async function victim(who,lines,intro){
@@ -258,19 +267,22 @@ async function sortClaims(list,o){
     await say(C.who,C.expr||'confident',C.text,{tag:'주장'});
     if(stage===1&&C.ans==='op'){ await say('judge','normal',C.demo||'이런 말은 좋다·나쁘다를 말하는 [[생각]]이오. 내일부터는 이런 주장을 ‘의견일 뿐’으로 가르게 될 것이오.'); if(C.after) await line(C.after); continue; }
     const keys=(stage===1?['ok','no']:['ok','no','op']).concat(C.ans==='bad'||o.withBad?['bad']:[]);
-    let miss=0;
+    let miss=0, altOk=false;
     for(;;){
       const c=await choiceSheet(`주장 가르기: “${plain(C.text)}”`,keys.map(k=>({t:CLAIM_OPTS[k],ok:k===C.ans,k:k})));
       track('claim',{text:plain(C.text).slice(0,60),pick:c.k,ans:C.ans,ok:c.ok});
+      if(miss===0) C.firstPick=c.k;
       if(c.ok){ break; }
+      if(C.alt&&C.alt[c.k]){ await say('judge','normal',C.alt[c.k]); altOk=true; break; }
       miss++; S.claimMiss=(S.claimMiss||0)+1;
       await say('judge','stern',(C.fb&&C.fb[c.k])||CLAIM_FB[C.ans]);
-      if(miss===2) await say('judge','normal','…판사, 하나만 일러 주겠소. [[확인됨]]은 증거가 있을 때, [[확인 안 됨]]은 증거가 없거나 반대 증거가 있을 때, [[의견일 뿐]]은 좋다·나쁘다 같은 생각을 말할 때요.');
+      if(miss===2) await say('judge','normal','…판사, 하나만 일러 주겠소. [[확인됨]]은 증거가 있을 때, [[확인 안 됨]]은 ‘있었던 일’을 말하는데 증거가 없거나 반대 증거가 있을 때, [[의견일 뿐]]은 증거로 맞다 틀리다를 가릴 수 없는 말(좋다·나쁘다, 마음속, ‘~했을 것이다’)일 때요.');
       await loseTrust(); if(S.trust<=0){ await loseTrial(); return false; }
     }
-    if(C.ev){ const id=await presentFor(C.ans==='ok'?'이 주장을 확인해 주는 증거를 고르세요.':C.ans==='bad'?'이 주장을 막는 원칙 카드를 고르세요.':'이 주장이 확인되지 않는 까닭을 보여 줄 증거를 고르세요.',C.ev,{noGain:true,allowUsed:true}); if(!id) return false; }
-    else if(stage>=3&&C.ans==='no'){ const w=await choose('왜 ‘확인 안 됨’인가요?',[{t:'이것을 증명할 기록이 아직 없다.',ok:true},{t:'반대되는 증거가 이미 있다.',ok:false,fb:'반대 증거가 있는 것이 아니라, 증명할 기록이 아직 없는 것이오. 빠진 것이 무엇인지 보시오.'}],{noGain:true}); if(!w) return false; }
-    if(stage>=3&&C.ans==='op'&&C.opPhrase){ const parts=plain(C.text).split(C.opPhrase); const opts=[{t:C.opPhrase,ok:true}].concat(parts.map(x=>x.trim()).filter(x=>x.length>1).map(x=>({t:x,ok:false,fb:'그 부분은 확인할 수 있는 일이오. 말하는 사람의 생각이 담긴 말을 찾으시오.'}))); const w=await choose('이 주장에서 ‘생각(의견)’이 담긴 말은 어디인가요?',opts,{noGain:true}); if(!w) return false; }
+    if(C.ev){ const id=await presentFor(C.ans==='ok'?'이 주장을 확인해 주는 증거를 고르세요.':C.ans==='bad'?'이 주장을 막는 원칙 카드를 고르세요.':'이 주장이 확인되지 않는 까닭을 보여 줄 증거를 고르세요.',C.ev,{noGain:true,allowUsed:true,hint:C.hint}); if(!id) return false; }
+    else if(stage>=2&&C.why==='counter'){ const w=await choose('왜 ‘확인 안 됨’인가요?',[{t:'이것을 증명할 기록이 아직 없다.',ok:false,fb:C.whyFb||'기록이 없는 것이 아니라, 방금 [[반대되는 말과 증거]]가 나왔소. 무엇이 서로 부딪치는지 보시오.'},{t:'반대되는 증언이나 증거가 이미 있다.',ok:true}],{noGain:true}); if(!w) return false; }
+    else if(stage>=3&&C.ans==='no'&&!altOk){ const w=await choose('왜 ‘확인 안 됨’인가요?',[{t:'이것을 증명할 기록이 아직 없다.',ok:true},{t:'반대되는 증거가 이미 있다.',ok:false,fb:'반대 증거가 있는 것이 아니라, 증명할 기록이 아직 없는 것이오. 빠진 것이 무엇인지 보시오.'}],{noGain:true}); if(!w) return false; }
+    if(stage>=3&&C.ans==='op'&&C.opPhrase&&!altOk){ const parts=plain(C.text).split(C.opPhrase); const opts=[{t:C.opPhrase,ok:true}].concat(parts.map(x=>x.trim()).filter(x=>x.length>1).map(x=>({t:x,ok:false,fb:'그 부분은 확인할 수 있는 일이오. 말하는 사람의 생각이 담긴 말을 찾으시오.'}))); const w=await choose('이 주장에서 ‘생각(의견)’이 담긴 말은 어디인가요?',opts,{noGain:true}); if(!w) return false; }
     if(C.after) await line(C.after);
     await gainTrust();
   }

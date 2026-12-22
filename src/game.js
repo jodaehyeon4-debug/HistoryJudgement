@@ -43,7 +43,7 @@ const EXPR_FALLBACK={hesitate:['think','sweat','base'],plea:['sweat','base'],nor
 const BASE_PREF={wiman:['base','angry'],jun:['base','hesitate'],merchant:['base'],heungsu:['base','hesitate'],scribe:['base','smug'],citizen:['base'],daon:['base'],defendant:['base','angry','sweat'],judge:['base','stern','shock'],rival:['base','sweat','shock'],player:['present','normal','sweat']};
 function pickExpr(A,expr,who){ if(typeof A==='string') return A; if(A[expr]) return A[expr]; for(const k of (EXPR_FALLBACK[expr]||[])) if(A[k]) return A[k]; for(const k of (BASE_PREF[who]||[])) if(A[k]) return A[k]; return A.base||A.normal||Object.values(A)[0]; }
 /* 사건마다 다른 옷: 말순 할머니는 시대를 건너는 단골 증인 (그림 이름 <인물>-<옷>_<표정>) */
-const OUTFIT={4:{malsun:'malsun-goryeo'},7:{malsun:'malsun-joseon'}};
+const OUTFIT={4:{malsun:'malsun-goryeo'},7:{malsun:'malsun-joseon'},9:{malsun:'malsun-joseon'},10:{malsun:'malsun-joseon'}};
 function sprSet(who){ const A=(typeof ASSETS!=='undefined'&&ASSETS.sprites)||{}, o=OUTFIT[S&&S.case]; return (o&&o[who]&&A[o[who]])||A[who]||null; }
 function charView(who,sp,expr){
   if(!sp) return '';
@@ -180,6 +180,8 @@ async function gavel(){ gavelEl.classList.remove('show'); void gavelEl.offsetWid
 
 /* ===== 재판부 신뢰: 해치 방울 다섯 개 ===== */
 const BELL=on=>`<svg class="bell${on?'':' off'}" viewBox="0 0 40 46" aria-hidden="true"><defs><linearGradient id="bg${on?1:0}" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#e2b54e"/><stop offset="1" stop-color="#8a5f17"/></linearGradient></defs><path d="M20,2 C24,2 26,5 25,8 C32,10 35,17 35,25 L38,36 H2 L5,25 C5,17 8,10 15,8 C14,5 16,2 20,2 Z" fill="url(#bg${on?1:0})" stroke="#2a1a14" stroke-width="2.4"/><path d="M6,30 H34" stroke="#7a5414" stroke-width="2"/><circle cx="20" cy="40" r="4.4" fill="#5a3d10" stroke="#2a1a14" stroke-width="2"/><path d="M12,16 C13,12 16,10 19,10" stroke="#fff6d0" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+/* 받침에 맞는 조사 고르기: josa('편지','을를') → '를' */
+function josa(w,p){ const m=String(w).replace(/\([^)]*\)/g,'').match(/[가-힣]/g); if(!m) return p[1]; return (m[m.length-1].charCodeAt(0)-0xAC00)%28?p[0]:p[1]; }
 const S={trust:5};
 const ME=()=>S.me||'player';
 const ROLE_NAME=()=>S.me==='rival'?'변호인':S.me==='daon'?'판사':'검사';
@@ -244,7 +246,7 @@ async function startTrial(fromInv){
     await say('rival','confident','변호인 누리입니다. 피고에 대한 소문 가운데에는 부풀려진 것이 많습니다.');
     await say('player','confident','검사 하람입니다. 소문이 아니라 [[증거]]로, 백제가 무너진 책임을 따지겠습니다.');
     await say('judge','normal','피고는 증언하시오. 검사는 증거로 따지시오.');
-    await say('judge','stern','엉뚱한 증거를 내면 [[해치 방울]]이 하나씩 깨집니다. 다섯 개가 모두 깨지면 검사가 집니다.');
+    await say('judge','stern','엉뚱한 증거를 내면 [[해치 방울]]이 하나씩 깨집니다. '+bellsMax()+'개가 모두 깨지면 검사가 집니다.');
   } else {
     await say('judge','normal','다시 재판을 엽니다. 피고의 말이 지난번과 다를 수 있습니다.');
     await gavel();
@@ -303,7 +305,7 @@ async function doPress(){
     if(S.me==='daon'){ await shout('retest'); await say('daon','base','증인, 방금 숨긴 말까지 [[다시 증언하시오]].'); }
     else await say('judge','stern','증언에 [[새 문장]]이 더해졌습니다.');
     const NL=CX.T.lines[L.reveal];
-    if(NL.gives && CX.T.solve!=='reveal'){ await say(CX.T.who,NL.expr||'normal',NL.text,{testimony:true,tag:'새 증언'}); for(const id of NL.gives){ if(S.found.has(id)) continue; S.found.add(id); Music.sting('get'); showEvidence(id); await say('guide','normal',`증거 수첩에 [[${EV_BY_ID[id].title}]]을(를) 넣었다.`); hideEvidence(); track('ev_found',{id:id,from:'testimony'}); } }
+    if(NL.gives && CX.T.solve!=='reveal'){ await say(CX.T.who,NL.expr||'normal',NL.text,{testimony:true,tag:'새 증언'}); for(const id of NL.gives){ if(S.found.has(id)) continue; S.found.add(id); Music.sting('get'); showEvidence(id); await say('guide','normal',`증거 수첩에 [[${EV_BY_ID[id].title}]]${josa(EV_BY_ID[id].title,'을를')} 넣었다.`); hideEvidence(); track('ev_found',{id:id,from:'testimony'}); } }
     if(CX.T.solve==='reveal'){ CX.pos=CX.pos+1; S.idx=CX.vis[CX.pos]; const R=curLine();
       await say(CX.T.who,R.expr||'normal',R.text,{testimony:true,tag:'새 증언'});
       controlsEl.hidden=true,$('#pips')&&($('#pips').hidden=true); S.busy=false; const T=CX.T, res=CX.res; CX=null; if(T.onReveal) await T.onReveal(); res(); return; }
@@ -322,7 +324,7 @@ async function doPresent(id){
       S.combo=id; showEvidence(id); await say(ME(),'present',`‘${card.title}’…!`); hideEvidence();
       await say('judge','stern','그 증거 하나로는 [[모자라오]]. 함께 낼 증거가 있다면 하나 더 고르시오.');
       S.busy=false; openRecord(true); const h=sheetCard.querySelector('.lead'); if(h) h.innerHTML='함께 낼 <b>두 번째 증거</b>를 고르세요.';
-      onSheetClose=()=>{ if(S.combo&&CX){ S.combo=null; S.log.push({line:(CX.T.key||'')+' '+(CX.vis[CX.pos]+1),card:id,ok:false}); enterCross(CX.pos); } };
+      onSheetClose=()=>{ if(S.combo&&CX){ S.combo=null; enterCross(CX.pos); } };
       return;
     }
     const pair=S.combo; S.combo=null; onSheetClose=null;
@@ -582,7 +584,6 @@ async function examineAt(){
   S.busy=false;
 }
 /* ===== 조사 중 인물: 이야기하기·보여 주기 ===== */
-const josa=(w,a,b)=>{ const c=String(w).charCodeAt(String(w).length-1); return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?b:a); };
 function npcOf(r){ if(!r) return null; const L=r.npcs||(r.npc?[r.npc]:[]); return L.find(avail)||null; }
 /* 조사 화면 그림 안에 인물을 세운다. 돋보기를 대고 Enter·클릭하면 말을 건다 */
 /* 조사 장면의 인물: 크기는 모두 같게, 발(그림 아래 끝)은 화면 바닥에 붙임. 장소 데이터의 place는 가로 자리(x)만 씀 */
@@ -603,7 +604,7 @@ function hideNpc(){ charEl.innerHTML=''; charEl.dataset.key=''; renderNpcLayer()
 async function npcLines(np,lines){
   for(const x of lines){ if(S.invSkip) break; const who=x[0]==='ME'?ME():x[0]; if(who===np.who) showNpc(np,x[1]); else if(['ttolbang','malsun','clapper'].includes(who)) showNpc({who:who,expr:x[1]},x[1]); await say(who,x[1],x[2],{view:'inv'}); }
 }
-async function npcGives(ids){ for(const id of (ids||[])){ if(S.found.has(id)) continue; S.found.add(id); Music.sting('get'); S.missStreak=0; track('ev_found',{id:id,from:'talk'}); showEvidence(id); await say('guide','normal',`증거 수첩에 [[${EV_BY_ID[id].title}]]을(를) 넣었다.`,{view:'inv'}); hideEvidence(); } }
+async function npcGives(ids){ for(const id of (ids||[])){ if(S.found.has(id)) continue; S.found.add(id); Music.sting('get'); S.missStreak=0; track('ev_found',{id:id,from:'talk'}); showEvidence(id); await say('guide','normal',`증거 수첩에 [[${EV_BY_ID[id].title}]]${josa(EV_BY_ID[id].title,'을를')} 넣었다.`,{view:'inv'}); hideEvidence(); } }
 function talkTo(){
   const np=npcOf(invLoc); if(!np||S.busy||moving) return;
   S.talked=S.talked||new Set(); S.unlocked=S.unlocked||new Set();
@@ -620,7 +621,7 @@ function talkTo(){
       const t=np.topics[+b.dataset.i]; onSheetClose=null; closeSheet(); Music.sting('click');
       track('talk',{who:np.who,topic:t.id,locked:!!(t.lock&&!S.unlocked.has(t.id))});
       if(t.lock && !S.unlocked.has(t.id)){ await say(ME(),'think',t.lockSay||'(지금은 말해 주지 않을 것 같다.)',{view:'inv'}); list(); return; }
-      await npcLines(np,t.lines); S.talked.add(t.id); await npcGives(t.gives); if(t.after){ await t.after(); showNpc(np); } list();
+      await npcLines(np,t.lines); if(S.invSkip){ hideNpc(); S.busy=false; renderInvBar(); return; } S.talked.add(t.id); await npcGives(t.gives); if(t.after){ await t.after(); showNpc(np); } list();
     }));
   };
   list();
@@ -652,7 +653,7 @@ function renderInvBar(){
       ${R.map(r=>`<button class="ib-room${invLoc.id===r.id?' on':''}${lockd(r)?' locked':''}" type="button" data-room="${r.id}" aria-pressed="${invLoc.id===r.id}">${lockd(r)?ICO_LOCK+' ':''}${esc(r.name)}</button>`).join('<span class="ib-dot" aria-hidden="true"></span>')}
       <button class="ib-arrow" type="button" data-step="1"${ri>=R.length-1?' disabled':''} aria-label="오른쪽 구역으로 (D)"><span class="ckey">D</span><span aria-hidden="true">▶</span></button>
     </div>`:`<div class="ib-rooms ib-single">${esc(invParent?invParent.name:'')}</div>`;
-  const people=np?`<div class="ib-people"><button class="ib-act talk" type="button" data-act="talk">${esc(josa(String(NAMES[np.who]||CAST[np.who].name).replace(/^(증인|피고|피해자) /,''),'와','과'))} 이야기하기<span class="ckey">T</span></button><button class="ib-act" type="button" data-act="show">증거 보여 주기<span class="ckey">P</span></button></div>`:'';
+  const people=np?`<div class="ib-people"><button class="ib-act talk" type="button" data-act="talk">${esc((w=>w+josa(w,'과와'))(String(NAMES[np.who]||CAST[np.who].name).replace(/^(증인|피고|피해자) /,'')))} 이야기하기<span class="ckey">T</span></button><button class="ib-act" type="button" data-act="show">증거 보여 주기<span class="ckey">P</span></button></div>`:'';
   $('#invbar').innerHTML=`<div class="ib-top">${rooms}${people}</div>
     <div class="ib-bottom"><div class="ib-locs" role="group" aria-label="장소 이동">${locs.map((l,k)=>{ const n=locSpots(l).filter(p=>(p.ev&&S.found.has(p.ev))||(p.p2&&p.p2.ev&&S.found.has(p.p2.ev))).length;
         return `<button class="ib-loc${invParent&&invParent.id===l.id?' on':''}" type="button" data-loc="${l.id}" aria-pressed="${!!(invParent&&invParent.id===l.id)}"><span class="ib-k" aria-hidden="true">${k+1}</span><span class="ib-n">${esc(l.name)}</span><span class="ib-c">증거 ${n}</span></button>`; }).join('')}</div>
@@ -677,7 +678,7 @@ async function examine(p0){
     S.found.add(id); Music.sting('get'); S.missStreak=0; track('ev_found',{id:id,from:invLoc.id});
     if(S.invSkip) continue;
     showEvidence(id);
-    await say('guide','normal',`증거 수첩에 [[${EV_BY_ID[id].title}]]을(를) 넣었다.`,{view:'inv'});
+    await say('guide','normal',`증거 수첩에 [[${EV_BY_ID[id].title}]]${josa(EV_BY_ID[id].title,'을를')} 넣었다.`,{view:'inv'});
     hideEvidence();
   }
   if(!gets.length && !p.ev && !(p.gives&&p.gives.length) && !S.invSkip) await gagRepeat(nClick);
@@ -702,18 +703,21 @@ async function toCourt(){
 }
 
 /* ===== 시트 ===== */
+/* 창이 열려 있는 동안 뒤 화면의 단추는 Tab으로도 눌리지 않게 잠근다 */
+const wrapEl=document.querySelector('.wrap');
 let sheetCloseable=true, onSheetClose=null, recNav=null, presentHandler=null;
 function openSheet(html,closeable){
-  onSheetClose=null; recNav=null; sheetCard.innerHTML=html; sheetEl.hidden=false; sheetCloseable=!!closeable; sheetCard.scrollTop=0;
+  onSheetClose=null; recNav=null; sheetCard.innerHTML=html; sheetEl.hidden=false; if(wrapEl) wrapEl.inert=true; sheetCloseable=!!closeable; sheetCard.scrollTop=0;
   const f=sheetCard.querySelector('button:not([disabled])'); if(f) f.focus({preventScroll:true});
 }
-function closeSheet(){ recNav=null; presentHandler=null; sheetEl.hidden=true; sheetCard.innerHTML=''; const f=onSheetClose; onSheetClose=null; if(f) f(); }
+function closeSheet(){ recNav=null; presentHandler=null; sheetEl.hidden=true; if(wrapEl) wrapEl.inert=false; sheetCard.innerHTML=''; const f=onSheetClose; onSheetClose=null; if(f) f(); }
 sheetEl.addEventListener('click',e=>{ if(e.target===sheetEl && sheetCloseable) closeSheet(); });
 
 const dots=n=>`<span class="dots">${'●'.repeat(n)}${'○'.repeat(3-n)}</span>`;
+const kw=t=>esc(t).replace(/\[\[(.*?)\]\]/g,'<b class="kw">$1</b>');
 function recDetail(e,picked){
   return `<div class="big">${evArt(e)}</div><span class="chip">${e.type}</span> ${evChips(e)}${isUsed(e.id)?' <span class="usedmark">✕ 이미 쓴 증거 · 다시 낼 수 없어요</span>':picked?' <span class="selmark">✓ 고름</span>':''}
-    <h4>${esc(e.title)}</h4><p class="body">${esc(e.body)}</p>${S.zoomed&&S.zoomed.has(e.id)&&e.zoom?`<p class="zoomnote">${ICO_LENS} ${esc(plain(e.zoom.note||e.zoom.say[e.zoom.say.length-1]))}</p>`:''}
+    <h4>${esc(e.title)}</h4><p class="body">${kw(e.body)}</p>${S.zoomed&&S.zoomed.has(e.id)&&e.zoom?`<p class="zoomnote">${ICO_LENS} ${esc(plain(e.zoom.note||e.zoom.say[e.zoom.say.length-1]))}</p>`:''}
     <p class="src">출처: ${esc(e.src)}</p><p class="rel">믿을 만한 정도 ${dots(e.trust)} ${TRUSTW[e.trust]}. ${esc(e.note)}</p>
     <button class="abtn zoomb" type="button" data-zoom="${e.id}">${ICO_LENS} 확대해 보기</button>`;
 }
@@ -731,7 +735,7 @@ async function openZoom(id,back){
 }
 /* 용어 카드: 처음 나온 어려운 말을 쉬운 말로. 증거가 아니라서 제시할 수 없다 */
 function openTerms(back){
-  const D=CASE_DATA[S.case], all=(D&&D.terms)||[], got=all.filter(x=>S.terms&&S.terms.has(x.w));
+  const D=XD(S.case), all=D.terms||[], got=all.filter(x=>S.terms&&S.terms.has(x.w));
   openSheet(`<h2>용어 카드</h2><p class="lead">처음 나온 어려운 말을 모아 두었어요. 용어 카드는 증거가 아니라서 법정에 낼 수는 없어요.</p>
     ${got.length?`<div class="terms">${got.map(x=>`<div class="term"><span class="seal term-ic" aria-hidden="true">${esc([...x.w][0])}</span><b>${esc(x.w)}</b><p>${esc(x.d)}</p></div>`).join('')}</div>`:'<p>아직 모은 용어 카드가 없어요.</p>'}
     <div class="sheet-foot"><button class="abtn primary" type="button" data-act="tback">${back?'증거 수첩으로':'닫기'}</button></div>`,true);
@@ -762,7 +766,7 @@ function openRecord(presentMode){
   recNav=(k)=>{ const ids=LIST.map(e=>e.id); let i=ids.indexOf(view); const cols=Math.max(1,Math.round(sheetCard.querySelector('.rec-grid').clientWidth/114));
     if(k==='ArrowRight') i++; else if(k==='ArrowLeft') i--; else if(k==='ArrowDown') i+=cols; else if(k==='ArrowUp') i-=cols;
     else if(k==='Enter'||k==='e'||k==='E'){ if(presentMode){ if(sel===view && !isUsed(sel)) (presentHandler||doPresent)(sel); else { sel=view; pb.disabled=isUsed(sel); paint(); } } return; }
-    i=(i+ids.length)%ids.length; view=ids[i]; Music.sting('click'); if(presentMode){ sel=view; pb.disabled=false; } paint(); const t=sheetCard.querySelector(`.tile[data-id="${view}"]`); if(t) t.focus({preventScroll:false}); };
+    i=(i+ids.length)%ids.length; view=ids[i]; Music.sting('click'); if(presentMode){ sel=view; pb.disabled=isUsed(sel); } paint(); const t=sheetCard.querySelector(`.tile[data-id="${view}"]`); if(t) t.focus({preventScroll:false}); };
   if(pb) pb.addEventListener('click',()=>{ if(sel && !isUsed(sel)) (presentHandler||doPresent)(sel); });
   const hb=sheetCard.querySelector('[data-act=hist]'); if(hb) hb.addEventListener('click',()=>{ const back=presentHandler?S.pickOpen:(()=>openRecord(presentMode)); openHistory(back); });
   sheetCard.querySelector('[data-act=close]').addEventListener('click',closeSheet);
@@ -874,7 +878,7 @@ function openTeacherIn(){
   // 사건 1(과 맛보기 재판)만 openResult로 돌아가고, 사건 2부터는 결과 화면의 '처음 화면으로'와 같게
   const back=S.done?((S.case||1)>=2?backToRoles:openResult):null;
   let body='';
-  if(S.case>=2) body=`<p class="lead">사건 ${S.case}을(를) 하고 있어요. 이번 판의 증거 제시 기록은 아래 ‘학습 데이터’에 모입니다.</p>`;
+  if(S.case>=2) body=`<p class="lead">지금은 사건 ${S.case} 재판 중이에요. 이번 판의 증거 제시 기록은 아래 ‘학습 데이터’에 모입니다.</p>`;
   else if(!S.lines){ body=`<p class="lead">재판을 시작하면 이번 판의 정답과 학생의 증거 제시 기록이 여기에 나옵니다.</p>`; }
   else {
     const v=S.variant;
@@ -957,7 +961,7 @@ function openJukebox(){
 const ROLES=[
   {id:'pros',sp:'player',expr:'present',glow:'#3a5aa8',name:'검사',who:'하람',goal:'피고의 거짓말을 잡아낸다.',how:'증언을 추궁하고, 모순에 증거를 낸다. 증거 없는 혐의는 세울 수 없다.',ready:true},
   {id:'def',sp:'rival',expr:'smug',glow:'#2f7a7e',name:'변호인',who:'누리',goal:'잘못 알려진 혐의를 벗긴다.',how:'누가 언제 쓴 기록인지 따지고 증거의 힘을 다툰다. 확정된 사실은 부정할 수 없다.',ready:false},
-  {id:'judge',sp:'daon',expr:'stern',glow:'#5a4a8e',name:'판사',who:'다온',goal:'모든 정황을 보고 판결한다.',how:'증거를 받아들이거나 물리치고, 혐의마다 판단해 판례를 근거로 판결문을 쓴다.',ready:false}
+  {id:'judge',sp:'daon',expr:'stern',glow:'#5a4a8e',name:'판사',who:'다온',goal:'모든 정황을 보고 판결한다.',how:'증거를 받아들이거나 물리치고, 혐의마다 증거와 원칙 카드로 판단해 판결문을 쓴다.',ready:false}
 ];
 function rolePic(r){
   const A=ASSETS.sprites||{}, B=ASSETS.bg||{}, bgk=r.id==='judge'?'judge':'pros', bg=B[bgk]?`<div class="rp-bg${r.id==='pros'?' flip':''}" style="background-image:url('${B[bgk]}')"></div>`:'';
@@ -970,14 +974,14 @@ let CASE_SEL=+(store.get('yj-case')||1)||1;
 function storyButtons(r){
   if(CASE_DATA[CASE_SEL]){
     const D=CASE_DATA[CASE_SEL], v=hasSaveX(CASE_SEL,r.id);
-    return `${v?`<button class="go" type="button" data-act="cx-${CASE_SEL}-${r.id}-resume">이어 하기<small>${phaseNameX(v.phase)}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-act="cx-${CASE_SEL}-${r.id}-new">본편 ${v?'처음부터':'시작'}<small>사건 ${CASE_SEL} · ${D.time||'90~110분'} · 자동 저장</small></button>${D.storyMode?`<button class="go alt" type="button" data-act="cx-${CASE_SEL}-${r.id}-story">이야기 모드<small>힌트 자동 · 방울 없음 · 판결은 같아요</small></button>`:''}`;
+    return `${v?`<button class="go" type="button" data-act="cx-${CASE_SEL}-${r.id}-resume">이어 하기<small>${phaseNameX(v.phase)}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-saved="${v?1:0}" data-act="cx-${CASE_SEL}-${r.id}-new">본편 ${v?'처음부터':'시작'}<small>사건 ${CASE_SEL} · ${D.time||'90~110분'} · 자동 저장</small></button>${D.storyMode?`<button class="go alt" type="button" data-saved="${v?1:0}" data-act="cx-${CASE_SEL}-${r.id}-story">이야기 모드<small>힌트 자동 · 방울 없음 · 판결은 같아요</small></button>`:''}`;
   }
   if(CASE_SEL===2){
     const v=hasSave2(r.id);
-    return `${v?`<button class="go" type="button" data-act="c2-${r.id}-resume">이어 하기<small>${PHASE2[v.phase]||''}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-act="c2-${r.id}-new">본편 ${v?'처음부터':'시작'}<small>사건 2 · 90~110분 · 자동 저장</small></button>`;
+    return `${v?`<button class="go" type="button" data-act="c2-${r.id}-resume">이어 하기<small>${PHASE2[v.phase]||''}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-saved="${v?1:0}" data-act="c2-${r.id}-new">본편 ${v?'처음부터':'시작'}<small>사건 2 · 90~110분 · 자동 저장</small></button>`;
   }
   const v=hasSave();
-  return `${v?`<button class="go" type="button" data-role="resume">이어 하기<small>${PHASE_NAME[v.phase]||''}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-role="story">본편 ${v?'처음부터':'시작'}<small>사건 1 · 75~100분 · 자동 저장</small></button><button class="go alt" type="button" data-role="pros">맛보기 재판<small>증언 하나만, 10분</small></button>`;
+  return `${v?`<button class="go" type="button" data-role="resume">이어 하기<small>${PHASE_NAME[v.phase]||''}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-saved="${v?1:0}" data-role="story">본편 ${v?'처음부터':'시작'}<small>사건 1 · 75~100분 · 자동 저장</small></button><button class="go alt" type="button" data-role="pros">맛보기 재판<small>증언 하나만, 10분</small></button>`;
 }
 /* 우리 반 사회 5-2 교과서(2022 개정)와 잇기: 찾아보기와 본문 쪽 번호. 교과서 문장은 옮기지 않고 줄여 씀 */
 const TEXTBOOK={
@@ -1009,6 +1013,12 @@ function teacherOk(){
 }
 const CASE_YEAR={1:'660년',2:'기원전 194년',3:'553년',4:'927년',5:'1232년',6:'1618년',7:'1636년',8:'1862년',9:'1866년',10:'1905년'};
 const CASES=[{n:1,t:'백제는 왜 무너졌나',d:'의자왕 · 튜토리얼',ready:['pros']},{n:2,t:'왕검성의 밤',d:'위만 · 난이도 2',ready:['pros','def']}];
+/* 저장이 있는데 '처음부터'를 누르면 한 번 더 확인한다 (확인 창 대신 같은 단추를 두 번) */
+function startFresh(b,fn){
+  if(b.dataset.saved!=='1' || b.dataset.armed==='1'){ fn(); return; }
+  b.dataset.armed='1'; b.classList.add('armed'); b.innerHTML='한 번 더 누르면 처음부터<small>저장한 곳이 지워져요</small>'; Music.sting('click');
+  setTimeout(()=>{ if(b.isConnected) renderRoles(); },6000);
+}
 function renderRoles(){
   const C=CASES.find(c=>c.n===CASE_SEL)||CASES[0];
   rolesEl.innerHTML=`<h2 class="roles-h">사건과 역할을 고르세요</h2>
@@ -1020,10 +1030,10 @@ function renderRoles(){
   rolesEl.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{ CASE_SEL=+b.dataset.case; store.set('yj-case',CASE_SEL); Music.sting('click'); renderRoles(); }));
   const one=(sel,fn)=>{ const b=rolesEl.querySelector(sel); if(b) b.addEventListener('click',fn); };
   one('[data-role=pros]',()=>{ setCase(1); S.me='player'; S.case=1; startTrial(); });
-  one('[data-role=story]',()=>{ setCase(1); S.me='player'; S.case=1; startStory(); });
+  one('[data-role=story]',function(){ startFresh(this,()=>{ setCase(1); S.me='player'; S.case=1; startStory(); }); });
   one('[data-role=resume]',()=>{ setCase(1); S.me='player'; S.case=1; resumeStory(); });
-  rolesEl.querySelectorAll('[data-act^=c2-]').forEach(b=>b.addEventListener('click',()=>{ const [,role,kind]=b.dataset.act.split('-'); startCase2(role,kind==='resume'); }));
-  rolesEl.querySelectorAll('[data-act^=cx-]').forEach(b=>b.addEventListener('click',()=>{ const [,n,role,kind]=b.dataset.act.split('-'); startCaseX(+n,role,kind==='resume',{story:kind==='story'}); }));
+  rolesEl.querySelectorAll('[data-act^=c2-]').forEach(b=>b.addEventListener('click',()=>{ const [,role,kind]=b.dataset.act.split('-'); if(kind==='resume') startCase2(role,true); else startFresh(b,()=>startCase2(role,false)); }));
+  rolesEl.querySelectorAll('[data-act^=cx-]').forEach(b=>b.addEventListener('click',()=>{ const [,n,role,kind]=b.dataset.act.split('-'); if(kind==='resume') startCaseX(+n,role,true); else startFresh(b,()=>startCaseX(+n,role,false,{story:kind==='story'})); }));
 }
 
 function showTitle(){
@@ -1031,12 +1041,12 @@ function showTitle(){
   $('#titleIn').innerHTML=logoSVG()+`<p>사료로 묻고, 증거로 판결한다</p><small>아래에서 역할을 고르면 재판이 시작됩니다</small>`;
 }
 function backToRoles(){
-  S.storyMode=false; closeSheet(); Music.stop(0.6); S.inTrial=false; S.bgm=null; setMood('open'); setCharges(null); stageEl.classList.remove('meet'); document.body.classList.remove('judge-mode');
+  S.storyMode=false; S.done=false; closeSheet(); Music.stop(0.6); S.inTrial=false; S.bgm=null; setMood('open'); setCharges(null); stageEl.classList.remove('meet'); document.body.classList.remove('judge-mode');
   { const sub=document.querySelector('.brand span'); if(sub) sub.textContent='사료로 묻고, 증거로 판결한다'; }
   controlsEl.hidden=true,$('#pips')&&($('#pips').hidden=true); rolesEl.hidden=false; hideEvidence(); $('#invbar').hidden=true; $('#lens').hidden=true; stageEl.classList.remove('inv'); S.mode=null;
   setView('judge','judge','smile'); setName('guide'); textEl.className='text'; nextEl.hidden=true;
   textEl.textContent='역할을 고르면 재판이 시작됩니다. 글상자를 누르면 다음 말로 넘어갑니다.';
-  showTitle();
+  showTitle(); renderRoles();
 }
 
 /* ===== 이벤트 ===== */
@@ -1080,7 +1090,7 @@ document.addEventListener('keydown',e=>{
     if(k==='d'||k==='D'||k==='ㅇ'){ e.preventDefault(); invGo(()=>roomStep(1)); return; }
     if((k==='t'||k==='T'||k==='ㅅ') && npcOf(invLoc)){ e.preventDefault(); invGo(talkTo); return; }
     if((k==='p'||k==='P'||k==='ㅔ') && npcOf(invLoc)){ e.preventDefault(); invGo(()=>showTo(null)); return; }
-    if(['1','2','3'].includes(k)){ e.preventDefault(); const L=availLocs()[+k-1]; if(L) invGo(()=>goLoc(L.id)); return; }
+    if(/^[1-9]$/.test(k)){ e.preventDefault(); const L=availLocs()[+k-1]; if(L) invGo(()=>goLoc(L.id)); return; }
   }
   if(S.mode==='inv' && !moving && sheetEl.hidden){
     if(LENS_DIR[k]){ e.preventDefault(); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();

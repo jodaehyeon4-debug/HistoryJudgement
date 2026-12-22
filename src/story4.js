@@ -28,7 +28,7 @@ const EVIDENCE4=[
   {id:'H11',type:'증언',icon:'scroll',title:'경순왕의 선택',body:'“나는 싸우는 대신 나라를 고려에 넘겼소. 백성이 더 피 흘리지 않게.” (935년 신라는 고려에 나라를 넘겼다.)',src:'4일차 법정 · 「삼국사기」 바탕 (대사는 상상)',trust:3,note:'같은 시대, 다른 선택이에요.'},
   {id:'H13',reuse:true,type:'증언',icon:'scroll',title:'능문의 증언',body:'“왕을 포석정에서 궁으로 데려오라는 명은 위에서 내려왔소. 나는 그 어른의 깃털만 보고 따랐소.”',src:'1일차 법정, 능문의 숨은 말 (상상)',trust:2,note:'명을 내린 사람이 따로 있어요.'},
   {id:'H12',type:'문서',icon:'scroll',fake:true,y:927,title:'목격담 종이',body:'“927년 겨울, [[후백제]] 왕 견훤이 직접 칼을 들어 왕을 해쳤다. 내가 똑똑히 보았다.” 이름이 적혀 있지 않다.',src:'경주 궁궐 마당에 떨어져 있던 종이',trust:1,note:'누가 쓴 종이일까요? 그 시대 사람이 쓴 말일까요?',
-   zoom:{say:['종이를 크게 확대해 보았다.','오른쪽 아래 귀퉁이에 작은 [[매화 모양 먹 얼룩]]. 어디서 본 것 같다.','그날 사람들은 견훤의 나라를 그냥 [[백제]]라고 불렀다. ‘후백제’는 [[뒷날]] 옛 백제와 구분하려고 붙인 이름인데… 927년의 목격자가 이 말을 썼을까?'],plum:true,note:'매화 모양 먹 얼룩. 927년 목격담에 뒷날 붙은 이름 ‘후백제’가 쓰였다. 쓴 사람의 이름도 없다.'}},
+   zoom:{say:['종이를 크게 확대해 보았다.','오른쪽 아래 귀퉁이에 작은 [[매화 모양 먹 얼룩]]. 어디서 본 것 같다.','그날 사람들은 견훤의 나라를 그냥 [[백제]]라고 불렀다. 뒷날 엮은 책이나 뒷날 새긴 글은 옛 백제와 구분하려고 [[‘후백제’]]라고 쓰지만… 927년 그날 직접 본 목격자가 이 말을 썼을까?'],plum:true,note:'매화 모양 먹 얼룩. 927년 목격담에 뒷날 붙은 이름 ‘후백제’가 쓰였다. 쓴 사람의 이름도 없다.'}},
   {id:'H14',type:'증언',icon:'scroll',tag:'imagined',title:'뒷문에서 본 장수',body:'김 아찬: “뒷문으로 빠져나갈 때, 투구에 붉은 깃털 [[둘]]을 꽂은 나이 든 장수가 포석정 쪽에서 오는 것을 보았소. 다른 장수들이 모두 고개를 숙였지.”',src:'1일차 법정, 김 아찬이 기절하지 않은 단 한 번 (상상)',trust:2,note:'겁쟁이 증인이 직접 본 장면이에요.'},
   {id:'HD1',type:'유물',icon:'censer',title:'포석정의 술잔',body:'포석정 돌 물길 옆에서 나온 작은 술잔.',src:'포석정',trust:2,note:'이 술잔이 쟁점과 이어질까요?'},
   {id:'HD2',type:'유물',icon:'censer',title:'고려의 동전',body:'고려 때 만든 쇠 동전 한 닢. 996년에 처음 만든 ‘건원중보’다.',src:'궁궐 뒷문 근처',trust:3,note:'927년의 일과 시대가 맞을까요?'}
@@ -108,7 +108,7 @@ const LOCS4=[
      {id:'v-hi',t:'이 마을은요?',lines:[['villager','base','허허, 산 좋고 물 좋은 가은이라오.']]},
      {id:'v-child',t:'어린 시절',lock:'H5',must:true,lockSay:'(노인은 허허 웃기만 한다. 견훤이 나라를 세우며 한 말을 보여 주면 무언가 말해 줄지도 모른다.)',
       lines:[['villager','base','의자왕의 원한? 백제를 잇는다고?'],['villager','base','허허… 그 아이는 이 마을에서 자란 [[신라 아이]]요. 커서는 신라 군인이 되었지.'],['ME','shock','(백제의 복수자가… 신라에서 자란 신라 군인이었다고?)']]}],
-    present:{H5:{lines:[['villager','base','허허, 거창한 말이로구먼.']],unlock:'v-child'},H6:{lines:[['villager','base','그 비석 말이오? 마을 사람이면 다 아오.']]}},
+    present:{H5:{lines:[['villager','base','허허, 거창한 말이로구먼.']],unlock:'v-child'},H6:{lines:[['villager','base','그 나무패 말이오? 마을 사람이면 다 아오.']]}},
     def:[['villager','base','허허, 그게 뭐요?']]}]},
   {id:'geumsan',name:'금산사',time:'아침',from:3,rooms:[
     {id:'gs-hall',name:'법당',intro:'김제 금산사의 법당이다. 935년, 견훤이 이 절에 갇혔다.',
@@ -242,26 +242,29 @@ async function d1_4(){
   bgm('testimony'); await say('achan','base','신라의 아찬, 김가요. 그날 궁궐에 있었소. …큰 소리만 안 내 주시면 좋겠소.');
   if(!await testimony(T4achan(),'나는 왕을 지키려 했소','“이의 있습니다!”가 들리면… 증인을 잘 지켜보세요')) return false;
   await achanTruth();
-  chargeSt(0,'clear','도망침 · 왕을 죽음으로 몬 사람은 아님');
-  await say('judge','normal','비겁했지만, 왕을 죽음으로 몬 사람은 아니군. 다음 증인.');
+  chargeSt(0,'sus','뒷문으로 빠져나감');
+  await say('judge','normal','도망친 까닭도, 뒷문에서 본 것도 카드에 적어 두겠소. 다음 증인.');
   // 증인 ② 능문
   bgm('testimony'); await say('neungmun','base','백제의 장수, 능문이오. …여기서는 뒷날 이름으로 ‘후백제’라 부른다지?');
   if(!await testimony(T4neung(),'나는 명을 따랐을 뿐')) return false;
-  chargeSt(1,'clear','명을 받음 · 명을 내린 사람이 따로 있음');
-  await say('judge','normal','명을 내린 사람이 따로 있다… 마지막 증인.');
+  chargeSt(1,'sus','군사를 이끎 · 깃털을 보고 따랐다고 함');
+  await say('judge','normal','…깃털이라. 그 말도 카드에 적어 두겠소.');
+  if(S.trust<bellsMax()&&!S.storyMode){ S.trust=Math.min(bellsMax(),S.trust+2); S.slip=false; renderGauge(); Music.sting('heal'); await say('judge','normal','증인이 셋이나 되니 잠시 쉬어 가겠소. 금 간 방울을 [[닦아 두었으니]] 마저 살피시오.'); }
+  await say('judge','normal','마지막 증인.');
   // 증인 ③ 늙은 사신
   bgm('testimony'); await say('envoy','old','허허, 백제 대왕께서 보낸 늙은 사신이오. 아이들 놀이에 늙은이까지 불렀구먼.');
+  await say('guide','normal','(늙은 사신이 허리를 굽혔다. 모자에 붉은 꿩 깃털 하나가 꽂혀 있다.)');
   await say('judge','normal','증인, 이름이 무엇이오?');
   await say('envoy','old','[[이름 없는 늙은이]]요. 그냥 사신이라 부르시오.');
   await say('player','think','(이름을 숨긴다… 왜지?)');
   const T=T4old(); T.onHit=async()=>{ Music.stop(0.05); Music.sting('realize'); };
   if(!await testimony(T,'나는 늦게 도착한 사신일 뿐')) return false;
-  chargeSt(2,'sus','너무 많이 앎 · 깃털 하나가 빠짐');
+  chargeSt(2,'sus','늦게 왔다고 함 · 모자의 깃털 하나');
   S.flags.firstClue=firstHit('늙은 사신')==='H2'?'feather':'word';
   /* 엉뚱한 사람을 지목하면 방울 −2, 해치가 그 사람이 그날 한 일을 다시 정리해 주고 다시 고름 (막히지 않음) */
-  const PICK=[{t:'김 아찬. 왕을 버리고 도망쳤습니다.',ok:false,tag:'achan',fb:'김 아찬은 그날 무서워 [[뒷문으로 도망쳤소]]. 비겁했지만, 왕을 죽음으로 몬 사람은 아니오.'},
-    {t:'능문. 군사를 이끌고 왕을 데려왔습니다.',ok:false,tag:'neung',fb:'능문은 [[명을 받은 사람]]이오. 그 명을 내린 어른의 깃털만 보고 따랐다 하지 않았소?'},
-    {t:'늙은 사신. 늦게 온 사신이 알 수 없는 일을 알고, 그날 떨어진 깃털은 그의 모자에 꽂힌 깃털과 짝입니다.',ok:true,tag:'envoy'}];
+  const PICK=[{t:'김 아찬. 끝까지 왕을 지켰다고 하고는 뒷문으로 달아났고, 그날 본 것을 처음부터 말하지 않았습니다.',ok:false,tag:'achan',fb:'김 아찬은 그날 무서워 [[뒷문으로 도망쳤소]]. 비겁했지만, 왕을 죽음으로 몬 사람은 아니오.'},
+    {t:'능문. 군사를 이끌고 궁궐에 들어가 왕을 데려왔고, 궁궐을 건드리지 않았다고 거짓말을 했습니다.',ok:false,tag:'neung',fb:'능문은 [[명을 받은 사람]]이오. 그 명을 내린 어른의 깃털만 보고 따랐다 하지 않았소?'},
+    {t:'늙은 사신. 늦게 왔다면서 새 왕을 고른 까닭을 알고, 포석정에서 나온 것과 같은 깃털을 꽂고 있습니다.',ok:true,tag:'envoy'}];
   for(let k=0;;k++){
     const c=await choiceSheet('누구를 피고로 세우겠습니까?',PICK);
     if(k===0) track('first_pick',{pick:c.tag,ok:c.ok});
@@ -273,18 +276,23 @@ async function d1_4(){
   Music.stop(0.02); await slam(); await shout('objection');
   await say('player','present','피고는 당신입니다, 늙은 사신. 아니, [[그날 군대를 이끈 사람]]!',{action:true});
   Music.sting('thud'); flash(); shake('quake'); await wait(500);
-  unmask4(true); S.flags.unmasked=true; chargeSt(2,'defendant','정체: 견훤');
+  unmask4(true); S.flags.unmasked=true; chargeSt(0,'clear','도망쳤지만, 명을 내린 사람은 아님'); chargeSt(1,'clear','명을 받은 사람'); chargeSt(2,'defendant','정체: 견훤');
   bgm('crisis');
   await say('gyeonhwon','angry','…그래. 내가 [[견훤]]이다.',{action:true});
   await say('judge','normal','…그대가 바로 [[내가 부른 사람]]이었구려.');
   await say('gyeonhwon','angry','그러나 나는 죄인이 아니라 [[백제의 복수자]]다! 의자왕의 원한을 갚으러 왔을 뿐이다!');
   Music.sting('murmur'); await wait(900); await gavel();
   await say('judge','stern','검사, 피고를 세우시오.');
-  await say('player','confident','피고 견훤. 혐의는 두 가지입니다. 첫째, [[경주를 짓밟고 경애왕을 죽음으로 몬 죄]]. 둘째, [[자기가 세운 나라를 무너뜨리는 데 앞장선 죄]]입니다.');
-  setCharges(C4CH());
+  await say('player','confident','피고 견훤. 혐의는 [[경주를 짓밟고 경애왕을 죽음으로 몬 죄]]입니다. 피고가 그 뒤에 한 일도 더 조사하겠습니다.');
+  setCharges(C4CH().slice(0,1));
   await say('rival','confident','변호인 누리입니다. 지금부터 피고 견훤을 변호하겠습니다.');
   await say('judge','normal','검사, 혐의 ①의 근거로 오늘 낼 증거가 있소?');
-  S.expect=['H1','H13']; S.allowUsed=true; const id=await pickEvidence('혐의 ①의 근거로 낼 증거를 고르세요. (근거는 4일차 판결에서 다시 따집니다)'); S.expect=null; S.allowUsed=false;
+  let id=null;
+  for(;;){
+    S.expect=['H1','H13']; S.allowUsed=true; id=await pickEvidence('혐의 ①의 근거로 낼 증거를 고르세요. (근거는 4일차 판결에서 다시 따집니다)'); S.expect=null; S.allowUsed=false;
+    if(['H1','H13','H14','H12'].includes(id)) break;
+    await say('judge','normal',EV_BY_ID[id].gag?'…검사, 그것은 [[메밀묵]]이오. 다시 고르시오.':`‘${EV_BY_ID[id].title}’만으로는 피고가 그날 군대를 이끌었다는 것을 보일 수 없소. 다시 고르시오.`);
+  }
   showEvidence(id); await say('player','present',`근거는 ‘${EV_BY_ID[id].title}’입니다.`); hideEvidence();
   if(id==='H12'){ S.flags.usedFake=true; await say('rival','think','(그 종이… 쓴 사람의 이름이 없는데.)'); }
   track('basis_d1',{ev:id});
@@ -312,7 +320,13 @@ async function d2_4(){
 }
 async function d3_4(){
   await courtOpen(3);
-  await say('rival','confident','변호인은 증인을 신청합니다. 피고의 맏아들, [[신검]]입니다.');
+  await say('judge','normal','검사, 피고가 그 뒤에 한 일을 더 조사하겠다고 했소. 새로 세울 혐의가 있소?');
+  await say('player','think','(완산주, 금산사, 일리천… 피고가 자기 나라에 한 일이 하나 있었어.)');
+  if(!await presentFor('피고의 새 혐의를 세울 증거를 고르세요.',['H9'],{say:()=>'일리천의 깃발입니다. 936년, 고려군 맨 앞줄에 선 사람은 [[후백제를 세운 견훤]]이었습니다!',hint:'마지막 싸움이 벌어진 들판에서, 피고는 어느 쪽 앞줄에 서 있었소?'})) return false;
+  await say('player','confident','혐의 ②를 더합니다. [[자기가 세운 나라를 무너뜨리는 데 앞장선 죄]]입니다!');
+  setCharges(C4CH()); Music.sting('murmur'); await wait(600);
+  await say('gyeonhwon','angry','…그 까닭도 모르면서 함부로 말하지 마라!');
+  await say('rival','confident','그 까닭을 말해 줄 증인을 신청합니다. 피고의 맏아들, [[신검]]입니다.');
   Music.sting('murmur'); await wait(800); await gavel();
   bgm('testimony'); await say('singeom','base','…신검이오.');
   if(!await testimony(T4sin(),'아버지가 먼저 우리를 버렸다')) return false;
@@ -389,7 +403,7 @@ regCase(4,{title:'포석정의 그림자',desc:'숨은 피고 · 검사 · 난�
     inv:{1:[['ttolbang','bang','포석정이다! 증거 나와라, 뚝딱!'],['guide','normal','(방망이에서… 메밀묵이 아니라 [[붉은 깃털 부스러기]]가 팔랑 떨어졌다. 바람에 실려 포석정 물길 쪽으로 날아간다.)'],['ttolbang','shock','어, 어? 이번엔 메밀묵이 아니네요? 저도 처음 봐요!'],['ME','think','(물길 쪽으로 날아갔어… 그쪽을 꼼꼼히 살펴봐야겠어.)']],
       2:[['ttolbang','base','오늘은 궁궐 마당에 말순 할머니가 와 계세요. 또 “내가 다 봤다니까!” 하실 거예요.']],
       3:[['ttolbang','bang','금산사에서는 조용히! …증거 나와라, 뚝딱.'],['guide','normal','(작은 소리로 뚝딱. 메밀묵도 작은 것이 나왔다.)']]},
-    fix:{2:{say:'어제 법정 요약! 늙은 사신은 정말 모든 일이 끝난 뒤에 와서 [[아무것도 몰랐대요]]!',opts:[{t:'아니야. 새 왕을 누가 왜 골랐는지 알고 있었어. 그날 군대를 이끈 견훤이었어.',ok:true},{t:'맞아. 늦게 와서 아무것도 몰랐어.'}]},
+    fix:{2:{say:'어제 법정 요약! 늙은 사신은 들은 것밖에 모른다면서 [[너무 많이]] 알고 있었대요. 그래서 들킨 거죠?',same:true,opts:[{t:'맞아. 새 왕을 고른 까닭은 그날 군대를 이끈 사람만 알 수 있었어.',ok:true},{t:'아니야. 정말 아무것도 모르는 늙은 사신이었어.'}]},
       3:{say:'어제 법정 요약! 견훤은 백제 땅에서 태어난 [[백제 사람]]이었대요!',opts:[{t:'아니야. 상주 가은에서 태어나 신라의 군인이 되었어.',ok:true},{t:'맞아. 백제 땅에서 태어났어.'}]}},
     pun:[['judge','normal','포석정 사건이라 그런지… 오늘 재판은 [[물 흐르듯]] 하겠구려. 포석정 물길처럼.'],['ttolbang','joy','하하하! 물 흐르듯! 재판장님 오늘 기분 좋으시네요!'],['guide','normal','(아무도 웃지 않았다.)']],punDay:2},
   gojeung:['견훤의 출신(상주 가은현)과 신라 서남해 방수 군인 경력','892년 거병, 900년 완산주 후백제 건국과 ‘의자왕의 원한’ 발언','927년 경주 공격과 경애왕의 죽음, 김부(경순왕) 옹립','경애왕의 고려 구원 요청과 왕건의 출병','포석정 겨울 연회 기록과 제사 장소 해석','935년 금산사 유폐(석 달)와 탈출, 936년 일리천 전투','신검이 금강을 죽인 기록','건원중보 주조 연도(996년) — 미끼 증거','김 아찬·능문·늙은 사신 변장은 게임 속 상상','‘후백제’라는 이름이 쓰이기 시작한 때(그 시대 사람들은 ‘백제’라 부름) — 가짜 목격담의 시대 안 맞는 말'],

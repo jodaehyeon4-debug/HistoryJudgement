@@ -17,7 +17,7 @@ const EVIDENCE6=[
   {id:'G2',reuse:true,type:'사료',icon:'map',title:'세 궁궐의 공사',body:'전쟁(임진왜란)이 끝난 지 얼마 되지 않았는데, 창덕궁을 다시 짓고 경덕궁·인경궁을 새로 짓는 공사를 벌였다. 나무와 돌, 일손을 대느라 백성의 부담이 컸다.',src:'「광해군일기」를 바탕으로 정리',trust:3,note:'백성의 부담이 컸다는 기록이에요. 몇 명이 죽었다는 숫자는 없어요.'},
   {id:'G3',reuse:true,type:'증언',icon:'scroll',title:'왕의 고백',body:'“…그래, 내가 허락했소. 왕위를 지키려고.”',src:'접견에서 들은 피고의 말 (사실 바탕, 대사는 상상)',trust:3,note:'의뢰인이 처음엔 숨긴 말이에요.'},
   {id:'G4',reuse:true,type:'사료',icon:'map',title:'두 나라 사이',body:'1619년 명나라가 후금을 치려고 조선에 군사를 요구했다. 조선은 1만 명이 넘는 군사를 보냈다. 북쪽에서는 후금이 빠르게 강해지고 있었다.',src:'「광해군일기」 · 「책중일록」을 바탕으로 정리',trust:3,note:'두 큰 나라 사이에 낀 조선의 처지예요.'},
-  {id:'G5',reuse:true,type:'증언',icon:'scroll',title:'장수의 편지',body:'“강홍립 장군이 떠나기 전, 왕께 무언가를 따로 받았다던데…”',src:'압록강 진영 군졸의 이야기 (상상)',trust:2,note:'장군이 왕께 받은 것은 무엇이었을까요?'},
+  {id:'G5',reuse:true,type:'증언',icon:'scroll',title:'떠나기 전날 밤',body:'“강홍립 장군님이 떠나기 전날 밤, 왕께 [[따로 불려 가는 걸 제가 봤어요]]. 무엇을 받았는지는 몰라요.”',src:'압록강 진영 군졸의 이야기 (상상)',trust:2,note:'장군이 왕께 받은 것은 무엇이었을까요?'},
   {id:'G6',type:'증언',icon:'scroll',tag:'disputed',title:'형세를 보아라',body:'“왕께서 떠나기 전에 말씀하셨소. ‘형세를 보아 움직이라’고.”',src:'3일차 법정, 강홍립의 숨은 말 (기록과 해석 바탕)',trust:3,note:'전쟁을 피하려던 왕의 뜻이에요. 학자들 사이에 해석이 엇갈려요.'},
   {id:'G7',reuse:true,type:'사료',icon:'scroll',title:'일기를 쓴 사람들',body:'「광해군일기」는 광해군을 쫓아낸 인조 때 쓰였다. 원고에는 붉은 먹으로 지우고 고친 자리가 많이 남아 있다.',src:'「광해군일기」 중초본·정초본',trust:3,note:'기록을 쓴 사람이 누구인지 보세요.'},
   {id:'G8',type:'증언',icon:'scroll',title:'쌀로 내는 세금',body:'1608년 경기도에서 대동법을 시작해, 지방 특산물로 내던 공물을 쌀로 내게 했다. 땅이 적은 농민의 부담이 줄었다.',src:'4일차 법정, 농부의 증언 · 사료 바탕',trust:3,note:'참작할 만한 일이에요.'},
@@ -30,7 +30,7 @@ const EVIDENCE6=[
   {id:'GD3',type:'물건',icon:'censer',title:'빈 옥새 상자',body:'옥새를 넣어 두던 빈 상자.',src:'경운궁 마당',trust:2,note:'무엇을 말해 줄까요?'}
 ];
 Object.entries({G1:1618,G2:1615,G3:1618,G4:1619,G5:1619,G6:1619,G7:1633,G8:1608,G9:1613,G10:1613}).forEach(([k,y])=>{ const e=EVIDENCE6.find(x=>x.id===k); if(e) e.y=y; });
-EVIDENCE6.find(x=>x.id==='G5').tag='hearsay'; EVIDENCE6.find(x=>x.id==='G3').tag='imagined';
+EVIDENCE6.find(x=>x.id==='G3').tag='imagined';
 const LOCS6=[
   {id:'exile',name:'유배지 접견실',time:'아침',kind:'meet',intro:'광해군을 만나는 방이다. 의뢰인은 지쳐 보인다.',miss:['…'],spots:[],
    npcs:[{who:'gwanghae',expr:'base',place:{x:52},topics:[
@@ -61,8 +61,8 @@ const LOCS6=[
    spots:[{x:56,y:32,w:18,h:18,label:'장수의 천막에 걸린 지도',ev:'G4',say:['천막 안에 지도가 걸려 있다.','서쪽에는 명, 북쪽에는 새로 세진 후금. 조선은 명의 요구로 [[1만 명이 넘는 군사]]를 보냈다.']},{x:10,y:66,w:9,h:26,label:'꽂힌 화살',ev:'GD2',say:['땅에 후금의 화살이 꽂혀 있다.','후금이 강하다는 건 누구나 안다.']},{x:80,y:78,w:17,h:13,label:'모닥불 자리',say:['꺼진 모닥불이다.']},{x:16,y:44,w:10,h:20,label:'출병 북',say:['군사들을 모을 때 치는 큰 북이다. 가죽이 꽁꽁 얼었다.']}],
    npcs:[{who:'soldier6',expr:'base',place:{x:38},topics:[
      {id:'sd-hi',t:'싸움은 어땠나요?',lines:[['soldier6','base','이건 [[비밀]]인데요! (진영이 다 들리는 목소리로) 명나라 장수들은 서둘렀고, 후금은 빨랐어요!'],['ME','think','(…비밀이 아닌 것 같은데.)']]},
-     {id:'sd-letter',t:'장수의 편지',lock:'G4',must:true,lockSay:'(군졸은 강 건너만 본다. 그때의 형편을 보여 주면 무언가 떠올릴지도 모른다.)',
-      lines:[['soldier6','base','그 지도… 떠나기 전 생각이 나요.'],['soldier6','base','이건 비밀인데요! 강홍립 장군님이 떠나기 전 [[왕께 무언가를 따로 받았다]]던데요. 편지였는지 말이었는지는 저도 몰라요.'],['ME','think','(왕이 장군에게 따로 준 것… 법정에서 물어봐야 해.)']],gives:['G5']}],
+     {id:'sd-letter',t:'떠나기 전날 밤',lock:'G4',must:true,lockSay:'(군졸은 강 건너만 본다. 그때의 형편을 보여 주면 무언가 떠올릴지도 모른다.)',
+      lines:[['soldier6','base','그 지도… 떠나기 전 생각이 나요.'],['soldier6','base','이건 비밀인데요! 강홍립 장군님이 떠나기 전날 밤, [[왕께 따로 불려 가는 걸 제가 봤어요]]. 무엇을 받았는지는 저도 몰라요.'],['ME','think','(왕이 장군에게 따로 준 것… 법정에서 물어봐야 해.)']],gives:['G5']}],
     present:{G4:{lines:[['soldier6','base','그때 우리 처지가 딱 그랬소.']],unlock:'sd-letter'}},def:[['soldier6','base','모르는 물건이오.']]}]},
   {id:'sillok',name:'실록 편찬청',time:'밤',from:3,rooms:[
     {id:'sl-room',name:'사관의 방',intro:'「광해군일기」를 엮는 사관의 방이다.',miss:['책상이다.','먹 냄새가 난다.','아무것도 없다.'],
@@ -104,7 +104,8 @@ const T6hong=()=>({key:'강홍립',who:'hongrip',allReveal:true,habit:'투구 �
   {text:'왕은 아무것도 몰랐소.',expr:'base',press:[['rival','think','아무것도요?'],['hongrip','base','…그렇소.']]},
   {text:'나는 내 마음대로 항복했소. 왕께서는 싸우라고만 하셨소.',expr:'base',lie:true,need2:['G5','G4'],press:[['rival','normal','싸우라고만요?'],['hongrip','base','그, 그렇소.']],
    hit:[['rival','present','군졸의 이야기와 두 나라 사이의 형편을 맞대 보세요. 장군은 떠나기 전 [[왕께 따로 무언가를 받았어요]].'],['rival','confident','명은 군사를 요구하고 후금은 강해지던 때, ‘싸우라고만’ 했을까요? 장군이 받은 것은 무엇이었죠?'],['hongrip','sweat','크…!']]},
-  {text:'떠나기 전 왕께 따로 받은 것은 없소.',expr:'sweat',reveal:4,press:[['rival','think','정말 아무것도요?'],['hongrip','sweat','……'],['judge','stern','증인, 사실대로 말하시오.']]},
+  {text:'떠나기 전 왕께 따로 받은 것은 없소.',expr:'sweat',sus:true,reveal:4,
+   bonus:{ev:'G5',hit:[['ME','present','떠나기 전날 밤, 장군이 왕께 따로 불려 가는 걸 [[직접 본]] 군졸이 있어요!'],['hongrip','sweat','그, 그 녀석이… 그걸 봤단 말이오?']]},press:[['rival','think','정말 아무것도요?'],['hongrip','sweat','……'],['judge','stern','증인, 사실대로 말하시오.']]},
   {text:'…왕께서 떠나기 전에 말씀하셨소. [[‘형세를 보아 움직이라’]]고.',expr:'sweat',hidden:true,gives:['G6']}
 ]});
 
@@ -117,7 +118,7 @@ async function prologue6(){
   await titleCard('사건 6','두 얼굴의 왕');
 }
 async function runDef6(from){
-  if(S.flags.clientAngry===false) S.unlocked.add('__angry');
+  if(S.flags.clientAngry===false) S.unlocked.add('gw-heart');
   if(from<=0){ await prologue6(); bgm('investigate');
     await say('judge','normal','누리 변호인, 피고는 조선의 왕이었던 [[광해군]]이오. 쫓겨난 왕이지.',{view:'lobby'});
     await say('player','confident','혐의는 모두 「광해군일기」에 적혀 있어요. 이번엔 기록이 내 편이야.',{view:'lobby'});
@@ -149,7 +150,7 @@ async function d1_6(){
     await say('gwanghae','angry','변호인! 내 편이 아니었소?!');
     S.flags.clientAngry=true; await say('rival','think','(의뢰인이 화가 났어. 내일 접견 때 이야기 하나는 들려주지 않겠지.)');
   } else {
-    S.flags.clientAngry=false; S.unlocked.add('__angry');
+    S.flags.clientAngry=false; S.unlocked.add('gw-heart');
     await say('rival','confident','변호인은 다툽니다. 피고는 대비를 가둔 적이 없고, 신하들이 한 일입니다.');
     await shout('objection'); showEvidence('G1');
     await say('player','present','서궁의 문입니다! 대비를 가두는 결정에는 [[왕의 허락]]이 있어야 해요!',{action:true}); hideEvidence();
@@ -332,7 +333,7 @@ regCase(6,{title:'두 얼굴의 왕',desc:'광해군 · 변호인 · 난이도 5
       2:[['ttolbang','base','압록강 진영에 소년병이 있대요. 무슨 말이든 “이건 비밀인데요!” 하고 크게 말한대요.']],
       3:[['ttolbang','base','실록 편찬청은 조용히 해야 해요. 붉은 먹이 묻은 원고가 많대요. 저는 먹물만 보면 재채기가… 에취!']]},
     fix:{2:{say:'어제 법정 요약! 목수 아저씨 말로는 궁궐 공사로 [[하루에 백 명씩]] 죽었대요!',opts:[{t:'아니야. 부담이 컸던 건 사실이지만, 그 숫자는 부풀린 말이었어.',ok:true},{t:'맞아. 하루에 백 명씩 죽었어.'}]},
-      3:{say:'어제 법정 요약! 조선은 명을 돕는 척만 하고 [[군사를 한 명도]] 안 보냈대요!',opts:[{t:'아니야. 명의 요구로 1만 명이 넘는 군사를 보냈어.',ok:true},{t:'맞아. 한 명도 안 보냈어.'}]}},
+      3:{say:'어제 법정 요약! 조선은 명의 요구로 [[1만 명이 넘는]] 군사를 보냈대요! …이번엔 제가 맞죠?',same:true,opts:[{t:'맞아. 1만 명이 넘는 군사가 강을 건넜어.',ok:true},{t:'아니야. 돕는 척만 하고 한 명도 안 보냈어.'}]}},
     pun:[['judge','normal','두 나라 사이 줄타기라… 오늘 재판도 [[줄줄이]] 이어지겠구려.'],['ttolbang','joy','줄타기, 줄줄이! 하하하!'],['guide','normal','(누리가 한숨을 쉬었다.)']],punDay:3},
   gojeung:['영창대군 사망(1614)과 인목대비 서궁 유폐(1618) 경위','1619년 사르후 전투 출병 규모(1만 명 이상)와 강홍립의 항복','‘형세를 보아 움직이라’는 지시의 기록 여부와 해석(학계 논쟁)','「광해군일기」 편찬 시기와 중초본·정초본','대동법 경기도 시행(1608), 「동의보감」 간행(1613)','궁궐 공사의 범위(창덕궁 재건, 경덕궁·인경궁)','이이첨 등 대북 세력의 폐모론','목수의 버릇, 끼워 넣은 종이, 소년병은 게임 속 상상','‘청’이라는 나라 이름이 쓰인 때(1636) — 끼워 넣은 종이의 시대 안 맞는 말'],
   roles:{def:runDef6}});

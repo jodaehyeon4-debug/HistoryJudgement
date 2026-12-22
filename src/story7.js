@@ -37,7 +37,7 @@ const EVIDENCE7=[
 ];
 Object.entries({I1:1636,I2:1636,I3:1637,I4:1645,I5:1645,I6:1645,I7:1646,I8:1646,I9:1647,I10:1645}).forEach(([k,y])=>{ const e=EVIDENCE7.find(x=>x.id===k); if(e) e.y=y; });
 EVIDENCE7.find(x=>x.id==='I6').tag='hearsay';
-const LADDER7=`<ol class="ladder"><li><b>청나라 사신</b> “점심에 고깃국을 먹었소. 양이 많더군.”</li><li><b>통역관 대충</b> “고기… 국… 많이.”</li><li><b>말순 할머니</b> “청나라 사람이 고깃국을 [[백 그릇]] 먹었대!”</li><li><b>소년병</b> “청나라 군대가 [[국을 먹으러]] 쳐들어왔대요!”</li></ol><p>처음 말한 사람에게 물어볼까요?</p>`.replace(/\[\[(.*?)\]\]/g,'<b class="kw">$1</b>');
+const LADDER7=`<ol class="ladder"><li><b>청나라 사신</b> “점심에 고깃국을 먹었소. 양이 많더군.”</li><li><b>통역관 대충</b> “고기… 국… 많이.”</li><li><b>말순 할머니</b> “청나라 사람이 고깃국을 [[백 그릇]] 먹었대!”</li><li><b>아저씨가 된 그 소년병</b> “청나라 군대가 [[국을 먹으러]] 쳐들어왔대요!”</li></ol><p>처음 말한 사람에게 물어볼까요?</p>`.replace(/\[\[(.*?)\]\]/g,'<b class="kw">$1</b>');
 const LOCS7=[
   {id:'namhan',name:'남한산성',time:'겨울',rooms:[
     {id:'nh-palace',name:'행궁',intro:'1636년 겨울, 왕이 피해 있던 남한산성의 행궁이다.',miss:['얼어붙은 마루다.','아무것도 없다.','찬바람이 든다.'],
@@ -57,7 +57,7 @@ const LOCS7=[
    spots:[{x:46,y:12,w:17,h:48,label:'큰 비석',ev:'I3',say:['1637년 1월 왕이 여기서 [[청 황제에게 항복]]했다. 비석은 청의 요구로 세웠다.']},{x:1,y:72,w:30,h:18,label:'나룻배',say:['낡은 나룻배다.']}],
    npcs:[{who:'daechung',expr:'base',place:{x:76},until:1,topics:[
      {id:'dc-hi',t:'누구세요?',lines:[['daechung','base','통역관… 대충이오. 긴 말… 짧게.'],['ME','think','(정말 짧게 말하시네…)']]},
-     {id:'dc-lunch',t:'사신이 무슨 말을 했나요?',must:true,lines:[['daechung','base','청나라 사신… 점심… 고기… 국… 많이.'],['malsun','base','(어디선가) 청나라 사람이 고깃국을 [[백 그릇]] 먹었대!'],['soldier6','base','(멀리서) 청나라 군대가 [[국을 먹으러]] 쳐들어왔대요!'],['ttolbang','shock','잠깐만요! 처음 말이랑 끝 말을 나란히 놓아 볼게요!']],
+     {id:'dc-lunch',t:'사신이 무슨 말을 했나요?',must:true,lines:[['daechung','base','청나라 사신… 점심… 고기… 국… 많이.'],['malsun','base','(어디선가) 청나라 사람이 고깃국을 [[백 그릇]] 먹었대!'],['soldier6','base','(멀리서, 이제는 아저씨가 된 그 소년병) 청나라 군대가 [[국을 먹으러]] 쳐들어왔대요!'],['ttolbang','shock','잠깐만요! 처음 말이랑 끝 말을 나란히 놓아 볼게요!']],
       after:async()=>{ await infoCard('말 전하기 사다리',LADDER7); await say('qingenvoy','base','…나는 그냥 [[국밥 한 그릇]] 먹었소.',{view:'inv'}); await say(ME(),'think','(말이 건너갈 때마다 부풀었어. ‘독살’이라는 말은 누가 시작했을까?)',{view:'inv'}); }}],
      def:[['daechung','base','그거… 모름.']]}]},
   {id:'seja',name:'소현세자의 거처',time:'봄밤',from:2,rooms:[
@@ -97,7 +97,7 @@ const TERMS7=[
   {w:'볼모',d:'약속을 지킨다는 표시로 다른 나라에 보낸 사람이에요.',ic:'⛓️'},
   {w:'사약',d:'벌로 목숨을 잃게 하는 약이에요.',ic:'⚠️'},
   {w:'무죄 추정',d:'증명되기 전까지는 죄가 없다고 보는 원칙이에요.',ic:'⚖️'},
-  {w:'전해 들은 말',d:'직접 보지 않고 남에게서 들은 말이에요. 사건 3에서 배웠지요.',ic:'👂'}
+  {w:'전해 들은 말',d:'직접 보지 않고 남에게서 들은 말이에요. 사건 1에서 배웠지요.',ic:'👂'}
 ];
 const C7CH=()=>[{t:'① 외교로 두 번의 전쟁을 부른 죄'},{t:'② 전쟁 대비를 소홀히 한 죄'},{t:'③ 세자의 가족에게 가혹한 벌을 내린 죄'},{t:'④ 소현세자를 죽게 한 죄'}];
 const T7injo1=()=>({key:'인조',who:'injo',lines:[
@@ -107,7 +107,8 @@ const T7injo1=()=>({key:'인조',who:'injo',lines:[
   {text:'그 뒤의 일은 하늘의 뜻이었소.',expr:'base',press:[['player','think','(하늘의 뜻으로 넘길 수는 없어.)'],['injo','base','…']]}
 ]});
 const T7injo3=()=>({key:'인조',who:'injo',lines:[
-  {text:'강빈은 죄를 지었소. 왕의 음식에 독을 넣으려 했지.',expr:'angry',press:[['player','normal','그 증거는요?'],['injo','angry','의심만으로도 충분했소!']]},
+  {text:'강빈은 죄를 지었소. 왕의 음식에 독을 넣으려 했지.',expr:'angry',
+   bonus:{ev:'I7',hit:[['ME','present','기록에는 [[의심]]만 있을 뿐, 증거는 분명하지 않았다고 적혀 있어요. 의심은 죄가 아니에요!'],['injo','sweat','…의심만으로도 충분했소.'],['judge','stern','법정은 의심으로 벌하지 않소.']]},press:[['player','normal','그 증거는요?'],['injo','angry','의심만으로도 충분했소!']]},
   {text:'대신들도 모두 강빈을 벌해야 한다고 했소.',expr:'angry',lie:true,ev:'I8',press:[['player','normal','모두요?'],['injo','angry','그렇소!']],
    hit:[['player','present','몸종이 본 일입니다. 대신들은 [[줄지어 엎드려 말렸어요]]!'],['injo','sweat','…!']]},
   {text:'어린 손자들은 편히 지내도록 보냈소.',expr:'base',lie:true,ev:'I9',press:[['player','normal','편히요?'],['injo','base','그렇소.']],
@@ -116,7 +117,7 @@ const T7injo3=()=>({key:'인조',who:'injo',lines:[
 /* 판사 모드: 궁녀 단비는 판사가 더 물어 숨은 말을 끌어낸다 (재증언 명령) */
 const T7danbi=()=>({key:'단비',who:'danbi',allReveal:true,lines:[
   {text:'세자 저하의 몸이 [[검게 변해]] 있었습니다!',expr:'base',reveal:1,press:[['daon','normal','증인, 그날 거처 [[안에]] 있었나요?'],['danbi','sweat','그, 그건…'],['judge','normal','증인은 답하시오.']]},
-  {text:'…아니요. 저는 문밖에 있었어요. 염하는 걸 본 [[종친 부인]]의 말을… [[들었어요]].',expr:'sweat',hidden:true,gives:['I6']},
+  {text:'…아니요. 저는 문밖에 있었어요. 세자의 마지막 곁을 지킨 [[왕실 어른]]의 말을… [[들었어요]].',expr:'sweat',hidden:true,gives:['I6']},
   {text:'그날 밤 약을 드신 뒤였어요. 다들 쉬쉬했지요.',expr:'base',press:[['daon','normal','약은 누가 지었고, 누가 날랐나요?'],['danbi','base','그건… 저는 잘 모릅니다.']]}
 ]});
 const J7=()=>S.role==='judge';
@@ -205,14 +206,25 @@ async function d2_7(){
     Music.sting('murmur'); await wait(700);
     await say('injo','sweat','…!');
     await say('player','confident','(됐어! 직접 본 증인이야!)');
-    await say('judge','normal','변호인, 반대 신문을 하시오.');
-    bgm('cross'); await shout('hold');
-    await say('rival','normal','증인, 그날 거처 [[안에]] 있었나요?',{action:true});
+    await say('judge','normal','검사, 그대가 부른 증인이오. 그 말이 [[믿을 만한지]] 먼저 확인하시오.');
+    bgm('cross');
+    if(!await choose('하람은 증인에게 무엇을 물을까요?',[
+      {t:'증인은 그날 거처 안에 있었나요? 세자를 직접 보았나요?',ok:true,tag:'where'},
+      {t:'왕이 시킨 일이 틀림없지요?',ok:false,fb:'답을 정해 놓고 묻고 있소. 증인이 [[무엇을 어떻게 알게 되었는지]] 물으시오.',tag:'lead'},
+      {t:'세자 저하가 정말 가여웠겠지요?',ok:false,fb:'마음을 묻는 말로는 증언이 믿을 만한지 알 수 없소. 증인이 [[어디에 있었는지]]부터 물으시오.',tag:'feel'}],{hint:'직접 본 말인지 전해 들은 말인지 가르려면, 그날 증인이 있던 자리를 알아야 하오.'})) return false;
+    await say('player','normal','증인, 그날 거처 [[안에]] 있었나요?',{action:true});
     await say('danbi','base','…아니요. 저는 문밖에 있었어요.',{testimony:true,tag:'새 증언'});
-    await say('danbi','base','염하는 걸 본 [[종친 부인]]의 말을… [[들었어요]].',{testimony:true,tag:'새 증언'});
+    await say('danbi','base','세자의 마지막 곁을 지킨 [[왕실 어른]]의 말을… [[들었어요]].',{testimony:true,tag:'새 증언'});
     Music.sting('realize'); flash();
     await gotEv('I6','[[전해 들은 말]]이 수첩에 들어왔다. 실록에도 ‘들은 말’로 적혀 있다.');
-    await say('player','shock','(직접 본 게 아니었어…!)');
+    await say('player','shock','(직접 본 게 아니었어…! 내가 부른 증인인데.)');
+    await say('rival','think','(…하람, 어떻게 할 거야?)');
+    if(!await choose('방청석은 아직 독살이라고 믿고 있어요. 하람은 어떻게 할까요?',[
+      {t:'들은 말일 뿐이라고 재판부에 분명히 밝힌다.',ok:true,tag:'honest'},
+      {t:'재판에 불리하니 그 대목은 말하지 않고 넘어간다.',ok:false,fb:'검사는 이기는 사람이 아니라 [[사실을 밝히는 사람]]이오. 불리한 것도 숨기지 마시오.',tag:'hide'},
+      {t:'소문도 여럿이 말하면 사실이라고 주장한다.',ok:false,fb:'들은 말은 백 사람이 옮겨도 [[들은 말]]이오.',tag:'many'}])) return false;
+    await say('player','normal','재판장님, 이 증언은 [[직접 본 말이 아닙니다]]. 전해 들은 말로 다뤄 주십시오.');
+    await say('rival','normal','…내가 물으려던 걸 먼저 말하네.');
   }
   await say('danbi','sweat','그, 그래도! 필사본엔 [[‘보았다’]]고 적혀 있어요!');
   S.found.add('IF'); showEvidence('IF'); await say('guide','normal','단비가 종이 한 장을 내밀었다.'); hideEvidence();
@@ -290,7 +302,7 @@ async function d3_7(){
   await victim('kangbin',[['base','소현세자의 아내였던 사람입니다.'],['base','남편은 [[새로운 세상을 보고 왔을 뿐]]입니다.'],['base','저는 그 아내였을 뿐이고요.'],['base','…아이들만은, 기억해 주세요.']]);
   await playShadow('emptyroom');
   await gavel();
-  await say('guide','normal','(재판 뒤, 똘방이 말없이 강빈의 빈 방 문턱에 [[마지막 메밀묵 한 그릇]]을 놓고 왔다.)',{view:'lobby'});
+  await say('guide','normal','(재판 뒤, 똘방이 말없이 강빈의 빈 방 문턱에 [[아껴 둔 메밀묵 한 그릇]]을 놓고 왔다.)',{view:'lobby'});
   store.set('yj-muk',String(Math.max(0,mukCount()-1))); paintMuk(); track('muk',{n:mukCount(),why:'kangbin'});
   await titleCard('― 3일차 끝 ―','놓친 비극');
   return true;
@@ -412,7 +424,7 @@ regCase(7,{title:'남한산성의 겨울',desc:'인조 · 검사·판사 · 난�
     inv:{1:[['ttolbang','bang','남한산성은 춥대요. 증거 나와라, 뚝딱!'],['guide','normal','(꽁꽁 언 메밀묵이 나왔다.)'],['ttolbang','sad','…메밀묵 얼음과자가 됐어요.'],['ttolbang','base','아, 삼전도 나루의 통역관 [[대충]] 아저씨는 말을 아주 짧게 한대요.']],
       2:[['ttolbang','base','말순 할머니가 세자의 거처 마당에 또 오셨대요!']],
       3:[['ttolbang','base','…오늘은 강빈의 옛 집에 가요. 뚝딱은 안 할래요.']]},
-    fix:{2:{say:'어제 법정 요약! 최명길과 김상헌 중 [[나쁜 신하]]가 밝혀졌대요!',opts:[{t:'아니야. 둘 다 나라를 위한 선택이었고, 피고도 그들이 아니야.',ok:true},{t:'맞아. 나쁜 신하가 밝혀졌어.'}]},
+    fix:{2:{say:'어제 법정 요약! 최명길과 김상헌은 생각이 달랐지만 [[둘 다]] 나라를 위한 선택이었대요!',same:true,opts:[{t:'맞아. 생각은 달랐지만 피고는 그 두 사람이 아니야.',ok:true},{t:'아니야. 둘 중 나쁜 신하가 밝혀졌어.'}]},
       3:{say:'어제 법정 요약! 궁녀 단비가 세자의 몸을 [[직접 봤대요]]!',opts:[{t:'아니야. 문밖에서 들은 말이었고, 필사본도 ‘들었다’를 고친 거였어.',ok:true},{t:'맞아. 직접 봤어.'}]}},
     pun:[['judge','normal','남한산성이 하도 추웠다니… 오늘 재판은 [[산성]]이 아니라 [[한성]]… 아니, 한기가 도는구려.'],['ttolbang','joy','하, 하하… 한기!'],['guide','normal','(법정이 정말로 조금 추워졌다.)']],punDay:2},
   gojeung:['남한산성 농성 기간(1636.12~1637.1, 47일)','최명길·김상헌의 주장','소현세자 귀국(1645.2)과 사망(1645.4), 실록의 사망 관련 기록이 전언(들은 말)이라는 점','의원 이형익 처벌 논의와 인조의 반대','세자빈 강씨 사사(1646) 경위와 대신들의 반대','손자들의 제주 유배(1647)와 그 뒤','청으로 끌려간 백성의 수(통계가 엇갈림)','궁녀 단비와 필사본, 통역관 대충은 게임 속 상상','묘호 ‘효종’은 봉림대군이 세상을 떠난 뒤(1659) 붙음 — 필사본의 시대 안 맞는 말'],

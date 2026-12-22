@@ -42,7 +42,7 @@ const LOCS9=[
   {id:'unhyeon',name:'운현궁',time:'아침',rooms:[
     {id:'uh-sarang',name:'사랑채(노안당)',intro:'대원군이 나랏일을 보던 사랑채다.',miss:['방석이다.','먹 냄새가 난다.'],
      spots:[{x:54,y:56,w:20,h:11,label:'책상 위 문서',ev:'U1',say:['서원을 [[47곳만]] 남기고 정리한 목록이다.']},
-      {x:10,y:63,w:24,h:27,label:'잠긴 서랍',only2:true,ev:'U6',say:['어제 잠겼던 서랍이 열려 있다.','1866년 초의 편지다. [[러시아를 막으려]] 프랑스 신부들을 통해 프랑스와 손잡을 길을 찾았다.']}]},
+      {x:10,y:63,w:24,h:27,label:'잠긴 서랍',only2:true,ev:'U6',say:['어제 잠겼던 서랍이 열려 있다.','1866년 초의 기록이다. 신하들이 [[러시아를 막으려면]] 프랑스 신부들을 통해 프랑스와 손잡자고 건의했고, 피고도 관심을 보였다.']}]},
     {id:'uh-anchae',name:'안채(노락당)',intro:'운현궁의 안채다.',miss:['마루다.','아무것도 없다.'],
      spots:[{x:21,y:17,w:28,h:44,label:'벽에 붙은 고지',ev:'U2',say:['양반에게도 군포를 걷는다는 [[호포제]] 알림이다.']},{x:3,y:64,w:17,h:26,label:'물레',say:['멈춰 있는 물레다. 실이 반쯤 감겨 있다.']}],
      npcs:[{who:'oldservant',expr:'base',place:{x:78},from:2,topics:[
@@ -61,7 +61,7 @@ const LOCS9=[
     present:{U3:{lines:[['mason','base','원납전… 그 이야기라면.']],unlock:'ms-pay'}},def:[['mason','base','돌 말고는 모르오.']]}]},
   {id:'market9',name:'장터',time:'오후',intro:'한양의 장터다. 쌀가게 앞이 웅성거린다.',miss:['짚신이다.','엽전 한 닢이다.'],
    spots:[{x:52,y:46,w:20,h:19,label:'쌓인 엽전 꾸러미',ev:'U4',say:['한 닢을 백 닢 값으로 쓰게 한 [[당백전]] 꾸러미다.']},{x:8,y:74,w:24,h:18,label:'빈 쌀자루',say:['빈 쌀자루다.']},{x:47,y:28,w:11,h:17,label:'쌀 저울',say:['추가 가벼운 쪽으로 기울어 있다. 올라갈 쌀이 없다.']}],
-   npcs:[{who:'riceman',expr:'base',place:{x:40},topics:[
+   npcs:[{who:'riceman',expr:'base',place:{x:40},until:1,topics:[
     {id:'rm-hi',t:'장사는 어떠세요?',lines:[['riceman','base','쌀은 있는데 사는 사람이 없소.']]},
     {id:'rm-price',t:'쌀값',lock:'U4',must:true,lockSay:'(주인은 한숨만 쉰다. 요즘 돈을 보여 주면 대답할지도 모른다.)',
      lines:[['riceman','base','당백전 나온 뒤로 [[쌀값이 몇 배로]] 뛰었소. …잠깐, 팻말부터 고치고.'],['guide','normal','(주인이 팻말의 숫자를 고쳐 쓴다.)'],['riceman','base','쌀 한 가마 사려면 돈을 지게로 져 와야 했지. 말하는 사이에 [[또 올랐소]]!']],gives:['U5']}],
@@ -104,8 +104,8 @@ const T9mason=()=>{ const me=ME(); return {key:'석수',who:'mason',lines:[
 ]}; };
 const T9dw2=()=>{ const me=ME(); return {key:'흥선 대원군',who:'daewon',allReveal:true,lines:[
   lie9({text:'나는 처음부터 서양 신부들을 나라의 적으로 보았소.',expr:'angry',lie:true,ev:'U6',press:[[me,'normal','처음부터요?'],['daewon','angry','그렇소!']],
-   hit:[[me,'present','1866년 초의 편지입니다. 피고는 러시아를 막으려 [[프랑스 신부들을 통해]] 프랑스와 손잡으려 했어요!'],[me,'confident','처음부터 적이었다는 말은 거짓입니다!'],['daewon','sweat','크…!']]}),
-  {text:'박해는 나라를 지키기 위한 일이었소.',expr:'base',reveal:2,press:[[me,'think','그것뿐인가요? 계획이 틀어진 뒤에 무슨 일이 있었죠?'],['daewon','sweat','……'],['judge','stern','피고, 숨기지 마시오.']]},
+   hit:[[me,'present','1866년 초의 기록입니다. 신하들이 [[프랑스 신부들을 통해]] 프랑스와 손잡고 러시아를 막자고 건의했고, 피고도 관심을 보였어요!'],[me,'confident','처음부터 적이었다는 말은 거짓입니다!'],['daewon','sweat','크…!']]}),
+  {text:'박해는 나라를 지키기 위한 일이었소.',expr:'base',reveal:2,press:[[me,'think',me==='rival'?'피고, 숨기면 참작도 받을 수 없어요. 계획이 틀어진 뒤에 무슨 일이 있었나요?':'그것뿐인가요? 계획이 틀어진 뒤에 무슨 일이 있었죠?'],['daewon','sweat','……'],['judge','stern','피고, 숨기지 마시오.']]},
   {text:'…궁 안에도 신부를 따르는 사람이 있다는 말이 돌았소. [[내가 먼저 치지 않으면 내가 당했을]] 것이오.',expr:'sweat',hidden:true,gives:['U8']}
 ]}; };
 
@@ -176,7 +176,7 @@ async function d1_9(){
     bgm('cross'); await titleCard('― 추궁 ―','하루 사이의 증거가 필요해요');
     if(!await runCross(T)) return false;
   } else if(R9()==='judge'){
-    if(!await sortClaims([{who:'daewon',expr:'angry',text:'당백전이 나온 뒤에도 하루아침에 값이 오르는 일은 없었소.',ans:'no',ev:['MUK'],after:MUKHIT}])) return false;
+    if(!await sortClaims([{who:'daewon',expr:'angry',text:'당백전이 나온 뒤에도 하루아침에 값이 오르는 일은 없었소.',ans:'no',ev:['MUK'],hint:'하루 사이에 값이 달라진 물건이 수첩에 있소. [[똘방이 아침에 무엇을 샀는지]] 떠올려 보시오.',after:MUKHIT}])) return false;
   } else {
     await say('rival','think','(의뢰인이 확정된 사실을 부정하네… 막을 수 없어.)');
     await shout('objection'); await say('player','present','이의 있습니다! …이걸 보시죠. [[메밀묵]]입니다.',{action:true});
@@ -290,7 +290,7 @@ async function d4_9(){
       {t:'책임 있음: 시대 상황은 참작하되, 배우는 길을 막은 결과가 있다.',ok:true,tag:'resp'},
       {t:'무죄(시대 상황): 침략 앞에서 나라를 지키려 했다.',ok:true,tag:'innocent'},
       {t:'판단 보류: 두 평가를 판결 이유에 함께 남긴다.',ok:true,tag:'held'}]);
-    concl=c.tag; track('verdict3',{v:concl}); S.verdicts.push({charge:'혐의 ③',kind:concl==='held'?'unproven':concl,first:true});
+    concl=c.tag; track('verdict3',{v:concl}); track('verdict_kind',{charge:'혐의 ③ 나라의 문을 닫아 근대화를 늦춘 죄',pick:concl==='held'?'unproven':concl,ans:'resp|innocent|unproven',ok:true,try:1}); S.verdicts.push({charge:'혐의 ③',kind:concl==='held'?'unproven':concl,first:true});
     const ids=concl==='resp'?['U12','U13']:concl==='innocent'?['U11','U10','U9']:['U13','U11','U12','U10'];
     if(!await presentFor(concl==='held'?'두 평가의 근거 하나를 고르세요. (문을 연 생각, 또는 침략의 기록)':'그 판결의 근거를 고르세요.',ids,{allowUsed:true})) return false;
   }
@@ -305,7 +305,7 @@ async function d4_9(){
   await say(reader,R9()==='judge'?'base':'normal',{resp:'혐의 ③, [[책임 있음]]. 시대 상황은 참작하되, 배우는 길을 막은 결과를 기록합니다.',innocent:'혐의 ③, [[무죄]]. 침략 앞에서 나라를 지키려 한 시대 상황을 인정합니다.',held:'혐의 ③, [[판단을 보류]]합니다. 지켰다는 평가와 늦췄다는 평가를 함께 남깁니다.'}[concl],rv);
   await say('judge','normal','닫힌 문은 나라를 지켰을 수도, 늦게 만들었을 수도 있소. 그러나 [[목숨을 잃은 사람들의 일]]은 지워지지 않소.');
   await say('guide','normal','방청석 맨 뒤의 기록관이 처음으로 고개를 들어 [[당신]]을 보았다.');
-  const pts=(S.trust>=3?1:0)+((S.log||[]).filter(x=>!x.ok).length<=1?1:0)+(S.observes>0||S.zoomed&&S.zoomed.size?1:0);
+  const pts=(S.trust>=3?1:0)+((S.log||[]).filter(x=>!x.ok).length<=1?1:0)+((S.verdicts||[]).length&&S.verdicts.every(v=>v.first)?1:0);
   const RG={pros:['공정한 검사','성실한 검사','견습 검사'],def:['공정한 변호인','노련한 변호인','견습 변호인'],judge:['공정한 판사','꼼꼼한 판사','견습 판사']}[R9()];
   caseResult({grade:RG[pts>=3?0:pts===2?1:2],lead:'공과 과를 나누고, 혐의 ③은 자기 자리에서 근거를 세웠습니다.',
     items:[`고른 역할: ${({pros:'검사',def:'변호인',judge:'판사'})[R9()]}`,`혐의 ③의 결론: ${({resp:'책임 있음',innocent:'무죄(시대 상황)',held:'판단 보류'})[concl]}`,`메밀묵 영수증: ${S.found&&S.found.has('U16')?'찾음 — 시리즈 최대의 반전!':'-'}`,'다른 역할로도 해 보세요.'],
@@ -324,11 +324,11 @@ regCase(9,{title:'닫힌 문',desc:'흥선 대원군 · 셋 중 고르기 · 난
   lesson:{opts:[{t:'잘한 일과 잘못한 일은 따로 판결한다.',r:'그렇소. 공이 과를 지우지도, 과가 공을 지우지도 않소.'},{t:'그 시대의 눈으로 보되, 목숨을 잃은 일은 지우지 않는다.',r:'그렇소. 이해하는 것과 지우는 것은 다르오.'},{t:'시간 순서를 지켜야 원인과 결과가 보인다.',r:'그렇소. 뒤의 일은 앞의 일의 이유가 될 수 없소.'}]},
   teaser:'1919년 3월, 독립문 앞. 시리즈의 마지막 재판. 그리고 방청석 맨 뒤의 [[그 사람]].',
   gag:{scene:'쌀가게 주인과 똘방 「메밀묵 영수증」',
-    inv:{1:[['ttolbang','bang','증거 나와라, 뚝딱!'],['guide','normal','(또 메밀묵이 나왔다.)'],['ttolbang','sad','…메밀묵만 쌓여요. 언젠가 쓸모가 있겠죠?'],['ttolbang','base','아, 장터 쌀가게 아저씨는 말하면서도 [[쌀값 팻말]]을 고쳐 쓴대요.']],
+    inv:{1:[['ttolbang','bang','증거 나와라, 뚝딱!'],['guide','normal','(또 메밀묵이 나왔다.)'],['ttolbang','sad','…메밀묵만 쌓여요. 언젠가 쓸모가 있겠죠?'],['ttolbang','base','그런데 이 메밀묵, 이번엔 모자라서 운현궁 앞 주막에서 더 샀거든요. [[어제는 한 냥]]이었는데 오늘은 [[두 냥]]을 달래요! 치사해요!'],['ttolbang','base','아, 장터 쌀가게 아저씨는 말하면서도 [[쌀값 팻말]]을 고쳐 쓴대요.']],
       2:[['ttolbang','base','메밀묵 덕에 이번 달 메밀묵을 안 깎였어요! 히히. 장터에 말순 할머니도 계세요.']],
       3:[['ttolbang','base','갈 곳이 많아요. 연도를 꼭 챙기세요!']]},
     fix:{2:{say:'어제 법정 요약! 당백전이 나온 뒤에도 물건값은 [[그대로]]였대요!',opts:[{t:'아니야. 쌀값이 뛰었고, 메밀묵은 하루 만에 두 배가 됐어.',ok:true},{t:'맞아. 그대로였어.'}]},
-      3:{say:'어제 법정 요약! 대원군은 [[처음부터]] 서양 신부들을 적으로 봤대요!',opts:[{t:'아니야. 처음엔 신부들을 통해 러시아를 막으려 했어.',ok:true},{t:'맞아. 처음부터 적으로 봤어.'}]}},
+      3:{say:'어제 법정 요약! 대원군도 처음엔 프랑스 신부들을 통해 [[러시아를 막는 데]] 관심이 있었대요!',same:true,opts:[{t:'맞아. 처음부터 적으로 본 것은 아니었어.',ok:true},{t:'아니야. 처음부터 신부들을 적으로 보았어.'}]}},
     pun:[['judge','normal','닫힌 문 사건이라… 오늘 재판은 [[문전성시]]구려. 문 앞에 사람이 많다는 뜻이오.'],['ttolbang','joy','하하하! 닫힌 문에 문전성시!'],['guide','normal','(방청석 몇 사람이 피식 웃었다. …처음 있는 일이다.)']],punDay:3},
   gojeung:['집권 기간(1863~1873), 서원 정리 규모(47곳), 호포제 시행 연도(1871)','경복궁 중건 기간(1865~1868), 원납전, 당백전 발행(1866)과 물가','병인박해 규모(학계 추정치), 프랑스 신부 수(9명)','1866년 초 러시아 견제를 위한 프랑스 접촉 시도','부대부인 민씨의 천주교 관련 이야기','병인양요(1866), 제너럴셔먼호(1866), 오페르트 도굴 사건(1868), 신미양요(1871), 척화비(1871)','석수·쌀가게 주인·마리·하인·장수·선비는 상상 인물, 메밀묵 값은 게임 속 이야기','‘러시아를 막을 계획’: 1866년 초 신하들의 건의와 대원군이 관심을 보인 기록의 내용'],
   roles:{pros:run9,def:run9,judge:run9}});

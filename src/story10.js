@@ -58,7 +58,7 @@ const LOCS10=[
    {who:'malsun',expr:'base',place:{x:84},from:3,topics:[
     {id:'ms10-saw',t:'무엇을 보셨나요?',lock:'PF2',must:true,lockSay:'(할머니는 “이번엔 진짜 봤다니까!”만 되풀이한다.)',
      lines:[['malsun','angry','이번엔 [[내 눈으로]] 봤다니까!'],['malsun','base','그래, [[이 꽃]]! 바로 이 꽃이었어!'],['ME','think','(할머니가 처음으로 직접 본 증인이 됐어!)']],gives:['W14']},
-    {id:'ms10-hi',t:'이번엔 무슨 소문인가요?',lines:[['malsun','base','이번엔 진짜 봤다니까! 법정 서고에서 누가 [[종이를 끼워 넣는]] 걸!'],['ttolbang','base','…옆집 사람이 봤죠?'],['printer','base','속보! 할머니, 또 소문을 퍼뜨리다!'],['malsun','angry','내 눈으로 봤다니까!! 소매에 [[꽃 모양 얼룩]]이 있었어!'],['ME','think','(꽃 모양 얼룩… 수상한 종이의 그 얼룩?)']]}],
+    {id:'ms10-hi',t:'이번엔 무슨 소문인가요?',lines:[['malsun','base','이번엔 진짜 봤다니까! 법정 서고에서 누가 [[종이를 끼워 넣는]] 걸!'],['ttolbang','base','…옆집 사람이 봤죠?'],['ttolbang','joy','속보! 할머니, 또 소문을 퍼뜨리다! …인쇄공 아저씨 흉내예요.'],['malsun','angry','내 눈으로 봤다니까!! 소매에 [[꽃 모양 얼룩]]이 있었어!'],['ME','think','(꽃 모양 얼룩… 수상한 종이의 그 얼룩?)']]}],
     present:Object.fromEntries(PFS.map(k=>[k,{lines:[['malsun','shock','그, 그 얼룩…!']],unlock:'ms10-saw'}])),
     def:[['malsun','base','그건 꽃 모양이 아니잖아.']]}]},
   {id:'jungmyeong',name:'중명전',time:'1905년 11월 밤',from:2,rooms:[
@@ -117,7 +117,7 @@ async function prologue10(){
 }
 async function run10(from){
   if(from<=0){ await prologue10(); bgm('investigate');
-    await say('judge','normal',J10()?'다온 판사, 마지막이오. 피고는 [[이완용]]. 변호인 자리는 잠갔소.':'하람 검사, 마지막이오. 피고는 [[이완용]]. 변호인 자리는 잠갔소.',{view:'lobby'});
+    await say('judge','normal',J10()?`${judgeName()} 판사, 마지막이오. 피고는 [[이완용]]. 변호인 자리는 잠갔소.`:'하람 검사, 마지막이오. 피고는 [[이완용]]. 변호인 자리는 잠갔소.',{view:'lobby'});
     await say('rival','normal','나는 피고의 변명만 전할게. 그것도 법정의 일이니까.',{view:'lobby'});
     await say('player','confident','변명마다 반박할 증거가 있을 거야. 끝까지 맞대 보자.',{view:'lobby'}); }
   await playDays([
@@ -143,7 +143,7 @@ async function d1_10(){
   bgm('testimony'); await titleCard('― 증언 ―','나는 처음부터 나라의 독립을 위했다');
   await say('wanyong','base','1896년, 나는 독립협회의 위원장으로 독립문을 세웠소.',{testimony:true,tag:'증언 1/2'});
   await say('wanyong','base','그래서 그 뒤의 일도 모두 [[나라를 지키려는 것]]이었소.',{testimony:true,tag:'증언 2/2'});
-  if(J10()){ if(!await sortClaims([{who:'wanyong',expr:'base',text:'1896년, 나는 독립협회의 위원장으로 독립문을 세웠소.',ans:'ok',ev:['W1']},{who:'wanyong',expr:'base',text:'그래서 그 뒤의 일도 모두 나라를 지키려는 것이었소.',ans:'no',after:[['judge','normal','그 말은 오늘 확인할 수 없소.']]}])) return false; }
+  if(J10()){ if(!await sortClaims([{who:'wanyong',expr:'base',text:'1896년, 나는 독립협회의 위원장으로 독립문을 세웠소.',ans:'ok',ev:['W1']},{who:'wanyong',expr:'base',text:'그래서 그 뒤의 일도 모두 나라를 지키려는 것이었소.',ans:'no',alt:{op:'속마음을 말하니 의견이라 볼 수도 있소. 다만 그 뒤에 [[무엇을 했는지]]는 기록으로 따질 수 있소. 오늘은 확인 안 된 말로 두겠소.'},after:[['judge','normal','그 말은 오늘 확인할 수 없소.']]}])) return false; }
   else {
     if(!await choose('피고의 첫째 말(1896년)을 어떻게 할까요?',[{t:'사실로 인정한다. 기록과 맞다.',ok:true},{t:'거짓이라고 다툰다.',ok:false,fb:'사실을 부정하면 검사의 말도 힘을 잃소.'}])) return false;
     await say('player','think','(둘째 말은… 지금은 깰 증거가 없어.)');
@@ -193,8 +193,9 @@ async function d3_10(){
   await victim('soldier10',[['base','나라가 넘어간 날, 우리는 [[이미 총을 빼앗긴 뒤]]였소.'],['base','…싸울 수 있는 사람은 산으로 갔지.']]);
   await say('rival','normal','(피고의 변명) 피고는 [[아무것도 얻지 않았습니다]].');
   bgm('crisis');
-  await say('rival','confident','피고 쪽에서 받은 [[편지]]도 있어요. 피고가 [[몰래 독립운동가에게 돈을 보냈다]]고요.');
+  await say('rival','normal','피고 쪽에서 [[편지]]도 한 장 받았어요. 피고가 [[몰래 독립운동가에게 돈을 보냈다]]고 적혀 있어요.');
   S.found.add('WF'); showEvidence('WF'); Music.sting('murmur'); await wait(900); hideEvidence();
+  await say('rival','think','…저는 아직 이 편지를 [[확인하지 못했어요]]. 그래서 법정에서 함께 따져 달라고 내는 거예요.');
   await say('player','shock','…그럴 리가. 그런데 정말이라면?');
   await say('judge','normal','그 편지는 내일 따지겠소.');
   await gavel(); await titleCard('― 3일차 끝 ―','몰래 독립운동을 도왔다?');
@@ -224,7 +225,7 @@ async function d4_10(){
   await say('guide','normal','피고는 끝내 잘못을 말하지 않았다.');
   // 붓을 든 자: 최종 퍼즐 3단계
   bgm('crisis');
-  await say('rival','confident','어제 낸 [[편지]]를 봐 주세요. 피고는 몰래 독립운동을 도왔습니다.');
+  await say('rival','normal','어제 낸 [[편지]]를 함께 따져 주세요. 진짜라면 피고를 다시 봐야 하고, 가짜라면 밝혀야 하니까요.');
   const z=await choiceSheet(`${J10()?'판사':'검사'}는 이 편지를 어떻게 할까요?`,[{t:'증거 확대로 살펴본다.',ok:true,tag:'zoom'},{t:'변호인이 낸 것이니 받아들인다.',ok:false,tag:'accept'}]);
   S.flags.letter=z.tag; track('letter',{v:z.tag});
   if(z.tag!=='zoom'){ await say('judge','stern','누가 냈든, 기록은 의심하고 맞대 보아야 하오.'); await loseTrust(); if(S.trust<=0){ await loseTrial(); return false; } }
@@ -242,7 +243,7 @@ async function d4_10(){
     showEvidence('WF'); await wait(300); showEvidence(R.id);
     await say('judge','normal',`편지와 「${R.q}」를 맞대 보시오. 둘 다 매화 얼룩이오.`); hideEvidence();
     for(let k=0;;k++){
-      const c=await choiceSheet(`「${R.q}」에서 시대가 안 맞는 말은?`,R.w.map(x=>({t:x,ok:x===R.a})));
+      const c=await choiceSheet(`「${R.q}」 ${plain(EV_BY_ID[R.id].body).replace(' 매화 얼룩.','')} 여기에서 시대가 안 맞는 말은?`,R.w.map(x=>({t:x,ok:x===R.a})));
       track('puzzle_word',{id:R.id,pick:c.t,ok:c.ok});
       if(c.ok){ if(k===0) right++; Music.sting('get'); await say(ME(),'confident',`‘${R.a}’! ${R.why}`); break; }
       await say('judge','normal','그 말은 그때도 쓰던 말이오. 그 [[해]]에 아직 없던 이름을 찾으시오.');
@@ -256,10 +257,13 @@ async function d4_10(){
   Music.stop(0.02); Music.sting('thud'); shake('quake'); await wait(400);
   bgm('crisis');
   await say('guide','normal','방청석 맨 뒤에서 한 사람이 일어섰다. 사건 1의 [[기록관]]. 소매에 매화 얼룩.');
+  Music.sting('get'); await say('ttolbang','shock','앗, 재판장님! 첫날 제 방망이에서 나온 [[서고 열쇠]]요! 서고지기 한 사람만 가진 열쇠예요!');
+  await say('judge','normal','열쇠를 가졌다는 것만으로는 모자라오. 종이를 끼워 넣는 것을 [[직접 본 증거]]가 있소?');
+  if(!await presentFor('종이를 끼워 넣는 사람을 본 증거를 고르세요.',['W14'],{allowUsed:true,hint:'신문사 앞에서 “이번엔 내 눈으로 봤다”고 한 사람이 있었소.',say:()=>'말순 할머니가 [[직접 본 일]]입니다. 소매에 꽃 모양 얼룩이 있는 사람이 서고에서 종이를 끼워 넣었어요!'})) return false;
   if(S.found.has('W14')) await say('malsun','base','(방청석에서) 저 사람이야! 내가 [[내 눈으로]] 봤다니까!',{view:'witness'});
   await say('scribe2','base','…사건 1의 법정에서 내 붓은 무너졌소. 그 뒤 서고를 맡았지.',{view:'witness'});
   await say('scribe2','base','기록을 의심하라던 법정에, [[의심할 기록을 잔뜩 안겨 주고 싶었소]]. 사건마다 한 장씩.',{view:'witness'});
-  await say('rival','sweat','…나는 그 편지를 믿고 냈어. 미안해.');
+  await say('rival','sweat','…역시 가짜였구나. 그래서 확인해 달라고 한 거야.');
   await say('player','confident','그러니까 우리가 맞대 보는 거야. [[처음부터 지금까지]].');
   await say('player','normal','우리는 그날 기록을 따졌지, [[당신을 비웃지 않았어]].');
   await say('judge','normal','…그대를 서고에 들인 것은 [[나였소]]. 나 또한 확인하지 않았소. 재판관도 틀릴 수 있소.');
@@ -272,13 +276,13 @@ async function d4_10(){
   bgm('investigate');
   await say('judge','normal',`${J10()?'판사':'검사'}, 혐의마다 판결의 이유와 근거를 대시오.`);
   if(!await verdictKind('혐의 ① 을사늑약에 찬성해 외교권을 넘긴 죄','guilty',{q:'찬성과 서명은 정책 판단이 아니라, 백성의 동의 없이 나라를 내준 행위예요.',idx:0,fb:{resp:'나라를 넘기는 데 찬성한 것은 정책이 아니오. 법과 도리를 어긴 [[행위]]요.'}})) return false;
-  if(!await reasonEv('혐의 ①을 유죄로 보는 이유는?',[{t:'반대한 대신도 있었는데, 피고는 그 조약에 찬성했다.',ok:true,ev:['W3','W4']},{t:'일본의 힘이 컸으니 어쩔 수 없었다.',ok:false,fb:'그것이 바로 깨야 할 변명이오.'}])) return false;
+  if(!await reasonEv('혐의 ①을 유죄로 보는 이유는?',[{t:'반대한 대신도 있었는데, 피고는 그 조약에 찬성했다.',ok:true,ev:['W3','W4']},{t:'일본의 힘이 컸으니 어쩔 수 없었다.',ok:false,fb:'그것이 바로 깨야 할 변명이오.'},{t:'피고가 한때 독립협회의 위원장이었다.',ok:false,fb:'앞의 일은 뒤의 잘못을 증명하지 않소. 1905년에 [[한 일]]을 보시오.'}])) return false;
   if(!await verdictKind('혐의 ② 고종을 물러나게 하고 군대를 해산하게 한 죄','guilty',{q:'황제를 몰아내는 데 앞장섰어요.',idx:1})) return false;
-  if(!await reasonEv('혐의 ②를 유죄로 보는 이유는?',[{t:'고종을 물러나게 하는 데 앞장섰고, 이어 군대가 해산되었다.',ok:true,ev:['W8','W9']},{t:'황제가 원했다.',ok:false,fb:'황제는 조약이 잘못되었다고 세계에 알리려 했소.'}])) return false;
+  if(!await reasonEv('혐의 ②를 유죄로 보는 이유는?',[{t:'고종을 물러나게 하는 데 앞장섰고, 이어 군대가 해산되었다.',ok:true,ev:['W8','W9']},{t:'황제가 원했다.',ok:false,fb:'황제는 조약이 잘못되었다고 세계에 알리려 했소.'},{t:'군대가 약했으므로 없애는 편이 나았다.',ok:false,fb:'그것은 피고 쪽의 변명이지, 유죄의 이유가 아니오.'}])) return false;
   if(!await verdictKind('혐의 ③ 나라를 넘기는 조약에 서명한 죄','guilty',{q:'나라를 넘기는 서명은 정책이 아니에요.',idx:2,fb:{resp:'나라를 넘기는 서명은 정책이 아니오. 백성의 동의 없이 나라를 내준 [[행위]]요.'}})) return false;
-  if(!await reasonEv('혐의 ③을 유죄로 보는 이유는?',[{t:'1910년 8월 총리대신으로 병합 조약에 서명했다.',ok:true,ev:['W11']},{t:'피가 흐르지 않게 하려고 서명했으니 무죄다.',ok:false,fb:'군인들은 총을 들고 맞섰고, 의병 전쟁이 이어졌소.'}])) return false;
+  if(!await reasonEv('혐의 ③을 유죄로 보는 이유는?',[{t:'1910년 8월 총리대신으로 병합 조약에 서명했다.',ok:true,ev:['W11']},{t:'피가 흐르지 않게 하려고 서명했으니 무죄다.',ok:false,fb:'군인들은 총을 들고 맞섰고, 의병 전쟁이 이어졌소.'},{t:'일본이 만든 조약이니 서명한 사람은 중요하지 않다.',ok:false,fb:'그 조약에 [[이름을 적은 사람]]이 피고요.'}])) return false;
   if(!await verdictKind('혐의 ④ 작위와 돈을 받고 독립운동을 막은 죄','guilty',{q:'대가를 받았고, 만세를 막는 글을 실었어요.',idx:3})) return false;
-  if(!await reasonEv('혐의 ④를 유죄로 보는 이유는?',[{t:'작위와 돈을 받았고, 3·1 운동 때 만세를 그만두라는 경고문을 실었다.',ok:true,ev:['W12','W13']},{t:'몰래 독립운동가에게 돈을 보냈다.',ok:false,fb:'그 편지는 가짜로 밝혀졌소.'}])) return false;
+  if(!await reasonEv('혐의 ④를 유죄로 보는 이유는?',[{t:'작위와 돈을 받았고, 3·1 운동 때 만세를 그만두라는 경고문을 실었다.',ok:true,ev:['W12','W13']},{t:'몰래 독립운동가에게 돈을 보냈다.',ok:false,fb:'그 편지는 가짜로 밝혀졌소.'},{t:'독립문을 세웠으니 상을 받을 만했다.',ok:false,fb:'그 작위와 돈은 [[일본이]] 준 것이오. 무엇의 대가였는지 보시오.'}])) return false;
   if(!await reasonEv('‘어차피 그렇게 될 일이었다(시대 탓)’는 변명을 배척하는 이유는? (가장 중요한 이유요)',[
     {t:'같은 시대에도 끝까지 반대하고, 세계에 알리고, 힘을 모으라고 당부한 사람들이 있었다.',ok:true,ev:['W5','W7','W4']},
     {t:'피고는 나쁜 사람이기 때문이다.',ok:false,fb:'그것은 의견이오. 같은 시대의 다른 선택으로 답하시오.'},

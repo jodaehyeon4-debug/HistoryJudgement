@@ -9,7 +9,7 @@ const EVIDENCE2=[
   {id:'C7',type:'사료',title:'주변을 아우른 기록',body:'위만은 군사력과 재물을 바탕으로 이웃한 진번, 임둔을 복속시켜 땅을 넓혔다.',src:'「사기」 조선열전',trust:3,note:'위만 조선이 커진 모습이에요.'},
   {id:'C8',type:'사료',title:'남쪽으로 간 준왕',body:'쫓겨난 준왕은 측근과 백성을 이끌고 바닷길로 남쪽에 가서 새로 자리를 잡고 스스로 ‘한왕’이라 하였다.',src:'「위략」',trust:2,note:'같은 시대, 다른 선택을 한 사람이에요.'},
   {id:'C9',type:'유물',title:'비파형 동검',body:'고조선을 대표하는 청동 검. 위만이 오기 훨씬 전부터 쓰였다.',src:'박물관 고조선실',trust:3,note:'고조선 문화를 보여 주는 유물이에요.'},
-  {id:'C10',type:'문서',title:'준왕의 밀서',body:'“위만을 없애라. 그리고 [[낙랑]]의 군사로 서쪽을 막으라.” 끝에 준왕의 도장이 찍혀 있다.',src:'피고 위만이 내놓은 문서',trust:1,note:'누가, 언제 쓴 문서일까요? 낱말 하나하나를 의심해 보세요.',
+  {id:'C10',type:'문서',fake:true,title:'준왕의 밀서',body:'“위만을 없애라. 그리고 [[낙랑]]의 군사로 서쪽을 막으라.” 끝에 준왕의 도장이 찍혀 있다.',src:'피고 위만이 내놓은 문서',trust:1,note:'누가, 언제 쓴 문서일까요? 낱말 하나하나를 의심해 보세요.',
    zoom:{say:['밀서의 귀퉁이를 크게 확대해 보았다.','오른쪽 위에 작은 [[매화 모양 먹 얼룩]]이 있다. 도장과는 다른 먹이다.','…누가 이런 얼룩을 남겼을까?'],plum:true,note:'오른쪽 위에 매화 모양 먹 얼룩이 있다.'}},
   {id:'C11',type:'증언',title:'포구의 뱃사공 이야기',body:'그날 밤 준왕 일행은 허둥지둥 배에 올라 남쪽 바닷길로 떠났다. 누구에게 편지를 남길 틈도 없었다.',src:'바닷가 포구에서 들은 이야기 (상상)',trust:2,note:'그날 밤 준왕이 무엇을 할 수 있었는지 생각해 보세요.'},
   {id:'P1',type:'물건',title:'통행패',body:'서쪽 망루로 올라가는 사람에게 내주던 나무패.',src:'철기 공방',trust:3,note:'잠긴 곳을 여는 물건이에요.'},
@@ -98,7 +98,7 @@ const PHASE2={1:'1일차 조사',2:'1일차 법정',3:'2일차 조사',4:'2일�
       {id:'h-why',t:'포구에는 왜?',lines:[['merchant','base','장사꾼이 포구에 오는 게 이상하오? 남쪽으로 가는 배를 알아보는 중이지. 이 말은 [[한 냥]]이오.']]},
       {id:'h-night',t:'그날 밤의 배',lock:'C10',must:true,lockSay:'(상인은 바다만 바라본다. 피고가 내민 밀서를 보여 주면 무언가 떠올릴지도 모른다.)',
        lines:[['merchant','sweat','밀서? 그날 밤에…? 말도 안 되오.'],['merchant','base','그날 밤 준왕 일행은 [[허둥지둥 배에 올라]] 남쪽으로 떠났소. 뱃사공들이 다 봤지.'],['merchant','sweat','누구한테 편지를 써 줄 틈 같은 건 없었다니까.']],gives:['C11']}],
-      present:{C10:{lines:[['merchant','shock','이, 이게 그날 밤 준왕이 썼다는 밀서요?'],['merchant','base','어디 보자… 버릇처럼 값부터 매기게 되는군. 이 종이는… [[낙랑 종이]]값이네. 비싸지.'],['ME','think','(…낙랑? 어디서 들어 본 이름인데.)'],['merchant','sweat','…흠, 그날 밤 일을 말해 주지.']],unlock:'h-night'}},
+      present:{C10:{lines:[['merchant','shock','이, 이게 그날 밤 준왕이 썼다는 밀서요?'],['merchant','base','어디 보자… 버릇처럼 값부터 매기게 되는군. 그런데 여기 적힌 [[낙랑]]이라는 땅은 처음 듣는데? 내가 안 가 본 장터가 없는데 말이오.'],['merchant','base','게다가 이 얇은 건 뭐요? 비단도 아니고 나무 조각도 아니고… 이런 물건에 글을 쓰는 건 처음 보오.'],['ME','think','(장사꾼도 모르는 땅 이름… 박물관 연표를 다시 보자.)'],['merchant','sweat','…흠, 그날 밤 일을 말해 주지.']],unlock:'h-night'}},
       def:[['merchant','base','그건 돈이 안 되는 물건이로군.']]}]});
   LOCS2.push({id:'lobby',name:'법정 로비',time:'저녁',from:3,intro:'재판이 끝난 법정 로비다. 누리가 창가에 서 있다.',
     miss:['반들반들한 마룻바닥이다.','빈 의자다.','아무것도 없다.'],
@@ -123,15 +123,15 @@ function setCase(n){
 }
 const SAVE2=role=>'yj-story-2-'+role;
 function hasSave2(role){ try{ const v=JSON.parse(store.get(SAVE2(role))||'null'); return v&&v.phase?v:null; }catch(e){ return null; } }
-function saveAt2(phase){ store.set(SAVE2(S.me==='rival'?'def':'pros'),JSON.stringify({phase:phase,found:[...S.found],seen:[...(S.seen||[])],trust:S.trust,misses:S.misses||0,presses:S.presses||0,log:S.log||[],forged:!!S.forged,used:[...(S.used||[])],talked:[...(S.talked||[])],unlocked:[...(S.unlocked||[])],flags:S.flags||{},verdicts:S.verdicts||[],tone:S.tone||'',when:Date.now()})); }
+function saveAt2(phase){ store.set(SAVE2(S.me==='rival'?'def':'pros'),JSON.stringify({phase:phase,found:[...S.found],seen:[...(S.seen||[])],trust:S.trust,misses:S.misses||0,presses:S.presses||0,log:S.log||[],forged:!!S.forged,used:[...(S.used||[])],talked:[...(S.talked||[])],unlocked:[...(S.unlocked||[])],flags:S.flags||{},verdicts:S.verdicts||[],ethics:!!S.ethics,zoomed:[...(S.zoomed||[])],plums:[...(S.plums||[])],terms:[...(S.terms||[])],stamps:S.stamps||0,vkMiss:S.vkMiss||0,tone:S.tone||'',when:Date.now()})); }
 function clearSave2(role){ try{ localStorage.removeItem(SAVE2(role)); }catch(e){} }
 function startCase2(role,resume){
   S.storyMode=false; setCase(2); S.case=2; S.role=role; adaptEnter(2); const sub=document.querySelector('.brand small,.brand span'); if(sub) sub.textContent='사건 2 「왕검성의 밤」';
   prepStory(); S.case=2; S.role=role; S.p2at=9; S.me=role==='def'?'rival':'player'; S.lines=[];
   let from=0; const v=resume?hasSave2(role):null;
-  if(v){ S.found=new Set(v.found); S.seen=new Set(v.seen||[]); S.trust=v.trust||bellsMax(); S.misses=v.misses||0; S.presses=v.presses||0; S.log=v.log||[]; S.forged=!!v.forged; S.used=new Set(v.used||[]); S.talked=new Set(v.talked||[]); S.unlocked=new Set(v.unlocked||[]); S.flags=v.flags||{}; S.verdicts=v.verdicts||[]; S.tone=v.tone||''; from=v.phase; }
+  if(v){ S.found=new Set(v.found); S.seen=new Set(v.seen||[]); S.trust=v.trust||bellsMax(); S.misses=v.misses||0; S.presses=v.presses||0; S.log=v.log||[]; S.forged=!!v.forged; S.used=new Set(v.used||[]); S.talked=new Set(v.talked||[]); S.unlocked=new Set(v.unlocked||[]); S.flags=v.flags||{}; S.verdicts=v.verdicts||[]; S.tone=v.tone||''; S.ethics=!!v.ethics; S.zoomed=new Set(v.zoomed||[]); S.plums=new Set(v.plums||[]); S.terms=new Set(v.terms||[]); S.stamps=v.stamps||0; S.vkMiss=v.vkMiss||0; from=v.phase; }
   else clearSave2(role);
-  gagEv(); renderGauge(); track('start',{resume:!!v,from:from});
+  gagEv(); renderGauge(); newRun(!!v); dayStart(); track('start',{resume:!!v,from:from});
   (async()=>{ if(!from) await caseIntro(); (role==='def'?runDef2:runPros2)(from); })();
 }
 
@@ -170,7 +170,7 @@ const W1=(phase)=>({key:'위만',who:'wiman',lines:[
   {text:'왕을 지키러 군사를 이끌고 들어갔는데, 왕이 스스로 떠나셨소.',expr:'base',lie:phase===2,ev:'C8',press:[[ME(),'think','스스로 떠나셨다고요?'],['wiman','smug','그렇소.']],
    hit:[['player','present','쫓겨난 준왕은 측근을 이끌고 [[남쪽으로 내려가]] 새로 자리를 잡았습니다.'],['player','confident','스스로 떠난 것이 아니라 쫓겨난 것입니다!'],['wiman','sweat','크흠…!']]},
   {text:'나는 조선을 버린 적이 없소. 나라 이름도 그대로 두었지.',expr:'base',press:[[ME(),'think','(이건… 혐의 ②와 이어지는 말이야.)'],['wiman','base','내가 조선을 이었다는 증거요.']]},
-  {text:'준왕께서 내게 맡긴 것은 서쪽 끝의 작은 마을 하나뿐이었소.',expr:'smug',lie:phase===1,ev:'C1',press:[[ME(),'normal','작은 마을 하나요?'],['wiman','smug','그렇소. 대단한 자리도 아니었지.']],
+  {text:phase===1?'준왕께서 내게 맡긴 것은 서쪽 끝의 작은 마을 하나뿐이었소.':'준왕께서 내게 맡긴 서쪽 100리 땅을 지켰을 뿐이오.',expr:'smug',lie:phase===1,ev:'C1',press:phase===1?[[ME(),'normal','작은 마을 하나요?'],['wiman','smug','그렇소. 대단한 자리도 아니었지.']]:[[ME(),'normal','그 100리 땅은 왕의 믿음이었죠.'],['wiman','sweat','…그건 부정하지 않겠소.']],
    hit:[['player','present','준왕은 피고를 박사로 삼고 홀을 내렸으며, [[서쪽 100리 땅]]을 맡겼습니다!'],['player','confident','작은 마을 하나라니요. 피고는 왕의 큰 믿음을 받은 사람입니다!'],['wiman','sweat','…크흠.']]}
 ]});
 async function prosD1(){
@@ -179,7 +179,7 @@ async function prosD1(){
   await say('wiman','smug','허, 거창하군.');
   await say('judge','stern','사건 2까지는 [[연습]]이오. 방울 일곱 개, 첫 실수부터 힌트를 주겠소. 그래도 엉뚱한 증거를 내면 방울이 깨지오.');
   bgm('testimony'); await titleCard('― 증언 ―','나는 왕을 지키러 들어갔을 뿐이다');
-  const A=W1(1); for(let i=0;i<A.lines.length;i++) await say('wiman',A.lines[i].expr,A.lines[i].text,{testimony:true,tag:`증언 ${i+1}/5`});
+  const A=W1(1); for(let i=0;i<A.lines.length;i++) await say('wiman',A.lines[i].expr,A.lines[i].text,{testimony:true,tag:`증언 ${i+1}/${A.lines.length}`});
   bgm('cross'); await titleCard('― 추궁 ―','더 묻고, 틀린 말에는 증거를 내세요');
   if(!await runCross(A)) return false;
   await say('judge','normal','증인 준왕은 내일 부르겠소. 오늘은 여기까지.');
@@ -203,7 +203,7 @@ async function prosD2(){
   // 증언 1 다시: 두 증거 맞대기
   await say('judge','normal','피고, 다시 증언하시오.');
   const B=W1(2); B.onHit=async()=>{ bgm('open'); await say('rival','shock','그런…!'); };
-  bgm('cross'); await titleCard('― 추궁 ―','이번엔 증거 [[두 개]]가 필요할지도 몰라');
+  bgm('cross'); await titleCard('― 추궁 ―','이번엔 증거 두 개가 필요할지도 몰라');
   if(!await runCross(B)) return false;
   // 반전: 밀서
   Music.stop(0.05); await say('wiman','angry','잠깐! 내게도 증거가 있소!',{action:true}); flash(); shake();
@@ -331,7 +331,7 @@ async function defD2(){
   } else if(c.tag==='growth'){
     await say('rival','normal','밀서는 내지 않겠습니다. 대신 피고가 다스린 뒤의 일을 보시죠.');
     if(!await presentFor('피고가 다스린 뒤 나라가 어떻게 되었는지 보여 줄 증거를 고르세요.',['C6'],{hint:'쇠로 만든 것들이 널리 쓰인 일을 보시오.',say:()=>'위만이 다스린 뒤 [[철기]]가 널리 퍼지고 나라 힘이 커졌습니다.'})) return false;
-    await say('wiman','angry','…내 밀서는 왜 쓰지 않소.'); await say('rival','think','(피고가 마음을 닫았어. 하지만 확인 안 된 문서를 낼 수는 없어.)');
+    await say('wiman','angry','…내 밀서는 왜 쓰지 않소.'); await say('rival','think','(피고가 마음을 닫았어. 하지만 밀서에 적힌 ‘낙랑’은 박물관 연표에서 기원전 108년에야 생긴 이름이었어. [[이 문서는 낼 수 없어]].)');
   } else {
     await say('rival','normal','재판장님, 변호인은 피고에게서 받은 문서를 [[스스로 밝히겠습니다]].');
     if(!await presentFor('밀서가 준왕 때 쓴 문서가 아님을 보여 줄 증거를 고르세요.',['C3'],{allowUsed:true,hint:'밀서에 적힌 지명이 언제 생겼는지 보시오.',say:()=>'밀서에는 ‘낙랑’이 적혀 있어요. 낙랑은 [[기원전 108년]]에야 생긴 이름입니다. 이 문서는 준왕이 쓴 것이 아니에요.'})) return false;
@@ -419,8 +419,8 @@ async function verdict2(role){
   await say('judge','normal',role==='pros'?'혐의 ②. 검사가 공소를 거두었으므로 [[더 판단하지 않소]].':'혐의 ②. 피고가 고조선을 이었다는 근거가 있고, 혐의는 증명되지 않았소. [[무죄]].');
   await say('judge','normal','같은 시대, 쫓겨난 준왕은 남쪽으로 가서 [[새로 자리를 잡았소]]. 사람마다 다른 선택이 있었소.');
   if(role==='def') await say('judge','normal','변호인은 피고의 죄를 없애는 사람이 아니라, [[받아야 할 몫만큼만]] 받게 하는 사람이오.');
-  await filePaper({id:'C10',anach:'낙랑',say:'그리고 이 밀서는 [[따로 보관하시오]]. 법정 서고에서 흘러나온 종이 같소. ‘수상한 종이’ 묶음의 첫 장이오.'});
-  await textbookCompare(); await lessonPick(XD(2).lesson);
+  await filePaper({id:'C10',anach:'낙랑',say:'그리고 이 밀서는 [[따로 보관하시오]]. 법정 서고에서 흘러나온 종이 같소. ‘수상한 종이’ 묶음의 첫 장이오. 준왕 때에는 비단이나 나무 조각에 글을 썼으니, [[종이]]라는 것부터 수상하오.'});
+  await textbookCompare(); await lessonPick(XD(2).lesson); await teaserCard(XD(2).teaser);
   Music.stop(1); clearSave2(role);
   // 포구의 뱃사공 이야기(C11)는 검사 모드 3일차에만 나오므로 변호인 모드의 셈에서 뺀다
   const notCounted=role==='def'?['C2','C10','C11','C12']:['C2','C10','C12'];

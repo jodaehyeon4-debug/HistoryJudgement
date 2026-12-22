@@ -40,7 +40,7 @@ const LOCS8=[
      spots:[{x:66,y:35,w:12,h:20,label:'게시판의 글',ev:'S2',say:['게시판에 백낙신이 김 대감을 고발한 [[고발장]]이 붙어 있다.']},{x:8,y:67,w:30,h:22,label:'형틀',say:['빈 형틀이다.']}]},
     {id:'gw-store',name:'창고',intro:'관아의 곡식 창고다.',miss:['빈 바닥이다.','쥐구멍이다.','아무것도 없다.'],
      spots:[{x:20,y:36,w:62,h:24,label:'텅 빈 곡식 칸',ev:'S1',say:['곡식 칸이 텅 비었다.','나라가 빌려주던 곡식([[환곡]])이 하나도 없다.']},
-      {x:84,y:60,w:14,h:12,label:'선반의 장부 묶음',only2:true,ev:'S6',say:['어제는 없던 [[창고 장부]]가 선반에 있다. 날짜는 확대해 봐야겠다.']}]},
+      {x:84,y:60,w:14,h:12,label:'선반의 장부 묶음',only2:true,ev:'S6',say:['어제는 없던 [[창고 장부]]가 선반에 있다. 조사관 [[박규수]] 쪽에서 찾아 올려 두었다고 한다. 날짜는 확대해 봐야겠다.']}]},
     {id:'gw-room',name:'백낙신의 방',intro:'백낙신이 쓰는 방이다.',miss:['방석이다.','아무것도 없다.'],
      spots:[{x:49,y:30,w:10,h:28,label:'걸려 있는 갓끈',ev:'SD2',say:['벽에 값비싼 비단 갓끈이 걸려 있다.','이게 무엇을 증명할까?']},{x:10,y:62,w:24,h:24,label:'문갑',say:['잠긴 문갑이다.']}]}]},
   {id:'market8',name:'진주 장터',time:'낮',intro:'진주의 장터다. 사람들이 수군거린다.',miss:['장바구니다.','아무것도 없다.','짚신이다.'],
@@ -87,7 +87,7 @@ const T8baek=()=>({key:'백낙신',who:'baek',allReveal:true,habit:'갓끈을 �
   {text:'나는 경상우병사 백낙신이오. 백성이 굶는 걸 보다 못해 고발했소.',expr:'base',sus:true,press:[['daon','normal','정말 백성을 위해서요?'],['baek','base','그렇소. 나는 백성 편이오.']]},
   {text:'나는 위에서 시키는 대로 했을 뿐이오.',expr:'base',reveal:2,press:[['daon','think','위에서 무엇을 시켰죠?'],['baek','sweat','그, 그건…'],['judge','normal','판사의 물음이오. 답하시오.']]},
   {text:'…김 대감에게 바치느라 백성에게 거둘 수밖에 없었소. [[장부를 보면 내 이름이 있을 것]]이오!',expr:'sweat',hidden:true,gives:['S10']},
-  {text:'김 대감에게 바치느라 어쩔 수 없었소. 창고가 빈 것도 다 그 때문이오.',expr:'base',sus:true,press:[['daon','think','창고가 빈 것도요?'],['baek','base','그렇소!']]}
+  {text:'나라 창고가 빈 것도 다 위에서 쥐어짠 때문이오. 나는 그 구멍을 메우려 했을 뿐이오.',expr:'base',sus:true,press:[['daon','think','창고가 빈 것도요?'],['baek','base','그렇소!']]}
 ]});
 const T8yu=()=>({key:'유계춘',who:'yugyechun',allReveal:true,lines:[
   {text:'진주의 농민, 유계춘이오. 우리는 살려고 일어났소.',expr:'base',press:[['daon','normal','무엇 때문에 일어났나요?'],['yugyechun','base','더는 거둘 것이 없는데 또 거두었으니까.']]},
@@ -104,7 +104,7 @@ async function prologue8(){
 }
 async function runJudge8(from){
   if(from<=0){ await prologue8(); bgm('investigate');
-    await say('judge','normal','다온 판사, 다시 판사석이오. 피고는 세도가 [[김 대감]], 가상 인물이오.',{view:'lobby'});
+    await say('judge','normal',`${judgeName()} 판사, 다시 판사석이오. 피고는 세도가 [[김 대감]], 가상 인물이오.`,{view:'lobby'});
     await say('player','confident','고발인은 진주의 병사 [[백낙신]]이에요. 김 대감 집안을 다 벌해야 해요!',{view:'lobby'});
     await say('rival','normal','다 벌하자는 말, 나는 그게 제일 무서워.',{view:'lobby'}); }
   await playDays([
@@ -128,11 +128,12 @@ async function d1_8(){
   await say('judge','normal','판사, 주장을 가르기 전에 하나를 주겠소.');
   await gotEv('SC','증거 수첩에 [[헌법 카드: 남의 죄로 벌받지 않는다]]가 들어왔다.');
   await say('judge','normal','증거처럼 낼 수 있는 [[원칙]]이오.');
-  if(!await sortClaims([
+  const FC=[
     {who:'player',expr:'confident',text:'김씨 가문 사람들은 모두 같은 죄를 지었다.',ans:'bad',ev:['SC'],fb:{ok:'증거가 있어도 가문 전체를 벌할 수는 없소.',no:'증거 문제가 아니라, 원칙에 어긋나서 안 되오.',op:'법정이 따를 수 없는 요구요. 원칙을 보시오.'},
      after:[['judge','normal','집안 사람의 죄로 벌받지 않는다. [[연좌제 금지]]요.']]},
-    {who:'rival',expr:'confident',text:'피고는 가문의 어른일 뿐 아무것도 몰랐다.',ans:'op',after:[['judge','normal','몰랐는지는 증거로 보아야 하오. 아직은 변호인의 생각이오.']]}],{withBad:true})) return false;
-  S.flags.firstClaim=(loadEvents().filter(e=>e.kind==='claim'&&e.case===8).slice(-2)[0]||{detail:{}}).detail.pick;
+    {who:'rival',expr:'confident',text:'피고는 가문의 어른일 뿐 아무것도 몰랐다.',ans:'op',after:[['judge','normal','몰랐는지는 증거로 보아야 하오. 아직은 변호인의 생각이오.']]}];
+  if(!await sortClaims(FC,{withBad:true})) return false;
+  S.flags.firstClaim=FC[0].firstPick;
   await say('judge','normal','판사, 고발인에게 [[더 물어]] 보시오. 수상하면 [[살피기]]도 쓰시오.');
   bgm('testimony');
   if(!await testimony(T8baek(),'나는 위에서 시키는 대로 했을 뿐','판사는 더 묻기와 살피기로 따져요')) return false;
@@ -145,7 +146,7 @@ async function d2_8(){
   await say('player','confident','진주 농민 봉기를 이끈 [[유계춘]]을 부릅니다.');
   bgm('testimony');
   if(!await testimony(T8yu(),'우리는 살려고 일어났소','판사는 더 묻기로 숨은 말을 끌어내요')) return false;
-  if(!await sortClaims([{who:'player',expr:'confident',text:'농민은 서울의 김 대감 때문에 일어났다.',ans:'no',after:[['judge','normal','증인은 진주의 병사와 관리들에게 맞섰다 했소. 확인 안 된 주장이오.']]}])) return false;
+  if(!await sortClaims([{who:'player',expr:'confident',text:'농민은 서울의 김 대감 때문에 일어났다.',ans:'no',why:'counter',whyFb:'기록이 없는 것이 아니라, 방금 유계춘이 [[누구에게 맞섰는지]] 말했소. 그 말과 부딪치지 않소?',after:[['judge','normal','증인은 진주의 병사와 관리들에게 맞섰다 했소. 확인 안 된 주장이오.']]}])) return false;
   await victim('farmwife',[['base','진주에서 농사짓는 사람이오.'],['base','우리는 [[빌리지도 않은 곡식]]을 몇 배로 갚으라는 말을 들었소.'],['base','…아이들이 먹을 쌀을 내주었소.']]);
   bgm('crisis');
   await say('judge','normal','판사, 이제 [[장부]]를 펴 보시오.');
@@ -170,6 +171,7 @@ async function d3_8(){
   bgm('crisis');
   await say('judge','normal','판사, 이제 [[고발인의 말]]을 따져 보시오. 창고는 누가, 어떻게 비웠소?');
   if(!await presentPair('창고가 빈 때와 그 뒤의 일을 맞대 보세요.','S6','S9',{say:'곡식은 백낙신이 오기 전, [[1859년부터]] 줄었어요. 그는 그걸 메운다며 백성에게서 [[몇 배로]] 거뒀어요!',hint:'창고 장부의 날짜를 [[확대해]] 보고, 장터에서 들은 이야기를 떠올리시오.'})) return false;
+  await say('judge','normal','장터에서 들은 말 하나로는 약하오. 그러나 전해 들은 말도 [[기록과 맞아떨어지면]] 힘을 얻소.');
   Music.stop(0.02); await slam(); Music.sting('breakdown'); flash(); shake('quake');
   await say('baek','breakdown','그, 그건…! 나, 나는…!',{action:true,view:'witness'});
   Music.sting('murmur'); await wait(900); await gavel(); bgm('open');
@@ -219,7 +221,7 @@ async function d4_8(){
     {t:'족보가 가짜였기 때문이다.',ok:false,fb:'족보가 진짜여도 가문을 벌할 수는 없소.'}])) return false;
   bgm('verdict'); await gavel();
   await say('judge','normal','판사, 판결을 읽으시오.');
-  chargeSt(0,'guilty','장부로 증명된 한 건'); await say('daon','base','혐의 ①, [[유죄]]. 장부로 증명된 한 건입니다.',{view:'judge'});
+  chargeSt(0,'guilty','장부에 적힌 세 건'); await say('daon','base','혐의 ①, [[유죄]]. 장부에 적힌 세 건입니다.',{view:'judge'});
   chargeSt(1,'resp','자리의 책임'); await say('daon','base','혐의 ②, [[책임 있음]]. 제도를 바로잡지 않은 자리의 책임입니다. 백낙신의 수탈은 따로 재판합니다.',{view:'judge'});
   chargeSt(2,'dropped','배척'); await say('daon','base','요구 ③, [[배척]]합니다. 남의 죄로 벌받지 않습니다.',{view:'judge'});
   await say('judge','normal','가문은 법정에 설 수 없소. 김 대감도 백낙신도 [[한 사람]]으로서 자기가 한 일로 벌받소.');
@@ -246,7 +248,7 @@ regCase(8,{title:'장부 속의 이름',desc:'김 대감(가상) · 판사 · �
     inv:{1:[['ttolbang','bang','진주에 왔어요! 증거 나와라, 뚝딱!'],['guide','normal','(메밀묵이 나왔다. 장터에서 누가 “그거 얼마요?” 묻는다.)'],['ttolbang','shock','파, 팔 거 아니에요!']],
       2:[['ttolbang','base','겸인 아저씨는 칭찬을 멈추지 않는대요. 그 속에 중요한 말이 섞일지도!']],
       3:[['ttolbang','base','창고에 장부 묶음이 새로 놓였대요. 날짜는 꼭 확대해 보세요!']]},
-    fix:{2:{say:'어제 법정 요약! 가문 전체를 벌하자는 주장은 [[증거가 있어서]] 받아들였대요!',opts:[{t:'아니야. 원칙에 어긋나서 받아들이지 않았어.',ok:true},{t:'맞아. 받아들였어.'}]},
+    fix:{2:{say:'어제 법정 요약! 가문 전체를 벌하자는 주장은 [[원칙에 어긋나서]] 받아들이지 않았대요!',same:true,opts:[{t:'맞아. 남이 한 일로 벌받을 수는 없어.',ok:true},{t:'아니야. 증거가 있으면 가문을 다 벌할 수 있어.'}]},
       3:{say:'어제 법정 요약! 장부를 펴 보니 [[백낙신의 이름]]이 딱 있었대요!',opts:[{t:'아니야. 백낙신의 이름은 없었어.',ok:true},{t:'맞아. 백낙신 이름이 있었어.'}]}},
     pun:[['judge','normal','장부를 베개 속에 넣고 잤다니… 그 장부는 [[꿈속에서도]] 셈을 했겠구려.'],['ttolbang','joy','꿈속 셈! 하하하!'],['guide','normal','(아부만 진지하게 고개를 끄덕였다.)']],punDay:3},
   gojeung:['1862년 진주 농민 봉기(임술 농민 봉기) 경위와 백낙신의 수탈 기록','박규수의 조사 보고 내용','유계춘의 역할','흰 수건(백건) 이야기의 출처','삼정(전정·군정·환곡)의 문란 내용','헌법 제13조 제3항 문구','백낙신의 경상우병사 부임 시기와 창고(환곡) 결손이 쌓인 때','김 대감·장부(박 현감·최 군수·이 부사)·겸인 아부·족보는 게임 속 가상. 백낙신에게는 기록된 수탈만 남김','묘호 ‘철종’은 세상을 떠난 뒤(1863) 붙음 — 족보의 시대 안 맞는 말'],

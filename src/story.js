@@ -97,7 +97,7 @@ function dayPause(n,learned){
 /* ===== 사건 1 본편: 프롤로그 → 의뢰 → 조사 1 → 1일차 → 조사 2 → 2일차 → 판결 → 결말 ===== */
 function hasSave(){ try{ const v=JSON.parse(store.get(SAVE_KEY)||'null'); return v&&v.phase?v:null; }catch(e){ return null; } }
 function saveAt(phase){
-  store.set(SAVE_KEY,JSON.stringify({phase:phase,found:[...(S.found||[])],seen:[...(S.seen||[])],trust:S.trust,variant:S.variant,misses:S.misses||0,presses:S.presses||0,log:S.log||[],used:[...(S.used||[])],talked:[...(S.talked||[])],unlocked:[...(S.unlocked||[])],flags:S.flags||{},verdicts:S.verdicts||[],when:Date.now()}));
+  store.set(SAVE_KEY,JSON.stringify({phase:phase,found:[...(S.found||[])],seen:[...(S.seen||[])],trust:S.trust,variant:S.variant,misses:S.misses||0,presses:S.presses||0,log:S.log||[],used:[...(S.used||[])],talked:[...(S.talked||[])],unlocked:[...(S.unlocked||[])],flags:S.flags||{},verdicts:S.verdicts||[],terms:[...(S.terms||[])],zoomed:[...(S.zoomed||[])],plums:[...(S.plums||[])],stamps:S.stamps||0,vkMiss:S.vkMiss||0,when:Date.now()}));
 }
 function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
 
@@ -105,28 +105,28 @@ function prepStory(){
   { const sub=document.querySelector('.brand span'); if(sub && (S.case||1)===1) sub.textContent='사건 1 「백제는 왜 무너졌나」'; }
   S.p2at=3; S.talked=new Set(); S.unlocked=new Set(); S.hist=[]; S.allowUsed=false; S.expect=null;
   S.flags={}; S.terms=new Set(); S.zoomed=new Set(); S.plums=new Set(); S.observes=0; S.charges=null; setCharges(null); dayStart();
-  S.verdicts=[]; S.vkMiss=0; S.claimMiss=0; S.stamps=0; S.gagDone={}; S.clicks={}; S.shown=new Set(); S.mukN=0;
+  S.day=1; S.ethics=undefined; S.forged=undefined; S.verdicts=[]; S.vkMiss=0; S.claimMiss=0; S.stamps=0; S.gagDone={}; S.clicks={}; S.shown=new Set(); S.mukN=0;
   closeSheet(); Music.resume(); titleEl.hidden=true; rolesEl.hidden=true; controlsEl.hidden=true;
   $('#invbar').hidden=true; $('#lens').hidden=true; stageEl.classList.remove('inv');
   resetState(); S.story=true; S.inTrial=true; S.found=new Set(); S.seen=new Set(); S.misses=0;
   gagEv(); paintMuk();
 }
-function startStory(){ S.storyMode=false; S.case=1; S.role='pros'; adaptEnter(1); clearSave(); prepStory(); track('start',{resume:false,from:0}); (async()=>{ await caseIntro(); runStory(0); })(); }
+function startStory(){ S.storyMode=false; S.case=1; S.role='pros'; adaptEnter(1); clearSave(); prepStory(); newRun(false); track('start',{resume:false,from:0}); (async()=>{ await caseIntro(); runStory(0); })(); }
 function resumeStory(){
   S.storyMode=false; S.case=1; S.role='pros';
   const v=hasSave(); if(!v){ startStory(); return; }
   prepStory();
   if(v.variant!==undefined){ S.variant=v.variant; S.lines=buildLines(v.variant); }
   S.found=new Set(v.found); S.seen=new Set(v.seen||[]); S.trust=v.trust||bellsMax(); S.misses=v.misses||0; S.presses=v.presses||0; S.log=v.log||[]; S.used=new Set(v.used||[]); S.talked=new Set(v.talked||[]); S.unlocked=new Set(v.unlocked||[]); S.p2at=3;
-  if(v.flags) S.flags=v.flags; if(v.verdicts) S.verdicts=v.verdicts;
-  gagEv(); renderGauge(); track('start',{resume:true,from:v.phase}); runStory(v.phase);
+  if(v.flags) S.flags=v.flags; if(v.verdicts) S.verdicts=v.verdicts; S.terms=new Set(v.terms||[]); S.zoomed=new Set(v.zoomed||[]); S.plums=new Set(v.plums||[]); S.stamps=v.stamps||0; S.vkMiss=v.vkMiss||0;
+  gagEv(); renderGauge(); newRun(true); dayStart(); track('start',{resume:true,from:v.phase}); runStory(v.phase);
 }
 
 async function runStory(from){
   if(from<=0){ await storyPrologue(); }
   if(from<=1){ saveAt(1); await titleCard('1일차','조사'); await investigate(1,'재판 전에 증거부터 모아야 해. [[돋보기]]로 수상한 곳을 조사하고, 사람이 있으면 [[이야기하기]]로 물어보자. 방향키로 움직이고 [[Enter]]로 조사, [[A·D]]로 구역을 옮길 수 있어.'); }
   if(from<=2){ saveAt(2); if(!await storyDay1()) return; saveAt(3); if(!await dayPause(1)) return; }
-  if(from<=3){ saveAt(3); await titleCard('2일차','조사'); await investigate(2,'다른 의견을 낸 신하, [[흥수]]가 법정 로비에 와 있다고 들었어. 박물관과 강가 절벽도 이제 둘러볼 수 있어.'); }
+  if(from<=3){ saveAt(3); await titleCard('2일차','조사'); await investigate(2,'다른 의견을 낸 신하, [[흥수]]가 법정 로비에 와 있다고 들었어. [[강가 절벽]]도 이제 둘러볼 수 있어.'); }
   if(from<=4){ saveAt(4); if(!await storyDay2c()) return; saveAt(5); if(!await dayPause(2)) return; }
   if(from<=5){ saveAt(5); await titleCard('3일차','조사'); await storyLobby2(); await investigate(3,'어제 열 수 없던 곳들을 다시 살펴보자. 로비의 [[누리]]에게도 물어볼 게 있고, [[황산벌 터]]도 가 볼 수 있어.'); }
   if(from<=6){ saveAt(6); if(!await storyDay3()) return; saveAt(7); if(!await dayPause(3)) return; }
@@ -163,9 +163,9 @@ async function storyPrologue(){
 async function courtOpen(day){
   S.day=day; adaptDay(day); await bgCard(day); await titleCard(day+'일차','법정');
   bgm('open'); Music.sting('murmur'); await wait(900);
-  if(day>1 && S.trust<bellsMax()){ S.trust=bellsMax(); S.slip=false; renderGauge(); Music.sting('heal'); }
+  if(S.trust<bellsMax()){ S.trust=bellsMax(); S.slip=false; renderGauge(); Music.sting('heal'); }
   const D=CASE_DATA[S.case];
-  await say('judge','normal',day===1?(D?D.openLine:S.case===2?'지금부터 [[역사 법정]]을 엽니다. 피고는 고조선의 왕위를 차지한 위만.':'지금부터 [[역사 법정]]을 엽니다. 피고는 백제의 마지막 왕, 의자왕.'):'어제에 이어 재판을 엽니다. 해치 방울이 모두 돌아왔습니다.');
+  await say('judge','normal',day===1?(D?(typeof D.openLine==='function'?D.openLine():D.openLine):S.case===2?'지금부터 [[역사 법정]]을 엽니다. 피고는 고조선의 왕위를 차지한 위만.':'지금부터 [[역사 법정]]을 엽니다. 피고는 백제의 마지막 왕, 의자왕.'):'어제에 이어 재판을 엽니다. 해치 방울이 모두 돌아왔습니다.');
   await gavel(); await gagCourt(day);
 }
 async function storyDay1(){
@@ -190,7 +190,7 @@ async function storyDay1(){
   const T1b={key:'수정 증언',who:'defendant',lines:[
     {text:'당나라 군대는 육지로만 쳐들어왔소.',expr:'smug',lie:true,ev:'E8',press:[['player','normal','육지로만요?'],['defendant','smug','그렇소. 바다는 걱정할 필요가 없었지.']],
      hit:[['player','present','성문에 박힌 화살은 [[바다 쪽에서]] 날아왔습니다!'],['player','confident','적은 바다 쪽 [[기벌포]]로도 들어왔습니다. 바다를 걱정할 필요가 없었다는 말은 틀렸습니다!'],['defendant','sweat','으윽…!']]},
-    {text:'그러니 탄현 하나만 지키면 되었소. 그 정도는 나도 했지.',expr:'smug',press:[['player','think','탄현은 지켰다…?'],['rival','normal','재판장님, 이 부분은 기록이 엇갈립니다.'],['judge','normal','이 문장은 다른 증거와 함께 따져 보시오.']]}
+    {text:'그러니 탄현 하나만 지키면 되었소. 그 정도는 나도 했지.',expr:'smug',press:[['player','think','탄현은 지켰다…?'],['rival','normal','재판장님, 이 부분은 기록이 엇갈립니다.'],['judge','normal','이 문장은 내일 다른 증인과 함께 따져 보시오.']]}
   ],onHit:async()=>{ bgm('open'); }};
   bgm('cross'); if(!await runCross(T1b)) return false;
   await say('rival','confident','하지만 재판장님, 피고는 [[신하들의 의견]]을 따랐을 뿐입니다.');
@@ -240,7 +240,8 @@ async function storyDay2c(){
     {text:'게다가 대신들 대부분이 반대했소. [[왕 혼자 정할 수 있는 일]]이 아니었소.',expr:'smug',lie:true,ev:'E9',
       press:[['player','normal','왕이 정한 일이 아니라는 건가요?'],['defendant','smug','나라의 일은 신하들과 함께 정하는 것이오.']],
       hit:[['player','present','흥수의 건의입니다! 피고는 직접 사람을 보내 [[흥수에게 물었습니다]].'],['player','confident','묻고, 듣고, 고른 것은 피고입니다. 대신들 뒤에 숨을 수 없습니다!']]},
-    {text:'나는 끝까지 사비성을 지켰소.',expr:'smug',press:[['player','think','끝까지요…?'],['judge','stern','검사, 이것은 기록으로 [[확정된 사실]]이오. 사비성이 에워싸이자 피고는 [[웅진성으로 피했다가 항복]]했소.'],['defendant','sweat','그, 그건…'],['judge','normal','확정된 사실은 피고도, 변호인도 부정할 수 없소.']]}
+    {text:'나는 끝까지 사비성을 지켰소.',expr:'smug',press:[['player','think','끝까지요…?'],['judge','stern','검사, 이것은 기록으로 [[확정된 사실]]이오. 사비성이 에워싸이자 피고는 [[웅진성으로 피했다가 항복]]했소.'],['defendant','sweat','그, 그건…'],['judge','normal','확정된 사실은 피고도, 변호인도 부정할 수 없소.']],
+     bonus:{ev:'E13',hit:[['ME','present','성에 남은 백성의 말입니다. 왕은 [[웅진성으로 떠났어요]]!'],['defendant','sweat','…!'],['judge','normal','옳소. 그것은 이미 확정된 사실이오.']]}}
   ],onHit:async()=>{
     await say('rival','shock','그, 그럴 수가…!');
     Music.stop(0.05); Music.sting('breakdown'); flash(); shake('quake');
@@ -255,11 +256,11 @@ async function storyDay2c(){
 
   // 1일차 끝 반전
   await say('judge','normal','이제 혐의 ②, [[향락에 빠져 나라를 망친 죄]]입니다. 검사, 근거를 대시오.');
-  await say('player','confident','피고는 [[3천 궁녀]]를 거느리고 놀기만 했습니다. 낙화암 이야기, 그리고 강가에서 들은 이야기가 그 증거입니다!');
+  await say('player','confident','피고는 궁녀들과 놀기만 했습니다. [[3천 궁녀]] 이야기가 이렇게 널리 퍼진 데에는 까닭이 있을 겁니다!');
   Music.stop(0.02); await wait(200);
   await shout('objection');
   bgm('crisis');
-  await say('rival','confident','검사가 말한 [[낙화암 이야기]]를 보시죠. 옛 기록 어디에도 ‘3천 명’이라는 숫자는 없습니다!',{action:true});
+  await say('rival','confident','널리 퍼졌다고 사실이 되지는 않아요! [[낙화암 이야기]]를 보시죠. 옛 기록 어디에도 ‘3천 명’이라는 숫자는 없습니다!',{action:true});
   showEvidence('E10'); S.found.add('E10'); Music.sting('get');
   await say('rival','smug','오히려 이런 기록이 있습니다. 「삼국사기」 656년, ‘왕이 궁녀들과 술과 놀이에 빠졌다.’');
   hideEvidence();
@@ -303,7 +304,7 @@ async function storyDay3(){
   await say('scribe','smug','고려 조정의 기록관이오. 우리가 엮은 기록에는 한 치의 틀림도 없소.');
   await titleCard('― 증언 ―','기록은 모두 정확하다');
   const T4={key:'기록관',who:'scribe',lines:[
-    {text:'우리는 옛 기록을 하나도 빼지 않고 옮겼소.',expr:'smug',press:[['player','normal','하나도요?'],['scribe','smug','물론이오. 붓 끝이 떨린 적도 없소.'],['scribe','sweat','기록은… 쓰인 그대로요. [[쓰인 그대로]].'],['player','think','(손목에 먹물이 묻어 있네. 꽃 모양 같기도 하고…)']]},
+    {text:'우리는 옛 기록을 하나도 빼지 않고 옮겼소.',expr:'smug',press:[['player','normal','하나도요?'],['scribe','smug','물론이오. 붓 끝이 떨린 적도 없소.'],['scribe','sweat','기록은… 쓰인 그대로요. [[쓰인 그대로]].'],['player','think','(방금 붓을 쥔 손에 힘이 들어갔어…)']]},
     {text:'백제의 기록도 신라의 기록만큼 [[많이 남아 있었소]].',expr:'smug',lie:true,ev:'E11',
       press:[['player','normal','두 나라 기록이 비슷하게 남아 있었다고요?'],['scribe','smug','그렇소. 공평하게 옮겼지.']],
       hit:[['player','present','「삼국사기」를 엮은 사정입니다. 그때 남아 있던 옛 기록은 [[신라 쪽 자료가 훨씬 많았습니다]].'],['player','confident','백제의 일은, 백제를 무너뜨린 쪽의 눈으로 남은 부분이 많습니다!']]},
@@ -441,25 +442,19 @@ function pickEvidence(lead){
 /* ---------- 판결 (혐의별) ---------- */
 function openVerdictStory(){
   const A=shuffle(VERDICT_A), B=shuffle(VERDICT_B);
-  const C=shuffle([
-    {t:'증명 부족: ‘3천 궁녀’는 근거가 없고, 656년 기록 하나로는 향락이 나라를 망하게 했다는 것까지 증명되지 않는다.',ok:true,fb:'맞아요. 기록이 있다는 것과, 그 기록으로 혐의가 증명된다는 것은 달라요.'},
-    {t:'유죄: 「삼국사기」에 술과 놀이에 빠졌다고 적혀 있다.',ok:false,fb:'그 대목에는 편찬자의 평가가 섞여 있고, 나라를 망하게 했다는 인과까지 보여 주지는 못해요.'},
-    {t:'유죄: 낙화암 이야기가 지금까지 전해진다.',ok:false,fb:'낙화암 이야기에는 ‘3천 명’이 없고, 향락을 증명하는 기록도 아니에요.'}
-  ]);
-  let a=null,b=null,c=null;
+  let a=null,b=null;
   openSheet(`<h2>판결문 쓰기</h2>
-    <p class="lead">혐의마다 따로 판결합니다. 판결은 처벌이 아니라, 증거로 책임을 따지는 일입니다.</p>
+    <p class="lead">혐의 ①의 판결 이유를 두 칸으로 나누어 씁니다. 판결은 처벌이 아니라, 증거로 책임을 따지는 일입니다.</p>
     <div class="vpart"><h3>혐의 ① 나라를 지키지 못한 책임 — 책임 있음</h3>
       <p class="lead">재판부는 ㉠을 피고가 어쩔 수 없었던 시대 상황으로 인정합니다. 그러나 ㉡은 피고 자신의 선택이었습니다.</p>
       <p><b>㉠ 참작할 시대 상황</b></p><div class="opts" id="oa">${A.map((x,i)=>`<button class="opt" type="button" data-i="${i}">${esc(x.t)}</button>`).join('')}</div>
       <p><b>㉡ 피고의 선택</b></p><div class="opts" id="ob">${B.map((x,i)=>`<button class="opt" type="button" data-i="${i}">${esc(x.t)}</button>`).join('')}</div></div>
-    <div class="vpart"><h3>혐의 ② 향락에 빠져 나라를 망친 죄</h3>
-      <div class="opts" id="oc">${C.map((x,i)=>`<button class="opt" type="button" data-i="${i}">${esc(x.t)}</button>`).join('')}</div></div>
+    <div class="vpart"><h3>혐의 ② 향락에 빠져 나라를 망친 죄 — 증명 부족</h3><p class="lead">앞에서 고른 이유와 근거를 판결문에 그대로 옮겨 적었습니다.</p></div>
     <div class="sheet-foot"><button class="abtn primary" id="vGo" type="button" disabled>판결 내리기</button></div>`,false);
-  const upd=()=>{ $('#vGo').disabled=!(a&&b&&c); };
+  const upd=()=>{ $('#vGo').disabled=!(a&&b); };
   const wire=(sel,arr,set)=>sheetCard.querySelectorAll(sel+' .opt').forEach(btn=>btn.addEventListener('click',()=>{ sheetCard.querySelectorAll(sel+' .opt').forEach(x=>x.classList.remove('sel')); btn.classList.add('sel'); Music.sting('click'); set(arr[+btn.dataset.i]); upd(); }));
-  wire('#oa',A,v=>a=v); wire('#ob',B,v=>b=v); wire('#oc',C,v=>c=v);
-  $('#vGo').addEventListener('click',()=>{ S.A=a; S.B=b; S.C=c; deliverVerdictStory(); });
+  wire('#oa',A,v=>a=v); wire('#ob',B,v=>b=v);
+  $('#vGo').addEventListener('click',()=>{ S.A=a; S.B=b; S.C={ok:true,fb:'기록이 있다는 것과, 그 기록으로 혐의가 증명된다는 것은 달라요.'}; deliverVerdictStory(); });
 }
 async function deliverVerdictStory(){
   closeSheet(); bgm('open');
@@ -471,7 +466,6 @@ async function deliverVerdictStory(){
   await say('judge','stern','다만 판결 이유에 남깁니다. 656년의 향락 기록은 있으며, 그것이 고려 때 쓴 기록이라는 점을 함께 따졌습니다.');
   bgm('verdict'); await gavel();
   await say('defendant','sweat','…….');
-  if(!S.C.ok) await say('judge','normal','(검사의 판결문 초안은 혐의 ②를 다르게 보았지만, 재판부는 증거에 따라 판결했습니다.)');
   await storyEnding();
 }
 async function storyEnding(){
@@ -491,7 +485,7 @@ async function scribeArchive(){
   await say('scribe2','sweat','…내 붓이.');
   Music.sting('drip'); flash();
   await say('guide','normal','(붓끝에 남은 먹이 소매에 번졌다. 작은 [[매화 모양]]이다.)');
-  await say('judge','normal','그대는 기록을 아끼는 사람이오. 오늘은 그대를 몰아세웠지만, 그 마음까지 틀린 것은 아니오.');
+  await say('judge','normal','그대의 증언은 무너졌소. 그러나 그 붓 솜씨는 버리기 아깝소.');
   await say('judge','normal','이제부터 이 법정의 [[서고]]를 지키시오. 모든 사건의 증거 보관함이 그곳에 있소.');
   await say('scribe2','base','…분부대로 하겠소.');
   await say('scribe2','base','(…기록이 틀릴 수 있다면… 기록은 [[무엇이든 될 수 있는]] 것 아니오?)',{tag:'혼잣말'});
