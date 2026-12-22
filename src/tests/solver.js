@@ -11,6 +11,12 @@ const key=k=>{ d.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,bubbles:true
 const Y=()=>w.__yj;
 const PREF=(process.argv[3]||'').split(',').filter(Boolean);
 /* MEASURE=<파일>: 날마다 읽은 글자 수, 얻은 증거, 조사 장소·단서 자리, 증언의 거짓 수를 JSON으로 남김 (시뮬레이션·증거 표용) */
+/* WRONG=1: 틀린 답도 차례로 눌러 봄. 고르기는 틀린 보기를 모두, 증거 내기와 증언은 틀린 증거를 한 번씩. 그때마다 방울을 채워 끝까지 감
+   WRONG=over: 2일차 증언에서 방울을 모두 잃고, 게임 오버 화면에서 다시 이어 하는지 봄 */
+const WRONG=process.env.WRONG||'', tried=new Set(); let overDone=false, wrongN=0;
+const refill=()=>{ Y().S.trust=5; };
+const wrongEv=okIds=>{ const S=Y().S; return [...S.found].find(id=>!okIds.includes(id)&&!(S.used&&S.used.has&&S.used.has(id))); };
+function wrongChoice(O){ if(WRONG!=='1') return -1; const q=($('#sheet .lead')||$('#sheet')).textContent.trim().slice(0,80); const i=O.findIndex(o=>!o.ok&&!tried.has(q+'|'+o.t)); if(i>=0){ tried.add(q+'|'+O[i].t); wrongN++; refill(); } return i; }
 const MEAS=process.env.MEASURE, M={mode:process.argv[2]||'c1',pref:PREF,days:[]};
 const dayNo=()=>{ const S=Y()&&Y().S; return S?(S.day||S.phase||0):0; };
 function dayRec(){ const n=dayNo(), S=Y().S; let r=M.days.find(x=>x.day===n); if(!r){ r={day:n,txt:0,lines:0,txtBy:{},inv:null,testi:{},found:[]}; M.days.push(r); } return r; }
@@ -62,6 +68,7 @@ async function solveCross(){
   const L=T.lines[vis[target]];
   if(T.habit && !L.habitSeen && act==='present'){ key('s'); await sleep(60); await idle(); if(!L.habitSeen) log.push('observe did not mark line'); return; }
   if(act==='press'){ key('f'); await sleep(60); await idle(); return; }
+  if((WRONG==='1'&&!tried.has('cx|'+T.key+target))||(WRONG==='over'&&!overDone&&Y().S.phase>=2)){ const id=wrongEv(T.lines.flatMap(l=>[].concat(l.ev||[],l.need2||[]))); if(id){ tried.add('cx|'+T.key+target); wrongN++; if(WRONG==='over') Y().S.trust=1; else refill(); key('e'); await sleep(80); await pickEv(id); await idle(); return; } }
   if(L.need2){ key('e'); await sleep(80); await pickEv(L.need2[0]); await idle(); await pickEv(L.need2[1]); await idle(); return; }
   const ev=[].concat(L.ev).find(id=>S.found.has(id)); key('e'); await sleep(80); await pickEv(ev); await idle();
 }
@@ -80,6 +87,7 @@ async function run(start){
   for(let step=0;step<6000;step++){
     if($('#r2back')||$('#rRetry')){ log.push('RESULT '+[...d.querySelectorAll('.tier,.res-list li,.stat')].map(x=>x.textContent).join(' / ')); await boardCheck(); break; }
     if(!$('#invbar').hidden && Y().S.mode==='inv'){ log.push('inv day '+Y().S.phase+' places '+Y().availLocs().map(l=>l.id).join('+')); await solveInv(); continue; }
+    if($('#gRetry')){ if(WRONG!=='over') errors.push('game over without WRONG=over'); overDone=true; log.push('game over, day '+Y().S.phase); $('#gRetry').click(); await sleep(120); await idle(); continue; }
     if($('#pGo')){ days++; const im=$('[data-imp]'); if(im) im.click(); $('#pGo').click(); await sleep(80); continue; }
     if($('#sheetGo')){ $('#sheetGo').click(); await sleep(60); continue; }
     if($('[data-act=zback]')){ $('[data-act=zback]').click(); await sleep(60); continue; }
@@ -87,13 +95,13 @@ async function run(start){
       if($('#bJudge')){ d.querySelectorAll('.cl-row').forEach(r=>r.querySelector('.seg button').click()); $('#bJudge').click(); await sleep(60); continue; }
       const vb=[...d.querySelectorAll('#sheet button')].find(b=>/판결문/.test(b.textContent)); if(vb && !$('#vGo')){ vb.click(); await sleep(60); continue; }
       if($('#vGo')){ ['#oa','#ob','#oc'].forEach(s=>{ const o=d.querySelector(s+' .opt'); if(o) o.click(); }); $('#vGo').click(); await sleep(80); continue; }
-      if($('.choice') && w.__yjOpts){ const O=w.__yjOpts; let i=O.findIndex(o=>o.ok&&o.tag&&PREF.includes(o.tag)); if(i<0) i=O.findIndex(o=>o.ok); const b=$(`.choice[data-i="${i}"]`); if(b){ if(O[i].tag) log.push('choice '+O[i].tag); b.click(); await sleep(60); await idle(); continue; } }
-      if($('[data-act=present]') && Y().S.expect){ await pickEv(Y().S.expect.find(id=>Y().S.found.has(id))||Y().S.expect[0]); await idle(); continue; }
+      if($('.choice') && w.__yjOpts){ const O=w.__yjOpts; let i=O.some(o=>o.ok)?wrongChoice(O):-1; if(i<0) i=O.findIndex(o=>o.ok&&o.tag&&PREF.includes(o.tag)); if(i<0) i=O.findIndex(o=>o.ok); const b=$(`.choice[data-i="${i}"]`); if(b){ if(O[i].tag) log.push('choice '+O[i].tag); b.click(); await sleep(60); await idle(); continue; } }
+      if($('[data-act=present]') && Y().S.expect){ if(WRONG==='1'){ const X=Y().S.expect, k='ev|'+X.join()+'|'+($('#sheet .lead')||$('#sheet')).textContent.slice(0,60), id=wrongEv(X); if(id&&!tried.has(k)){ tried.add(k); wrongN++; refill(); await pickEv(id); await idle(); continue; } } await pickEv(Y().S.expect.find(id=>Y().S.found.has(id))||Y().S.expect[0]); await idle(); continue; }
     }
     if(!$('#controls').hidden && Y().CX){ await solveCross(); continue; }
     await idle(); await sleep(30);
   }
-  log.push('days paused '+days+' | bells '+Y().S.trust+' | missed '+(Y().S.misses||0));
+  if(WRONG) log.push('wrong tries '+wrongN+(WRONG==='over'?' | game over '+(overDone?'resumed':'NOT SEEN'):'')); log.push('days paused '+days+' | bells '+Y().S.trust+' | missed '+(Y().S.misses||0));
   if(MEAS){ const S=Y().S; M.ev=(Y().EVIDENCE||[]).map(e=>({id:e.id,title:e.title,type:e.type,y:e.y,fake:!!e.fake,gag:!!e.gag,tag:e.tag||''})); M.foundAll=[...(S.found||[])]; M.case=S.case||1; M.role=S.role||'pros'; M.misses=S.misses||0; try{ M.events=JSON.parse(w.localStorage.getItem('yj-events')||'[]').filter(e=>e.kind==='ev_found').map(e=>({day:e.day,id:e.detail.id,from:e.detail.from})); }catch(e){ M.events=[]; } require('fs').writeFileSync(MEAS,JSON.stringify(M)); }
   console.log('ERRORS:',errors.length?errors.slice(0,6):'none'); process.exit(0);
 }

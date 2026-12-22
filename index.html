@@ -13,7 +13,7 @@
   --display:"Black Han Sans","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --serif:"Gowun Batang","Nanum Myeongjo","AppleMyungjo","Batang",serif;
   --bg:#e6dbc3; --surface:#fbf7ee; --surface2:#f2e9d8; --ink:#1d1814; --muted:#5a5042; --line:#cbb994;
-  --accent:#24406e; --accent-ink:#ffffff; --gold:#9c6d17;
+  --accent:#24406e; --accent-ink:#ffffff; --gold:#86600f;
   --danger:#c22b2b; --select:#1f7f4a; --select-bg:#dff1e5; --ok:#24406e; --warn:#9a5b00;
   /* 게임 장치: 밝은 화면과 어두운 화면에서 같은 옻칠·금박 */
   --lac:#14111a; --lac2:#241f2e; --lac-ink:#f6efe0; --lac-muted:#bdb19a; --lac-line:#4a3b24;
@@ -364,6 +364,9 @@ button{font-family:inherit}
 .abtn{font-weight:700;font-size:17px;min-height:52px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .abtn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .abtn:disabled{opacity:.45;cursor:not-allowed}
+/* 저장한 곳이 있을 때 ‘처음부터’를 한 번 눌렀을 때 */
+.armed{background:#7a1f1f!important;color:#fff!important;border-color:#e59a8c!important}
+.armed small{color:#ffd9cf!important;opacity:1!important}
 .risk-note{color:var(--danger);font-weight:700;font-size:15px;margin-right:auto}
 .note{color:var(--muted);font-weight:700;font-size:15px;margin-right:auto}
 
@@ -683,6 +686,21 @@ pre.code{background:var(--surface2);color:var(--ink);border:2px solid var(--line
 .chip.yr{background:#3a3f5c;color:#f3ead6}.chip.tag-hearsay{background:#8a5a1a;color:#fff}.chip.tag-disputed{background:#7a3a6a;color:#fff}.chip.tag-imagined{background:#4a5a6a;color:#fff}
 .case-tab .yr{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--gold);margin-top:2px}
 .case-tab .tbp{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:1px}
+/* 그림이 있는 사건 카드 */
+.case-tab.pic{position:relative;overflow:hidden;min-height:138px;background:#15121b;border-color:#3b2f22;color:#fff;transition:transform .16s,box-shadow .16s}
+.case-tab.pic:hover{transform:translateY(-3px);box-shadow:0 10px 20px rgba(30,18,6,.35)}
+.case-tab.pic .ct-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(.95) brightness(.8);transition:transform .5s}
+.case-tab.pic:hover .ct-bg,.case-tab.pic.on .ct-bg{transform:scale(1.06)}
+.risk-note.safe{color:var(--muted)}
+.case-tab.pic::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(12,9,16,.93) 0%,rgba(12,9,16,.8) 46%,rgba(12,9,16,.12) 82%)}
+.ct-face{position:absolute;right:-34px;bottom:-34%;height:122%;width:auto;z-index:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));pointer-events:none}
+.ct-face.hid{right:-62px;bottom:-46%;filter:brightness(0) drop-shadow(0 0 5px rgba(246,215,122,.75))}
+.ct-tx{position:relative;z-index:2;display:block;max-width:76%;text-shadow:0 1px 3px #000}
+.case-tab.pic b{color:var(--gilt2)}.case-tab.pic strong{display:block;font-size:15.5px;line-height:1.3}
+.case-tab.pic small{color:#e6dcc8;line-height:1.35;margin-top:2px}.case-tab.pic .yr{color:#ffd98a}.case-tab.pic .tbp{color:#d8cdb8}
+.case-tab.pic.on{border-color:var(--gilt2);box-shadow:0 0 0 2px var(--gilt2),0 8px 18px rgba(30,18,6,.35)}
+.ct-done{position:absolute;z-index:3;right:8px;bottom:8px;width:42px;height:42px;display:grid;place-items:center;text-align:center;font-family:var(--display);font-size:12.5px;line-height:1.1;color:#fff3ea;background:#b3261e;border:2px solid #ffd9cf;border-radius:9px;transform:rotate(8deg);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion: reduce){.case-tab.pic,.case-tab.pic .ct-bg{transition:none}.case-tab.pic:hover{transform:none}}
 .tbcard{align-items:flex-start}.tbcard p{margin:0 0 6px;line-height:1.6}.tb-where small{color:var(--muted);font-weight:700}
 .tbcmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:12px}
 .tbcmp section{background:var(--surface2);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -811,7 +829,7 @@ pre.code{background:var(--surface2);color:var(--ink);border:2px solid var(--line
 
   <section class="roles" id="roles" aria-label="역할 고르기"></section>
 
-  <p class="foot">※ 재판장, 검사, 변호인, 피고의 대사는 상상으로 만든 것입니다. 증거 카드는 실제 사료를 바탕으로 했고, 아직 고증 확인 전입니다. 인물·배경·증거 그림은 Canva로 새로 그렸고, 음악과 효과음은 모두 이 페이지가 코드로 연주하는 창작물입니다.</p>
+  <p class="foot">※ 재판장, 검사, 변호인, 피고의 대사는 상상으로 만든 것입니다. 증거 카드는 실제 사료를 바탕으로 했고, 아직 고증 확인 전입니다. 인물·배경·증거 그림은 인공지능 그림 도구로 새로 그렸고, 음악과 효과음은 모두 이 페이지가 코드로 연주하는 창작물입니다.</p>
 </div>
 
 <div class="sheet" id="sheet" hidden><div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true"></div></div>
@@ -824,7 +842,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,window.__yjFast?Math.min(ms,15):ms));
 const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
 const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=b[i];b[i]=b[j];b[j]=t;}return b;};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ASSETS={"sprites": {"achan": {"base": "assets/sprites/achan_base.webp", "sweat": "assets/sprites/achan_sweat.webp"}, "carver": {"base": "assets/sprites/carver_base.webp"}, "choewoo": {"base": "assets/sprites/choewoo_base.webp", "cold": "assets/sprites/choewoo_cold.webp", "gallery": "assets/sprites/choewoo_gallery.webp", "sweat": "assets/sprites/choewoo_sweat.webp"}, "citizen": {"base": "assets/sprites/citizen_base.webp"}, "clapper": {"base": "assets/sprites/clapper_base.webp", "moved": "assets/sprites/clapper_moved.webp", "sweat": "assets/sprites/clapper_sweat.webp"}, "courtlady": {"base": "assets/sprites/courtlady_base.webp"}, "daon": {"base": "assets/sprites/daon_base.webp"}, "defendant": {"angry": "assets/sprites/defendant_angry.webp", "base": "assets/sprites/defendant_base.webp", "breakdown": "assets/sprites/defendant_breakdown.webp", "shock": "assets/sprites/defendant_shock.webp", "sweat": "assets/sprites/defendant_sweat.webp"}, "envoy": {"old": "assets/sprites/envoy_old.webp"}, "farmer5": {"base": "assets/sprites/farmer5_base.webp"}, "fisher": {"angry": "assets/sprites/fisher_angry.webp", "base": "assets/sprites/fisher_base.webp"}, "gatekeeper": {"base": "assets/sprites/gatekeeper_base.webp"}, "gojong": {"base": "assets/sprites/gojong_base.webp", "fear": "assets/sprites/gojong_fear.webp"}, "gyeongsun": {"base": "assets/sprites/gyeongsun_base.webp"}, "gyeonhwon": {"angry": "assets/sprites/gyeonhwon_angry.webp", "base": "assets/sprites/gyeonhwon_base.webp", "breakdown": "assets/sprites/gyeonhwon_breakdown.webp"}, "heungsu": {"base": "assets/sprites/heungsu_base.webp", "hesitate": "assets/sprites/heungsu_hesitate.webp"}, "jinheung": {"angry": "assets/sprites/jinheung_angry.webp", "base": "assets/sprites/jinheung_base.webp", "serious": "assets/sprites/jinheung_serious.webp", "sweat": "assets/sprites/jinheung_sweat.webp"}, "judge": {"base": "assets/sprites/judge_base.webp", "shock": "assets/sprites/judge_shock.webp", "stern": "assets/sprites/judge_stern.webp"}, "jun": {"base": "assets/sprites/jun_base.webp", "hesitate": "assets/sprites/jun_hesitate.webp"}, "malsun-goryeo": {"base": "assets/sprites/malsun-goryeo_base.webp"}, "malsun-joseon": {"base": "assets/sprites/malsun-joseon_base.webp"}, "malsun": {"angry": "assets/sprites/malsun_angry.webp", "base": "assets/sprites/malsun_base.webp", "sweat": "assets/sprites/malsun_sweat.webp"}, "merchant": {"base": "assets/sprites/merchant_base.webp", "sweat": "assets/sprites/merchant_sweat.webp"}, "muryeok": {"base": "assets/sprites/muryeok_base.webp", "sweat": "assets/sprites/muryeok_sweat.webp"}, "neungmun": {"base": "assets/sprites/neungmun_base.webp", "sweat": "assets/sprites/neungmun_sweat.webp"}, "oldsoldier": {"base": "assets/sprites/oldsoldier_base.webp"}, "player": {"normal": "assets/sprites/player_normal.webp", "present": "assets/sprites/player_present.webp", "stand": "assets/sprites/player_stand.webp", "sweat": "assets/sprites/player_sweat.webp", "upset": "assets/sprites/player_upset.webp"}, "rival": {"base": "assets/sprites/rival_base.webp", "shock": "assets/sprites/rival_shock.webp", "sweat": "assets/sprites/rival_sweat.webp"}, "scribe": {"base": "assets/sprites/scribe_base.webp", "sweat": "assets/sprites/scribe_sweat.webp"}, "seong": {"base": "assets/sprites/seong_base.webp", "sad": "assets/sprites/seong_sad.webp"}, "singeom": {"base": "assets/sprites/singeom_base.webp", "sweat": "assets/sprites/singeom_sweat.webp"}, "ttolbang": {"bang": "assets/sprites/ttolbang_bang.webp", "base": "assets/sprites/ttolbang_base.webp", "broom": "assets/sprites/ttolbang_broom.webp", "fish": "assets/sprites/ttolbang_fish.webp", "joy": "assets/sprites/ttolbang_joy.webp", "muk": "assets/sprites/ttolbang_muk.webp", "sad": "assets/sprites/ttolbang_sad.webp", "shock": "assets/sprites/ttolbang_shock.webp"}, "villager": {"base": "assets/sprites/villager_base.webp"}, "wiman": {"angry": "assets/sprites/wiman_angry.webp", "base": "assets/sprites/wiman_base.webp", "breakdown": "assets/sprites/wiman_breakdown.webp", "sweat": "assets/sprites/wiman_sweat.webp"}, "yunhu": {"base": "assets/sprites/yunhu_base.webp"}, "yuseungdan": {"base": "assets/sprites/yuseungdan_base.webp"}}, "bg": {"archive": "assets/bg/archive.webp", "banwol": "assets/bg/banwol.webp", "bench": "assets/bg/bench.webp", "bukhan": "assets/bg/bukhan.webp", "carving": "assets/bg/carving.webp", "cheoin": "assets/bg/cheoin.webp", "courtyard": "assets/bg/courtyard.webp", "forge": "assets/bg/forge.webp", "gaeun": "assets/bg/gaeun.webp", "gh-wall": "assets/bg/gh-wall.webp", "gh-yard": "assets/bg/gh-yard.webp", "gj-back": "assets/bg/gj-back.webp", "gj-hall": "assets/bg/gj-hall.webp", "gj-yard": "assets/bg/gj-yard.webp", "gk-gate": "assets/bg/gk-gate.webp", "gk-office": "assets/bg/gk-office.webp", "gk-throne": "assets/bg/gk-throne.webp", "gs-back": "assets/bg/gs-back.webp", "gs-hall": "assets/bg/gs-hall.webp", "gs-room": "assets/bg/gs-room.webp", "gwansan": "assets/bg/gwansan.webp", "hangang": "assets/bg/hangang.webp", "harbor": "assets/bg/harbor.webp", "hwangsan": "assets/bg/hwangsan.webp", "iricheon": "assets/bg/iricheon.webp", "judge": "assets/bg/judge.webp", "lobby": "assets/bg/lobby.webp", "museum": "assets/bg/museum.webp", "museum2": "assets/bg/museum2.webp", "museum3": "assets/bg/museum3.webp", "poseok": "assets/bg/poseok.webp", "prologue": "assets/bg/prologue.webp", "prologue2": "assets/bg/prologue2.webp", "prologue3": "assets/bg/prologue3.webp", "prologue4": "assets/bg/prologue4.webp", "prologue5": "assets/bg/prologue5.webp", "pros": "assets/bg/pros.webp", "ruins-cliff": "assets/bg/ruins-cliff.webp", "ruins-palace": "assets/bg/ruins-palace.webp", "ruins": "assets/bg/ruins.webp", "wansan": "assets/bg/wansan.webp", "wg-court": "assets/bg/wg-court.webp", "wg-gate": "assets/bg/wg-gate.webp", "wg-tower": "assets/bg/wg-tower.webp", "witness": "assets/bg/witness.webp"}, "desk": {"judge": "assets/desk/judge.webp", "pros": "assets/desk/pros.webp", "witness": "assets/desk/witness.webp"}, "ev": {"C1": "assets/ev/C1.webp", "C10": "assets/ev/C10.webp", "C11": "assets/ev/C11.webp", "C2": "assets/ev/C2.webp", "C3": "assets/ev/C3.webp", "C4": "assets/ev/C4.webp", "C5": "assets/ev/C5.webp", "C6": "assets/ev/C6.webp", "C7": "assets/ev/C7.webp", "C8": "assets/ev/C8.webp", "C9": "assets/ev/C9.webp", "E1": "assets/ev/E1.webp", "E10": "assets/ev/E10.webp", "E11": "assets/ev/E11.webp", "E12": "assets/ev/E12.webp", "E13": "assets/ev/E13.webp", "E14": "assets/ev/E14.webp", "E2": "assets/ev/E2.webp", "E3": "assets/ev/E3.webp", "E4": "assets/ev/E4.webp", "E5": "assets/ev/E5.webp", "E6": "assets/ev/E6.webp", "E7": "assets/ev/E7.webp", "E8": "assets/ev/E8.webp", "E9": "assets/ev/E9.webp", "H1": "assets/ev/H1.webp", "H10": "assets/ev/H10.webp", "H11": "assets/ev/H11.webp", "H12": "assets/ev/H12.webp", "H2": "assets/ev/H2.webp", "H4": "assets/ev/H4.webp", "H5": "assets/ev/H5.webp", "H6": "assets/ev/H6.webp", "H7": "assets/ev/H7.webp", "H8": "assets/ev/H8.webp", "H9": "assets/ev/H9.webp", "J1": "assets/ev/J1.webp", "J10": "assets/ev/J10.webp", "J2": "assets/ev/J2.webp", "J3": "assets/ev/J3.webp", "J4": "assets/ev/J4.webp", "J6": "assets/ev/J6.webp", "J7": "assets/ev/J7.webp", "K1": "assets/ev/K1.webp", "P1": "assets/ev/P1.webp"}};
+const ASSETS={"sprites": {"achan": {"base": "assets/sprites/achan_base.webp", "sweat": "assets/sprites/achan_sweat.webp"}, "baek": {"base": "assets/sprites/baek_base.webp", "breakdown": "assets/sprites/baek_breakdown.webp", "sweat": "assets/sprites/baek_sweat.webp"}, "captive": {"base": "assets/sprites/captive_base.webp"}, "carpenter": {"base": "assets/sprites/carpenter_base.webp", "sweat": "assets/sprites/carpenter_sweat.webp"}, "carver": {"base": "assets/sprites/carver_base.webp"}, "choewoo": {"base": "assets/sprites/choewoo_base.webp", "cold": "assets/sprites/choewoo_cold.webp", "gallery": "assets/sprites/choewoo_gallery.webp", "sweat": "assets/sprites/choewoo_sweat.webp"}, "citizen": {"base": "assets/sprites/citizen_base.webp"}, "clapper": {"base": "assets/sprites/clapper_base.webp", "moved": "assets/sprites/clapper_moved.webp", "sweat": "assets/sprites/clapper_sweat.webp"}, "commander9": {"base": "assets/sprites/commander9_base.webp"}, "comrade": {"base": "assets/sprites/comrade_base.webp"}, "courtlady": {"base": "assets/sprites/courtlady_base.webp"}, "daechung": {"base": "assets/sprites/daechung_base.webp"}, "daegam": {"base": "assets/sprites/daegam_base.webp", "sweat": "assets/sprites/daegam_sweat.webp"}, "daewon": {"angry": "assets/sprites/daewon_angry.webp", "base": "assets/sprites/daewon_base.webp", "sweat": "assets/sprites/daewon_sweat.webp"}, "danbi": {"base": "assets/sprites/danbi_base.webp", "sweat": "assets/sprites/danbi_sweat.webp"}, "daon": {"base": "assets/sprites/daon_base.webp", "confident": "assets/sprites/daon_confident.webp", "shock": "assets/sprites/daon_shock.webp", "think": "assets/sprites/daon_think.webp"}, "defendant": {"angry": "assets/sprites/defendant_angry.webp", "base": "assets/sprites/defendant_base.webp", "breakdown": "assets/sprites/defendant_breakdown.webp", "shock": "assets/sprites/defendant_shock.webp", "sweat": "assets/sprites/defendant_sweat.webp"}, "envoy": {"old": "assets/sprites/envoy_old.webp"}, "envoyfam": {"base": "assets/sprites/envoyfam_base.webp"}, "farmer5": {"base": "assets/sprites/farmer5_base.webp"}, "farmer6": {"base": "assets/sprites/farmer6_base.webp"}, "farmwife": {"base": "assets/sprites/farmwife_base.webp", "sweat": "assets/sprites/farmwife_sweat.webp"}, "fisher": {"angry": "assets/sprites/fisher_angry.webp", "base": "assets/sprites/fisher_base.webp"}, "gatekeeper": {"base": "assets/sprites/gatekeeper_base.webp"}, "gojong": {"base": "assets/sprites/gojong_base.webp", "fear": "assets/sprites/gojong_fear.webp"}, "guard10": {"base": "assets/sprites/guard10_base.webp"}, "guard7": {"base": "assets/sprites/guard7_base.webp"}, "gwanghae": {"angry": "assets/sprites/gwanghae_angry.webp", "base": "assets/sprites/gwanghae_base.webp", "shock": "assets/sprites/gwanghae_shock.webp", "sweat": "assets/sprites/gwanghae_sweat.webp"}, "gyeomin": {"base": "assets/sprites/gyeomin_base.webp", "shock": "assets/sprites/gyeomin_shock.webp", "sweat": "assets/sprites/gyeomin_sweat.webp"}, "gyeongsun": {"base": "assets/sprites/gyeongsun_base.webp"}, "gyeonhwon": {"angry": "assets/sprites/gyeonhwon_angry.webp", "base": "assets/sprites/gyeonhwon_base.webp", "breakdown": "assets/sprites/gyeonhwon_breakdown.webp"}, "gyusu": {"base": "assets/sprites/gyusu_base.webp"}, "heungsu": {"base": "assets/sprites/heungsu_base.webp", "hesitate": "assets/sprites/heungsu_hesitate.webp"}, "hongrip": {"base": "assets/sprites/hongrip_base.webp", "sweat": "assets/sprites/hongrip_sweat.webp"}, "injo": {"angry": "assets/sprites/injo_angry.webp", "base": "assets/sprites/injo_base.webp", "sweat": "assets/sprites/injo_sweat.webp"}, "inmok": {"base": "assets/sprites/inmok_base.webp"}, "jinheung": {"angry": "assets/sprites/jinheung_angry.webp", "base": "assets/sprites/jinheung_base.webp", "serious": "assets/sprites/jinheung_serious.webp", "sweat": "assets/sprites/jinheung_sweat.webp"}, "judge": {"base": "assets/sprites/judge_base.webp", "shock": "assets/sprites/judge_shock.webp", "stern": "assets/sprites/judge_stern.webp"}, "jun": {"base": "assets/sprites/jun_base.webp", "hesitate": "assets/sprites/jun_hesitate.webp"}, "kangbin": {"base": "assets/sprites/kangbin_base.webp"}, "maid7": {"base": "assets/sprites/maid7_base.webp"}, "malsun-goryeo": {"base": "assets/sprites/malsun-goryeo_base.webp"}, "malsun-joseon": {"base": "assets/sprites/malsun-joseon_base.webp"}, "malsun": {"angry": "assets/sprites/malsun_angry.webp", "base": "assets/sprites/malsun_base.webp", "sweat": "assets/sprites/malsun_sweat.webp"}, "mari": {"base": "assets/sprites/mari_base.webp"}, "mason": {"base": "assets/sprites/mason_base.webp"}, "merchant8": {"base": "assets/sprites/merchant8_base.webp", "sweat": "assets/sprites/merchant8_sweat.webp"}, "merchant": {"base": "assets/sprites/merchant_base.webp", "sweat": "assets/sprites/merchant_sweat.webp"}, "monk": {"base": "assets/sprites/monk_base.webp"}, "muryeok": {"base": "assets/sprites/muryeok_base.webp", "sweat": "assets/sprites/muryeok_sweat.webp"}, "myeonggil": {"base": "assets/sprites/myeonggil_base.webp"}, "neungmun": {"base": "assets/sprites/neungmun_base.webp", "sweat": "assets/sprites/neungmun_sweat.webp"}, "oldservant": {"base": "assets/sprites/oldservant_base.webp"}, "oldsoldier": {"base": "assets/sprites/oldsoldier_base.webp"}, "player": {"confident": "assets/sprites/player_confident.webp", "normal": "assets/sprites/player_normal.webp", "present": "assets/sprites/player_present.webp", "shock": "assets/sprites/player_shock.webp", "smile": "assets/sprites/player_smile.webp", "stand": "assets/sprites/player_stand.webp", "sweat": "assets/sprites/player_sweat.webp", "think": "assets/sprites/player_think.webp", "upset": "assets/sprites/player_upset.webp"}, "printer": {"base": "assets/sprites/printer_base.webp"}, "qingenvoy": {"base": "assets/sprites/qingenvoy_base.webp"}, "riceman": {"angry": "assets/sprites/riceman_angry.webp", "base": "assets/sprites/riceman_base.webp"}, "rival": {"base": "assets/sprites/rival_base.webp", "confident": "assets/sprites/rival_confident.webp", "present": "assets/sprites/rival_present.webp", "shock": "assets/sprites/rival_shock.webp", "smile": "assets/sprites/rival_smile.webp", "sweat": "assets/sprites/rival_sweat.webp", "think": "assets/sprites/rival_think.webp"}, "sagwan": {"base": "assets/sprites/sagwan_base.webp", "sweat": "assets/sprites/sagwan_sweat.webp"}, "sangheon": {"base": "assets/sprites/sangheon_base.webp"}, "scholar9": {"base": "assets/sprites/scholar9_base.webp"}, "scribe2": {"base": "assets/sprites/scribe2_base.webp", "sweat": "assets/sprites/scribe2_sweat.webp"}, "scribe": {"base": "assets/sprites/scribe_base.webp", "sweat": "assets/sprites/scribe_sweat.webp"}, "seong": {"base": "assets/sprites/seong_base.webp", "sad": "assets/sprites/seong_sad.webp"}, "servant7": {"base": "assets/sprites/servant7_base.webp", "sweat": "assets/sprites/servant7_sweat.webp"}, "singeom": {"base": "assets/sprites/singeom_base.webp", "sweat": "assets/sprites/singeom_sweat.webp"}, "soldier10": {"base": "assets/sprites/soldier10_base.webp"}, "soldier6": {"base": "assets/sprites/soldier6_base.webp"}, "student10": {"base": "assets/sprites/student10_base.webp"}, "ttolbang": {"bang": "assets/sprites/ttolbang_bang.webp", "base": "assets/sprites/ttolbang_base.webp", "broom": "assets/sprites/ttolbang_broom.webp", "fish": "assets/sprites/ttolbang_fish.webp", "joy": "assets/sprites/ttolbang_joy.webp", "muk": "assets/sprites/ttolbang_muk.webp", "sad": "assets/sprites/ttolbang_sad.webp", "shock": "assets/sprites/ttolbang_shock.webp"}, "villager": {"base": "assets/sprites/villager_base.webp"}, "wallkeeper": {"base": "assets/sprites/wallkeeper_base.webp"}, "wanyong": {"base": "assets/sprites/wanyong_base.webp", "sweat": "assets/sprites/wanyong_sweat.webp"}, "wiman": {"angry": "assets/sprites/wiman_angry.webp", "base": "assets/sprites/wiman_base.webp", "breakdown": "assets/sprites/wiman_breakdown.webp", "sweat": "assets/sprites/wiman_sweat.webp"}, "yugyechun": {"base": "assets/sprites/yugyechun_base.webp"}, "yunhu": {"base": "assets/sprites/yunhu_base.webp"}, "yuseungdan": {"base": "assets/sprites/yuseungdan_base.webp"}}, "bg": {"archive": "assets/bg/archive.webp", "banwol": "assets/bg/banwol.webp", "barracks": "assets/bg/barracks.webp", "bench": "assets/bg/bench.webp", "build6": "assets/bg/build6.webp", "bukhan": "assets/bg/bukhan.webp", "camp": "assets/bg/camp.webp", "carving": "assets/bg/carving.webp", "cheoin": "assets/bg/cheoin.webp", "cheokhwa": "assets/bg/cheokhwa.webp", "choegate": "assets/bg/choegate.webp", "courtyard": "assets/bg/courtyard.webp", "deoksu": "assets/bg/deoksu.webp", "dg-ledger": "assets/bg/dg-ledger.webp", "dg-sarang": "assets/bg/dg-sarang.webp", "dg-store": "assets/bg/dg-store.webp", "dongnimmun": "assets/bg/dongnimmun.webp", "exile": "assets/bg/exile.webp", "farmhouse": "assets/bg/farmhouse.webp", "forge": "assets/bg/forge.webp", "gaeun": "assets/bg/gaeun.webp", "gbgong": "assets/bg/gbgong.webp", "gh-garden": "assets/bg/gh-garden.webp", "gh-wall": "assets/bg/gh-wall.webp", "gh-yard": "assets/bg/gh-yard.webp", "gj-back": "assets/bg/gj-back.webp", "gj-hall": "assets/bg/gj-hall.webp", "gj-yard": "assets/bg/gj-yard.webp", "gk-gate": "assets/bg/gk-gate.webp", "gk-office": "assets/bg/gk-office.webp", "gk-throne": "assets/bg/gk-throne.webp", "gs-back": "assets/bg/gs-back.webp", "gs-cannon": "assets/bg/gs-cannon.webp", "gs-hall": "assets/bg/gs-hall.webp", "gs-room": "assets/bg/gs-room.webp", "gs-shore": "assets/bg/gs-shore.webp", "gs-wall": "assets/bg/gs-wall.webp", "gw-room": "assets/bg/gw-room.webp", "gw-store": "assets/bg/gw-store.webp", "gw-yard": "assets/bg/gw-yard.webp", "gwansan": "assets/bg/gwansan.webp", "hangang": "assets/bg/hangang.webp", "harbor": "assets/bg/harbor.webp", "hwangsan": "assets/bg/hwangsan.webp", "iricheon": "assets/bg/iricheon.webp", "jm-hall": "assets/bg/jm-hall.webp", "jm-room": "assets/bg/jm-room.webp", "jm-wait": "assets/bg/jm-wait.webp", "judge": "assets/bg/judge.webp", "kb-jar": "assets/bg/kb-jar.webp", "kb-room": "assets/bg/kb-room.webp", "kb-yard": "assets/bg/kb-yard.webp", "lobby": "assets/bg/lobby.webp", "market8": "assets/bg/market8.webp", "market9": "assets/bg/market9.webp", "minhouse": "assets/bg/minhouse.webp", "museum": "assets/bg/museum.webp", "museum10": "assets/bg/museum10.webp", "museum2": "assets/bg/museum2.webp", "museum3": "assets/bg/museum3.webp", "namyeon": "assets/bg/namyeon.webp", "nh-gate": "assets/bg/nh-gate.webp", "nh-hall": "assets/bg/nh-hall.webp", "nh-palace": "assets/bg/nh-palace.webp", "nh-wall": "assets/bg/nh-wall.webp", "physician": "assets/bg/physician.webp", "pmoffice": "assets/bg/pmoffice.webp", "poseok": "assets/bg/poseok.webp", "press": "assets/bg/press.webp", "prologue": "assets/bg/prologue.webp", "prologue10": "assets/bg/prologue10.webp", "prologue2": "assets/bg/prologue2.webp", "prologue3": "assets/bg/prologue3.webp", "prologue4": "assets/bg/prologue4.webp", "prologue5": "assets/bg/prologue5.webp", "prologue6": "assets/bg/prologue6.webp", "prologue7": "assets/bg/prologue7.webp", "prologue8": "assets/bg/prologue8.webp", "prologue9": "assets/bg/prologue9.webp", "pros": "assets/bg/pros.webp", "river9": "assets/bg/river9.webp", "ruins-cliff": "assets/bg/ruins-cliff.webp", "ruins-palace": "assets/bg/ruins-palace.webp", "ruins": "assets/bg/ruins.webp", "samjeon": "assets/bg/samjeon.webp", "sg-door": "assets/bg/sg-door.webp", "sg-hall": "assets/bg/sg-hall.webp", "sg-yard": "assets/bg/sg-yard.webp", "sj-bed": "assets/bg/sj-bed.webp", "sj-med": "assets/bg/sj-med.webp", "sj-yard": "assets/bg/sj-yard.webp", "sl-dark": "assets/bg/sl-dark.webp", "sl-pile": "assets/bg/sl-pile.webp", "sl-room": "assets/bg/sl-room.webp", "uh-anchae": "assets/bg/uh-anchae.webp", "uh-sarang": "assets/bg/uh-sarang.webp", "uh-yard": "assets/bg/uh-yard.webp", "wansan": "assets/bg/wansan.webp", "wg-court": "assets/bg/wg-court.webp", "wg-gate": "assets/bg/wg-gate.webp", "wg-tower": "assets/bg/wg-tower.webp", "witness": "assets/bg/witness.webp"}, "desk": {"judge": "assets/desk/judge.webp", "pros": "assets/desk/pros.webp", "witness": "assets/desk/witness.webp"}, "ev": {"C1": "assets/ev/C1.webp", "C10": "assets/ev/C10.webp", "C11": "assets/ev/C11.webp", "C12": "assets/ev/C12.webp", "C2": "assets/ev/C2.webp", "C3": "assets/ev/C3.webp", "C4": "assets/ev/C4.webp", "C5": "assets/ev/C5.webp", "C6": "assets/ev/C6.webp", "C7": "assets/ev/C7.webp", "C8": "assets/ev/C8.webp", "C9": "assets/ev/C9.webp", "D1": "assets/ev/D1.webp", "D2": "assets/ev/D2.webp", "D3": "assets/ev/D3.webp", "E1": "assets/ev/E1.webp", "E10": "assets/ev/E10.webp", "E11": "assets/ev/E11.webp", "E12": "assets/ev/E12.webp", "E13": "assets/ev/E13.webp", "E14": "assets/ev/E14.webp", "E15": "assets/ev/E15.webp", "E2": "assets/ev/E2.webp", "E3": "assets/ev/E3.webp", "E4": "assets/ev/E4.webp", "E5": "assets/ev/E5.webp", "E6": "assets/ev/E6.webp", "E7": "assets/ev/E7.webp", "E8": "assets/ev/E8.webp", "E9": "assets/ev/E9.webp", "G1": "assets/ev/G1.webp", "G10": "assets/ev/G10.webp", "G2": "assets/ev/G2.webp", "G3": "assets/ev/G3.webp", "G4": "assets/ev/G4.webp", "G5": "assets/ev/G5.webp", "G6": "assets/ev/G6.webp", "G7": "assets/ev/G7.webp", "G8": "assets/ev/G8.webp", "G9": "assets/ev/G9.webp", "GD1": "assets/ev/GD1.webp", "GD2": "assets/ev/GD2.webp", "GD3": "assets/ev/GD3.webp", "GF": "assets/ev/GF.webp", "H1": "assets/ev/H1.webp", "H10": "assets/ev/H10.webp", "H11": "assets/ev/H11.webp", "H12": "assets/ev/H12.webp", "H13": "assets/ev/H13.webp", "H14": "assets/ev/H14.webp", "H2": "assets/ev/H2.webp", "H3": "assets/ev/H3.webp", "H4": "assets/ev/H4.webp", "H5": "assets/ev/H5.webp", "H6": "assets/ev/H6.webp", "H7": "assets/ev/H7.webp", "H8": "assets/ev/H8.webp", "H9": "assets/ev/H9.webp", "HD1": "assets/ev/HD1.webp", "HD2": "assets/ev/HD2.webp", "I1": "assets/ev/I1.webp", "I10": "assets/ev/I10.webp", "I2": "assets/ev/I2.webp", "I3": "assets/ev/I3.webp", "I4": "assets/ev/I4.webp", "I5": "assets/ev/I5.webp", "I6": "assets/ev/I6.webp", "I7": "assets/ev/I7.webp", "I8": "assets/ev/I8.webp", "I9": "assets/ev/I9.webp", "ID1": "assets/ev/ID1.webp", "ID2": "assets/ev/ID2.webp", "IF": "assets/ev/IF.webp", "J1": "assets/ev/J1.webp", "J10": "assets/ev/J10.webp", "J2": "assets/ev/J2.webp", "J3": "assets/ev/J3.webp", "J4": "assets/ev/J4.webp", "J5": "assets/ev/J5.webp", "J6": "assets/ev/J6.webp", "J7": "assets/ev/J7.webp", "J8": "assets/ev/J8.webp", "J9": "assets/ev/J9.webp", "K1": "assets/ev/K1.webp", "KEY8": "assets/ev/KEY8.webp", "MUK": "assets/ev/MUK.webp", "P1": "assets/ev/P1.webp", "Q1": "assets/ev/Q1.webp", "Q10": "assets/ev/Q10.webp", "Q2": "assets/ev/Q2.webp", "Q3": "assets/ev/Q3.webp", "Q4": "assets/ev/Q4.webp", "Q5": "assets/ev/Q5.webp", "Q6": "assets/ev/Q6.webp", "Q7": "assets/ev/Q7.webp", "Q8": "assets/ev/Q8.webp", "Q9": "assets/ev/Q9.webp", "QD1": "assets/ev/QD1.webp", "QD2": "assets/ev/QD2.webp", "QF": "assets/ev/QF.webp", "QK": "assets/ev/QK.webp", "S1": "assets/ev/S1.webp", "S10": "assets/ev/S10.webp", "S2": "assets/ev/S2.webp", "S3": "assets/ev/S3.webp", "S4": "assets/ev/S4.webp", "S5": "assets/ev/S5.webp", "S6": "assets/ev/S6.webp", "S7": "assets/ev/S7.webp", "S8": "assets/ev/S8.webp", "S9": "assets/ev/S9.webp", "SC": "assets/ev/SC.webp", "SD1": "assets/ev/SD1.webp", "SD2": "assets/ev/SD2.webp", "SF": "assets/ev/SF.webp", "U1": "assets/ev/U1.webp", "U10": "assets/ev/U10.webp", "U11": "assets/ev/U11.webp", "U12": "assets/ev/U12.webp", "U13": "assets/ev/U13.webp", "U14": "assets/ev/U14.webp", "U15": "assets/ev/U15.webp", "U16": "assets/ev/U16.webp", "U2": "assets/ev/U2.webp", "U3": "assets/ev/U3.webp", "U4": "assets/ev/U4.webp", "U5": "assets/ev/U5.webp", "U6": "assets/ev/U6.webp", "U7": "assets/ev/U7.webp", "U8": "assets/ev/U8.webp", "U9": "assets/ev/U9.webp", "UD1": "assets/ev/UD1.webp", "UD2": "assets/ev/UD2.webp", "UD3": "assets/ev/UD3.webp", "W1": "assets/ev/W1.webp", "W10": "assets/ev/W10.webp", "W11": "assets/ev/W11.webp", "W12": "assets/ev/W12.webp", "W13": "assets/ev/W13.webp", "W14": "assets/ev/W14.webp", "W2": "assets/ev/W2.webp", "W3": "assets/ev/W3.webp", "W4": "assets/ev/W4.webp", "W5": "assets/ev/W5.webp", "W6": "assets/ev/W6.webp", "W7": "assets/ev/W7.webp", "W8": "assets/ev/W8.webp", "W9": "assets/ev/W9.webp", "WD1": "assets/ev/WD1.webp", "WD2": "assets/ev/WD2.webp", "WD3": "assets/ev/WD3.webp", "WD4": "assets/ev/WD4.webp", "WF": "assets/ev/WF.webp"}};
 /* ===== BGM 엔진: 모든 곡을 이 페이지가 코드로 직접 연주 (음원 파일·다른 게임 음악 없음) ===== */
 const NOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 function nm(s){ const r=/^([A-G])([#b]?)(-?\d)$/.exec(s); if(!r) throw new Error('음 이름 오류: '+s); return 12*(+r[3]+1)+NOTE[r[1]]+(r[2]==='#'?1:r[2]==='b'?-1:0); }
@@ -1482,7 +1500,9 @@ const VIEWS={
 };
 const ACTION_COL={player:'#2b4478',rival:'#2f6b6e',defendant:'#5a3480',judge:'#7a5a1e',heungsu:'#4a5a70',scribe:'#2f5a3c',citizen:'#6a5038',wiman:'#7a3e2c',jun:'#2b3d6b',merchant:'#8a6a2a'};
 const plain=t=>String(t).replace(/\[\[|\]\]/g,'');
-const evArt=e=>(ASSETS.ev&&ASSETS.ev[e.id])?`<img class="evimg" src="${ASSETS.ev[e.id]}" alt="">`:evIcon(e.icon);
+/* 사건 10에 다시 나오는 수상한 종이는 그 사건의 그림을 그대로 씀 */
+const EV_SAME={PF2:'C10',PF3:'J10',PF4:'H12',PF5:'QF',PF6:'GF',PF7:'IF',PF8:'SF'};
+const evArt=e=>{ const A=ASSETS.ev||{}, u=A[e.id]||A[EV_SAME[e.id]]; return u?`<img class="evimg" src="${u}" alt="">`:evIcon(e.icon); };
 /* 스프라이트 팩: 그림 파일이 있으면 그 그림을, 없으면 코드 그림을 씀. 예) SPRITES.defendant={normal:'assets/sprites/uija/normal.png', normal_talk:'assets/sprites/uija/normal_talk.png'} */
 const SPRITES={};
 /* 표정 그림이 없으면 가장 가까운 표정으로 대신 */
@@ -1490,7 +1510,7 @@ const EXPR_FALLBACK={hesitate:['think','sweat','base'],plea:['sweat','base'],nor
 const BASE_PREF={wiman:['base','angry'],jun:['base','hesitate'],merchant:['base'],heungsu:['base','hesitate'],scribe:['base','smug'],citizen:['base'],daon:['base'],defendant:['base','angry','sweat'],judge:['base','stern','shock'],rival:['base','sweat','shock'],player:['present','normal','sweat']};
 function pickExpr(A,expr,who){ if(typeof A==='string') return A; if(A[expr]) return A[expr]; for(const k of (EXPR_FALLBACK[expr]||[])) if(A[k]) return A[k]; for(const k of (BASE_PREF[who]||[])) if(A[k]) return A[k]; return A.base||A.normal||Object.values(A)[0]; }
 /* 사건마다 다른 옷: 말순 할머니는 시대를 건너는 단골 증인 (그림 이름 <인물>-<옷>_<표정>) */
-const OUTFIT={4:{malsun:'malsun-goryeo'},7:{malsun:'malsun-joseon'}};
+const OUTFIT={4:{malsun:'malsun-goryeo'},7:{malsun:'malsun-joseon'},9:{malsun:'malsun-joseon'},10:{malsun:'malsun-joseon'}};
 function sprSet(who){ const A=(typeof ASSETS!=='undefined'&&ASSETS.sprites)||{}, o=OUTFIT[S&&S.case]; return (o&&o[who]&&A[o[who]])||A[who]||null; }
 function charView(who,sp,expr){
   if(!sp) return '';
@@ -1709,6 +1729,8 @@ async function gavel(){ gavelEl.classList.remove('show'); void gavelEl.offsetWid
 
 /* ===== 재판부 신뢰: 해치 방울 다섯 개 ===== */
 const BELL=on=>`<svg class="bell${on?'':' off'}" viewBox="0 0 40 46" aria-hidden="true"><defs><linearGradient id="bg${on?1:0}" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#e2b54e"/><stop offset="1" stop-color="#8a5f17"/></linearGradient></defs><path d="M20,2 C24,2 26,5 25,8 C32,10 35,17 35,25 L38,36 H2 L5,25 C5,17 8,10 15,8 C14,5 16,2 20,2 Z" fill="url(#bg${on?1:0})" stroke="#2a1a14" stroke-width="2.4"/><path d="M6,30 H34" stroke="#7a5414" stroke-width="2"/><circle cx="20" cy="40" r="4.4" fill="#5a3d10" stroke="#2a1a14" stroke-width="2"/><path d="M12,16 C13,12 16,10 19,10" stroke="#fff6d0" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+/* 받침에 맞는 조사 고르기: josa('편지','을를') → '를' */
+function josa(w,p){ const m=String(w).replace(/\([^)]*\)/g,'').match(/[가-힣]/g); if(!m) return p[1]; return (m[m.length-1].charCodeAt(0)-0xAC00)%28?p[0]:p[1]; }
 const S={trust:5};
 const ME=()=>S.me||'player';
 const ROLE_NAME=()=>S.me==='rival'?'변호인':S.me==='daon'?'판사':'검사';
@@ -1773,7 +1795,7 @@ async function startTrial(fromInv){
     await say('rival','confident','변호인 누리입니다. 피고에 대한 소문 가운데에는 부풀려진 것이 많습니다.');
     await say('player','confident','검사 하람입니다. 소문이 아니라 [[증거]]로, 백제가 무너진 책임을 따지겠습니다.');
     await say('judge','normal','피고는 증언하시오. 검사는 증거로 따지시오.');
-    await say('judge','stern','엉뚱한 증거를 내면 [[해치 방울]]이 하나씩 깨집니다. 다섯 개가 모두 깨지면 검사가 집니다.');
+    await say('judge','stern','엉뚱한 증거를 내면 [[해치 방울]]이 하나씩 깨집니다. '+bellsMax()+'개가 모두 깨지면 검사가 집니다.');
   } else {
     await say('judge','normal','다시 재판을 엽니다. 피고의 말이 지난번과 다를 수 있습니다.');
     await gavel();
@@ -1832,7 +1854,7 @@ async function doPress(){
     if(S.me==='daon'){ await shout('retest'); await say('daon','base','증인, 방금 숨긴 말까지 [[다시 증언하시오]].'); }
     else await say('judge','stern','증언에 [[새 문장]]이 더해졌습니다.');
     const NL=CX.T.lines[L.reveal];
-    if(NL.gives && CX.T.solve!=='reveal'){ await say(CX.T.who,NL.expr||'normal',NL.text,{testimony:true,tag:'새 증언'}); for(const id of NL.gives){ if(S.found.has(id)) continue; S.found.add(id); Music.sting('get'); showEvidence(id); await say('guide','normal',`증거 수첩에 [[${EV_BY_ID[id].title}]]을(를) 넣었다.`); hideEvidence(); track('ev_found',{id:id,from:'testimony'}); } }
+    if(NL.gives && CX.T.solve!=='reveal'){ await say(CX.T.who,NL.expr||'normal',NL.text,{testimony:true,tag:'새 증언'}); for(const id of NL.gives){ if(S.found.has(id)) continue; S.found.add(id); Music.sting('get'); showEvidence(id); await say('guide','normal',`증거 수첩에 [[${EV_BY_ID[id].title}]]${josa(EV_BY_ID[id].title,'을를')} 넣었다.`); hideEvidence(); track('ev_found',{id:id,from:'testimony'}); } }
     if(CX.T.solve==='reveal'){ CX.pos=CX.pos+1; S.idx=CX.vis[CX.pos]; const R=curLine();
       await say(CX.T.who,R.expr||'normal',R.text,{testimony:true,tag:'새 증언'});
       controlsEl.hidden=true,$('#pips')&&($('#pips').hidden=true); S.busy=false; const T=CX.T, res=CX.res; CX=null; if(T.onReveal) await T.onReveal(); res(); return; }
@@ -1851,7 +1873,7 @@ async function doPresent(id){
       S.combo=id; showEvidence(id); await say(ME(),'present',`‘${card.title}’…!`); hideEvidence();
       await say('judge','stern','그 증거 하나로는 [[모자라오]]. 함께 낼 증거가 있다면 하나 더 고르시오.');
       S.busy=false; openRecord(true); const h=sheetCard.querySelector('.lead'); if(h) h.innerHTML='함께 낼 <b>두 번째 증거</b>를 고르세요.';
-      onSheetClose=()=>{ if(S.combo&&CX){ S.combo=null; S.log.push({line:(CX.T.key||'')+' '+(CX.vis[CX.pos]+1),card:id,ok:false}); enterCross(CX.pos); } };
+      onSheetClose=()=>{ if(S.combo&&CX){ S.combo=null; enterCross(CX.pos); } };
       return;
     }
     const pair=S.combo; S.combo=null; onSheetClose=null;
@@ -2111,7 +2133,6 @@ async function examineAt(){
   S.busy=false;
 }
 /* ===== 조사 중 인물: 이야기하기·보여 주기 ===== */
-const josa=(w,a,b)=>{ const c=String(w).charCodeAt(String(w).length-1); return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?b:a); };
 function npcOf(r){ if(!r) return null; const L=r.npcs||(r.npc?[r.npc]:[]); return L.find(avail)||null; }
 /* 조사 화면 그림 안에 인물을 세운다. 돋보기를 대고 Enter·클릭하면 말을 건다 */
 /* 조사 장면의 인물: 크기는 모두 같게, 발(그림 아래 끝)은 화면 바닥에 붙임. 장소 데이터의 place는 가로 자리(x)만 씀 */
@@ -2132,7 +2153,7 @@ function hideNpc(){ charEl.innerHTML=''; charEl.dataset.key=''; renderNpcLayer()
 async function npcLines(np,lines){
   for(const x of lines){ if(S.invSkip) break; const who=x[0]==='ME'?ME():x[0]; if(who===np.who) showNpc(np,x[1]); else if(['ttolbang','malsun','clapper'].includes(who)) showNpc({who:who,expr:x[1]},x[1]); await say(who,x[1],x[2],{view:'inv'}); }
 }
-async function npcGives(ids){ for(const id of (ids||[])){ if(S.found.has(id)) continue; S.found.add(id); Music.sting('get'); S.missStreak=0; track('ev_found',{id:id,from:'talk'}); showEvidence(id); await say('guide','normal',`증거 수첩에 [[${EV_BY_ID[id].title}]]을(를) 넣었다.`,{view:'inv'}); hideEvidence(); } }
+async function npcGives(ids){ for(const id of (ids||[])){ if(S.found.has(id)) continue; S.found.add(id); Music.sting('get'); S.missStreak=0; track('ev_found',{id:id,from:'talk'}); showEvidence(id); await say('guide','normal',`증거 수첩에 [[${EV_BY_ID[id].title}]]${josa(EV_BY_ID[id].title,'을를')} 넣었다.`,{view:'inv'}); hideEvidence(); } }
 function talkTo(){
   const np=npcOf(invLoc); if(!np||S.busy||moving) return;
   S.talked=S.talked||new Set(); S.unlocked=S.unlocked||new Set();
@@ -2149,7 +2170,7 @@ function talkTo(){
       const t=np.topics[+b.dataset.i]; onSheetClose=null; closeSheet(); Music.sting('click');
       track('talk',{who:np.who,topic:t.id,locked:!!(t.lock&&!S.unlocked.has(t.id))});
       if(t.lock && !S.unlocked.has(t.id)){ await say(ME(),'think',t.lockSay||'(지금은 말해 주지 않을 것 같다.)',{view:'inv'}); list(); return; }
-      await npcLines(np,t.lines); S.talked.add(t.id); await npcGives(t.gives); if(t.after){ await t.after(); showNpc(np); } list();
+      await npcLines(np,t.lines); if(S.invSkip){ hideNpc(); S.busy=false; renderInvBar(); return; } S.talked.add(t.id); await npcGives(t.gives); if(t.after){ await t.after(); showNpc(np); } list();
     }));
   };
   list();
@@ -2181,7 +2202,7 @@ function renderInvBar(){
       ${R.map(r=>`<button class="ib-room${invLoc.id===r.id?' on':''}${lockd(r)?' locked':''}" type="button" data-room="${r.id}" aria-pressed="${invLoc.id===r.id}">${lockd(r)?ICO_LOCK+' ':''}${esc(r.name)}</button>`).join('<span class="ib-dot" aria-hidden="true"></span>')}
       <button class="ib-arrow" type="button" data-step="1"${ri>=R.length-1?' disabled':''} aria-label="오른쪽 구역으로 (D)"><span class="ckey">D</span><span aria-hidden="true">▶</span></button>
     </div>`:`<div class="ib-rooms ib-single">${esc(invParent?invParent.name:'')}</div>`;
-  const people=np?`<div class="ib-people"><button class="ib-act talk" type="button" data-act="talk">${esc(josa(String(NAMES[np.who]||CAST[np.who].name).replace(/^(증인|피고|피해자) /,''),'와','과'))} 이야기하기<span class="ckey">T</span></button><button class="ib-act" type="button" data-act="show">증거 보여 주기<span class="ckey">P</span></button></div>`:'';
+  const people=np?`<div class="ib-people"><button class="ib-act talk" type="button" data-act="talk">${esc((w=>w+josa(w,'과와'))(String(NAMES[np.who]||CAST[np.who].name).replace(/^(증인|피고|피해자) /,'')))} 이야기하기<span class="ckey">T</span></button><button class="ib-act" type="button" data-act="show">증거 보여 주기<span class="ckey">P</span></button></div>`:'';
   $('#invbar').innerHTML=`<div class="ib-top">${rooms}${people}</div>
     <div class="ib-bottom"><div class="ib-locs" role="group" aria-label="장소 이동">${locs.map((l,k)=>{ const n=locSpots(l).filter(p=>(p.ev&&S.found.has(p.ev))||(p.p2&&p.p2.ev&&S.found.has(p.p2.ev))).length;
         return `<button class="ib-loc${invParent&&invParent.id===l.id?' on':''}" type="button" data-loc="${l.id}" aria-pressed="${!!(invParent&&invParent.id===l.id)}"><span class="ib-k" aria-hidden="true">${k+1}</span><span class="ib-n">${esc(l.name)}</span><span class="ib-c">증거 ${n}</span></button>`; }).join('')}</div>
@@ -2206,7 +2227,7 @@ async function examine(p0){
     S.found.add(id); Music.sting('get'); S.missStreak=0; track('ev_found',{id:id,from:invLoc.id});
     if(S.invSkip) continue;
     showEvidence(id);
-    await say('guide','normal',`증거 수첩에 [[${EV_BY_ID[id].title}]]을(를) 넣었다.`,{view:'inv'});
+    await say('guide','normal',`증거 수첩에 [[${EV_BY_ID[id].title}]]${josa(EV_BY_ID[id].title,'을를')} 넣었다.`,{view:'inv'});
     hideEvidence();
   }
   if(!gets.length && !p.ev && !(p.gives&&p.gives.length) && !S.invSkip) await gagRepeat(nClick);
@@ -2231,18 +2252,21 @@ async function toCourt(){
 }
 
 /* ===== 시트 ===== */
+/* 창이 열려 있는 동안 뒤 화면의 단추는 Tab으로도 눌리지 않게 잠근다 */
+const wrapEl=document.querySelector('.wrap');
 let sheetCloseable=true, onSheetClose=null, recNav=null, presentHandler=null;
 function openSheet(html,closeable){
-  onSheetClose=null; recNav=null; sheetCard.innerHTML=html; sheetEl.hidden=false; sheetCloseable=!!closeable; sheetCard.scrollTop=0;
+  onSheetClose=null; recNav=null; sheetCard.innerHTML=html; sheetEl.hidden=false; if(wrapEl) wrapEl.inert=true; sheetCloseable=!!closeable; sheetCard.scrollTop=0;
   const f=sheetCard.querySelector('button:not([disabled])'); if(f) f.focus({preventScroll:true});
 }
-function closeSheet(){ recNav=null; presentHandler=null; sheetEl.hidden=true; sheetCard.innerHTML=''; const f=onSheetClose; onSheetClose=null; if(f) f(); }
+function closeSheet(){ recNav=null; presentHandler=null; sheetEl.hidden=true; if(wrapEl) wrapEl.inert=false; sheetCard.innerHTML=''; const f=onSheetClose; onSheetClose=null; if(f) f(); }
 sheetEl.addEventListener('click',e=>{ if(e.target===sheetEl && sheetCloseable) closeSheet(); });
 
 const dots=n=>`<span class="dots">${'●'.repeat(n)}${'○'.repeat(3-n)}</span>`;
+const kw=t=>esc(t).replace(/\[\[(.*?)\]\]/g,'<b class="kw">$1</b>');
 function recDetail(e,picked){
   return `<div class="big">${evArt(e)}</div><span class="chip">${e.type}</span> ${evChips(e)}${isUsed(e.id)?' <span class="usedmark">✕ 이미 쓴 증거 · 다시 낼 수 없어요</span>':picked?' <span class="selmark">✓ 고름</span>':''}
-    <h4>${esc(e.title)}</h4><p class="body">${esc(e.body)}</p>${S.zoomed&&S.zoomed.has(e.id)&&e.zoom?`<p class="zoomnote">${ICO_LENS} ${esc(plain(e.zoom.note||e.zoom.say[e.zoom.say.length-1]))}</p>`:''}
+    <h4>${esc(e.title)}</h4><p class="body">${kw(e.body)}</p>${S.zoomed&&S.zoomed.has(e.id)&&e.zoom?`<p class="zoomnote">${ICO_LENS} ${esc(plain(e.zoom.note||e.zoom.say[e.zoom.say.length-1]))}</p>`:''}
     <p class="src">출처: ${esc(e.src)}</p><p class="rel">믿을 만한 정도 ${dots(e.trust)} ${TRUSTW[e.trust]}. ${esc(e.note)}</p>
     <button class="abtn zoomb" type="button" data-zoom="${e.id}">${ICO_LENS} 확대해 보기</button>`;
 }
@@ -2260,7 +2284,7 @@ async function openZoom(id,back){
 }
 /* 용어 카드: 처음 나온 어려운 말을 쉬운 말로. 증거가 아니라서 제시할 수 없다 */
 function openTerms(back){
-  const D=CASE_DATA[S.case], all=(D&&D.terms)||[], got=all.filter(x=>S.terms&&S.terms.has(x.w));
+  const D=XD(S.case), all=D.terms||[], got=all.filter(x=>S.terms&&S.terms.has(x.w));
   openSheet(`<h2>용어 카드</h2><p class="lead">처음 나온 어려운 말을 모아 두었어요. 용어 카드는 증거가 아니라서 법정에 낼 수는 없어요.</p>
     ${got.length?`<div class="terms">${got.map(x=>`<div class="term"><span class="seal term-ic" aria-hidden="true">${esc([...x.w][0])}</span><b>${esc(x.w)}</b><p>${esc(x.d)}</p></div>`).join('')}</div>`:'<p>아직 모은 용어 카드가 없어요.</p>'}
     <div class="sheet-foot"><button class="abtn primary" type="button" data-act="tback">${back?'증거 수첩으로':'닫기'}</button></div>`,true);
@@ -2276,7 +2300,7 @@ function openRecord(presentMode){
     ${presentMode&&L?`<p class="lead">지금 따지는 증언: <span class="q">“${esc(plain(L.text))}”</span></p>`:`<p class="lead">카드를 눌러 자세히 보세요. 누가, 언제 쓴 기록인지가 중요해요.</p>`}
     ${yearBar(LIST)}<div class="rec"><div class="rec-grid">${LIST.map(e=>`<button class="tile ev${isUsed(e.id)?' used':''}" type="button" data-id="${e.id}" aria-pressed="false"><span class="ic">${evArt(e)}</span>${esc(e.title)}${isUsed(e.id)?'<span class="usedx" aria-label="이미 쓴 증거">✕</span>':''}</button>`).join('')}</div><div class="rec-d" id="recD"></div></div>
     <div class="sheet-foot">
-      ${presentMode?'<span class="risk-note">틀리면 해치 방울 하나가 깨져요</span>':''}
+      ${presentMode?(S.mode==='inv'?'<span class="risk-note safe">조사 중에는 틀려도 방울이 깨지지 않아요</span>':'<span class="risk-note">틀리면 해치 방울 하나가 깨져요</span>'):''}
       <button class="abtn" data-act="hist" type="button">대화 다시 보기 <span class="ckey">L</span></button>
       ${S.terms&&S.terms.size?'<button class="abtn" data-act="terms" type="button">용어 카드</button>':''}
       <button class="abtn" data-act="close" type="button">닫기</button>
@@ -2291,7 +2315,7 @@ function openRecord(presentMode){
   recNav=(k)=>{ const ids=LIST.map(e=>e.id); let i=ids.indexOf(view); const cols=Math.max(1,Math.round(sheetCard.querySelector('.rec-grid').clientWidth/114));
     if(k==='ArrowRight') i++; else if(k==='ArrowLeft') i--; else if(k==='ArrowDown') i+=cols; else if(k==='ArrowUp') i-=cols;
     else if(k==='Enter'||k==='e'||k==='E'){ if(presentMode){ if(sel===view && !isUsed(sel)) (presentHandler||doPresent)(sel); else { sel=view; pb.disabled=isUsed(sel); paint(); } } return; }
-    i=(i+ids.length)%ids.length; view=ids[i]; Music.sting('click'); if(presentMode){ sel=view; pb.disabled=false; } paint(); const t=sheetCard.querySelector(`.tile[data-id="${view}"]`); if(t) t.focus({preventScroll:false}); };
+    i=(i+ids.length)%ids.length; view=ids[i]; Music.sting('click'); if(presentMode){ sel=view; pb.disabled=isUsed(sel); } paint(); const t=sheetCard.querySelector(`.tile[data-id="${view}"]`); if(t) t.focus({preventScroll:false}); };
   if(pb) pb.addEventListener('click',()=>{ if(sel && !isUsed(sel)) (presentHandler||doPresent)(sel); });
   const hb=sheetCard.querySelector('[data-act=hist]'); if(hb) hb.addEventListener('click',()=>{ const back=presentHandler?S.pickOpen:(()=>openRecord(presentMode)); openHistory(back); });
   sheetCard.querySelector('[data-act=close]').addEventListener('click',closeSheet);
@@ -2403,7 +2427,7 @@ function openTeacherIn(){
   // 사건 1(과 맛보기 재판)만 openResult로 돌아가고, 사건 2부터는 결과 화면의 '처음 화면으로'와 같게
   const back=S.done?((S.case||1)>=2?backToRoles:openResult):null;
   let body='';
-  if(S.case>=2) body=`<p class="lead">사건 ${S.case}을(를) 하고 있어요. 이번 판의 증거 제시 기록은 아래 ‘학습 데이터’에 모입니다.</p>`;
+  if(S.case>=2) body=`<p class="lead">지금은 사건 ${S.case} 재판 중이에요. 이번 판의 증거 제시 기록은 아래 ‘학습 데이터’에 모입니다.</p>`;
   else if(!S.lines){ body=`<p class="lead">재판을 시작하면 이번 판의 정답과 학생의 증거 제시 기록이 여기에 나옵니다.</p>`; }
   else {
     const v=S.variant;
@@ -2486,7 +2510,7 @@ function openJukebox(){
 const ROLES=[
   {id:'pros',sp:'player',expr:'present',glow:'#3a5aa8',name:'검사',who:'하람',goal:'피고의 거짓말을 잡아낸다.',how:'증언을 추궁하고, 모순에 증거를 낸다. 증거 없는 혐의는 세울 수 없다.',ready:true},
   {id:'def',sp:'rival',expr:'smug',glow:'#2f7a7e',name:'변호인',who:'누리',goal:'잘못 알려진 혐의를 벗긴다.',how:'누가 언제 쓴 기록인지 따지고 증거의 힘을 다툰다. 확정된 사실은 부정할 수 없다.',ready:false},
-  {id:'judge',sp:'daon',expr:'stern',glow:'#5a4a8e',name:'판사',who:'다온',goal:'모든 정황을 보고 판결한다.',how:'증거를 받아들이거나 물리치고, 혐의마다 판단해 판례를 근거로 판결문을 쓴다.',ready:false}
+  {id:'judge',sp:'daon',expr:'stern',glow:'#5a4a8e',name:'판사',who:'다온',goal:'모든 정황을 보고 판결한다.',how:'증거를 받아들이거나 물리치고, 혐의마다 증거와 원칙 카드로 판단해 판결문을 쓴다.',ready:false}
 ];
 function rolePic(r){
   const A=ASSETS.sprites||{}, B=ASSETS.bg||{}, bgk=r.id==='judge'?'judge':'pros', bg=B[bgk]?`<div class="rp-bg${r.id==='pros'?' flip':''}" style="background-image:url('${B[bgk]}')"></div>`:'';
@@ -2499,14 +2523,14 @@ let CASE_SEL=+(store.get('yj-case')||1)||1;
 function storyButtons(r){
   if(CASE_DATA[CASE_SEL]){
     const D=CASE_DATA[CASE_SEL], v=hasSaveX(CASE_SEL,r.id);
-    return `${v?`<button class="go" type="button" data-act="cx-${CASE_SEL}-${r.id}-resume">이어 하기<small>${phaseNameX(v.phase)}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-act="cx-${CASE_SEL}-${r.id}-new">본편 ${v?'처음부터':'시작'}<small>사건 ${CASE_SEL} · ${D.time||'90~110분'} · 자동 저장</small></button>${D.storyMode?`<button class="go alt" type="button" data-act="cx-${CASE_SEL}-${r.id}-story">이야기 모드<small>힌트 자동 · 방울 없음 · 판결은 같아요</small></button>`:''}`;
+    return `${v?`<button class="go" type="button" data-act="cx-${CASE_SEL}-${r.id}-resume">이어 하기<small>${phaseNameX(v.phase)}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-saved="${v?1:0}" data-act="cx-${CASE_SEL}-${r.id}-new">본편 ${v?'처음부터':'시작'}<small>사건 ${CASE_SEL} · ${D.time||'90~110분'} · 자동 저장</small></button>${D.storyMode?`<button class="go alt" type="button" data-saved="${v?1:0}" data-act="cx-${CASE_SEL}-${r.id}-story">이야기 모드<small>힌트 자동 · 방울 없음 · 판결은 같아요</small></button>`:''}`;
   }
   if(CASE_SEL===2){
     const v=hasSave2(r.id);
-    return `${v?`<button class="go" type="button" data-act="c2-${r.id}-resume">이어 하기<small>${PHASE2[v.phase]||''}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-act="c2-${r.id}-new">본편 ${v?'처음부터':'시작'}<small>사건 2 · 90~110분 · 자동 저장</small></button>`;
+    return `${v?`<button class="go" type="button" data-act="c2-${r.id}-resume">이어 하기<small>${PHASE2[v.phase]||''}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-saved="${v?1:0}" data-act="c2-${r.id}-new">본편 ${v?'처음부터':'시작'}<small>사건 2 · 90~110분 · 자동 저장</small></button>`;
   }
   const v=hasSave();
-  return `${v?`<button class="go" type="button" data-role="resume">이어 하기<small>${PHASE_NAME[v.phase]||''}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-role="story">본편 ${v?'처음부터':'시작'}<small>사건 1 · 75~100분 · 자동 저장</small></button><button class="go alt" type="button" data-role="pros">맛보기 재판<small>증언 하나만, 10분</small></button>`;
+  return `${v?`<button class="go" type="button" data-role="resume">이어 하기<small>${PHASE_NAME[v.phase]||''}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-saved="${v?1:0}" data-role="story">본편 ${v?'처음부터':'시작'}<small>사건 1 · 75~100분 · 자동 저장</small></button><button class="go alt" type="button" data-role="pros">맛보기 재판<small>증언 하나만, 10분</small></button>`;
 }
 /* 우리 반 사회 5-2 교과서(2022 개정)와 잇기: 찾아보기와 본문 쪽 번호. 교과서 문장은 옮기지 않고 줄여 씀 */
 const TEXTBOOK={
@@ -2538,21 +2562,34 @@ function teacherOk(){
 }
 const CASE_YEAR={1:'660년',2:'기원전 194년',3:'553년',4:'927년',5:'1232년',6:'1618년',7:'1636년',8:'1862년',9:'1866년',10:'1905년'};
 const CASES=[{n:1,t:'백제는 왜 무너졌나',d:'의자왕 · 튜토리얼',ready:['pros']},{n:2,t:'왕검성의 밤',d:'위만 · 난이도 2',ready:['pros','def']}];
+/* 저장이 있는데 '처음부터'를 누르면 한 번 더 확인한다 (확인 창 대신 같은 단추를 두 번) */
+function startFresh(b,fn){
+  if(b.dataset.saved!=='1' || b.dataset.armed==='1'){ fn(); return; }
+  b.dataset.armed='1'; b.classList.add('armed'); b.innerHTML='한 번 더 누르면 처음부터<small>저장한 곳이 지워져요</small>'; Music.sting('click');
+  setTimeout(()=>{ if(b.isConnected) renderRoles(); },6000);
+}
+/* 사건 카드: 그 사건의 배경과 피고 그림. 사건 4는 피고가 숨어 있어 그림자로만 */
+const CASE_FACE={1:'defendant',2:'wiman',3:'jinheung',4:'envoy',5:'choewoo',6:'gwanghae',7:'injo',8:'daegam',9:'daewon',10:'wanyong'};
+function caseTile(c,on,done){
+  const B=ASSETS.bg||{}, A=(ASSETS.sprites||{})[CASE_FACE[c.n]], bg=B[c.n===1?'prologue':'prologue'+c.n], face=A&&pickExpr(A,'normal',CASE_FACE[c.n]);
+  return `<button class="case-tab${on?' on':''}${bg?' pic':''}" type="button" role="tab" aria-selected="${on}" data-case="${c.n}">${bg?`<span class="ct-bg" style="background-image:url('${bg}')" aria-hidden="true"></span>`:''}${face?`<img class="ct-face${c.n===4?' hid':''}" src="${face}" alt="" aria-hidden="true">`:''}<span class="ct-tx"><b>사건 ${c.n}</b><strong>${c.t}</strong><small>${c.d.replace(/\s·\s.*(난이도 \d+).*$/,' · <span style="white-space:nowrap">$1</span>')}</small><i class="yr">${c.n===1?'첫 재판 · ':''}${CASE_YEAR[c.n]||''}</i>${TEXTBOOK[c.n]?`<i class="tbp">${ICO_BOOK} 교과서 ${TEXTBOOK[c.n].pages}</i>`:''}</span>${done?'<span class="ct-done" aria-label="끝낸 사건">판결<br>완료</span>':''}</button>`;
+}
 function renderRoles(){
+  const DONE=new Set(loadEvents().filter(e=>e.kind==='case_end').map(e=>e.case));
   const C=CASES.find(c=>c.n===CASE_SEL)||CASES[0];
   rolesEl.innerHTML=`<h2 class="roles-h">사건과 역할을 고르세요</h2>
     <label class="sid-row">신참 법관 이름표 (번호나 별명) <input id="sidIn" type="text" maxlength="12" autocomplete="off" placeholder="예) 5반 12번" value="${esc(store.get('yj-sid')||'')}"> <small>이름은 쓰지 마세요. 선생님이 기록을 모을 때만 써요.</small></label>
-    <div class="case-tabs" role="tablist">${CASES.map(c=>`<button class="case-tab${c.n===C.n?' on':''}" type="button" role="tab" aria-selected="${c.n===C.n}" data-case="${c.n}"><b>사건 ${c.n}</b>${c.t}<small>${c.d}</small><i class="yr">${c.n===1?'첫 재판 · ':''}${CASE_YEAR[c.n]||''}</i>${TEXTBOOK[c.n]?`<i class="tbp">${ICO_BOOK} 교과서 ${TEXTBOOK[c.n].pages}</i>`:''}</button>`).join('')}</div>
+    <div class="case-tabs" role="tablist">${CASES.map(c=>caseTile(c,c.n===C.n,DONE.has(c.n))).join('')}</div>
     <p class="roles-lead">${C.n===1?'사건 1은 검사 자리에서 해 볼 수 있어요.':C.lead||'사건 2부터는 변호인 자리도 열립니다. 같은 사건을 다른 자리에서 다시 해 보세요.'}</p>
-    <div class="role-grid">${ROLES.map(r=>{ const ok=C.ready.includes(r.id), lockTxt=(C.locked&&C.locked[r.id])||'준비 중'; return `<div class="role${ok?' ready':''}${C.main===r.id?' main':''}">${ok?(C.main===r.id?'<span class="lock main">기본</span>':''):`<span class="lock">${esc(lockTxt)}</span>`}<div class="role-pic" style="--glow:${r.glow}">${rolePic(r)}</div><h3>${r.name}<span>${r.who}</span></h3><p class="goal">${r.goal}</p><p class="how">${r.how}</p>${ok?storyButtons(r):`<button class="go" type="button" disabled>${C.locked&&C.locked[r.id]?esc(C.locked[r.id])+'이에요':'기획 확인 뒤 제작'}</button>`}</div>`; }).join('')}</div>`;
+    <div class="role-grid">${ROLES.map(r=>{ const ok=C.ready.includes(r.id), lockTxt=(C.locked&&C.locked[r.id])||'없는 자리'; return `<div class="role${ok?' ready':''}${C.main===r.id?' main':''}">${ok?(C.main===r.id?'<span class="lock main">기본</span>':''):`<span class="lock">${esc(lockTxt)}</span>`}<div class="role-pic" style="--glow:${r.glow}">${rolePic(r)}</div><h3>${r.name}<span>${r.who}</span></h3><p class="goal">${r.goal}</p><p class="how">${r.how}</p>${ok?storyButtons(r):`<button class="go" type="button" disabled>${C.locked&&C.locked[r.id]?esc(C.locked[r.id])+'이에요':'이 사건에는 없어요'}</button>`}</div>`; }).join('')}</div>`;
   { const si=$('#sidIn'); if(si) si.addEventListener('change',()=>store.set('yj-sid',si.value.trim().slice(0,12))); }
   rolesEl.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{ CASE_SEL=+b.dataset.case; store.set('yj-case',CASE_SEL); Music.sting('click'); renderRoles(); }));
   const one=(sel,fn)=>{ const b=rolesEl.querySelector(sel); if(b) b.addEventListener('click',fn); };
   one('[data-role=pros]',()=>{ setCase(1); S.me='player'; S.case=1; startTrial(); });
-  one('[data-role=story]',()=>{ setCase(1); S.me='player'; S.case=1; startStory(); });
+  one('[data-role=story]',function(){ startFresh(this,()=>{ setCase(1); S.me='player'; S.case=1; startStory(); }); });
   one('[data-role=resume]',()=>{ setCase(1); S.me='player'; S.case=1; resumeStory(); });
-  rolesEl.querySelectorAll('[data-act^=c2-]').forEach(b=>b.addEventListener('click',()=>{ const [,role,kind]=b.dataset.act.split('-'); startCase2(role,kind==='resume'); }));
-  rolesEl.querySelectorAll('[data-act^=cx-]').forEach(b=>b.addEventListener('click',()=>{ const [,n,role,kind]=b.dataset.act.split('-'); startCaseX(+n,role,kind==='resume',{story:kind==='story'}); }));
+  rolesEl.querySelectorAll('[data-act^=c2-]').forEach(b=>b.addEventListener('click',()=>{ const [,role,kind]=b.dataset.act.split('-'); if(kind==='resume') startCase2(role,true); else startFresh(b,()=>startCase2(role,false)); }));
+  rolesEl.querySelectorAll('[data-act^=cx-]').forEach(b=>b.addEventListener('click',()=>{ const [,n,role,kind]=b.dataset.act.split('-'); if(kind==='resume') startCaseX(+n,role,true); else startFresh(b,()=>startCaseX(+n,role,false,{story:kind==='story'})); }));
 }
 
 function showTitle(){
@@ -2560,12 +2597,12 @@ function showTitle(){
   $('#titleIn').innerHTML=logoSVG()+`<p>사료로 묻고, 증거로 판결한다</p><small>아래에서 역할을 고르면 재판이 시작됩니다</small>`;
 }
 function backToRoles(){
-  S.storyMode=false; closeSheet(); Music.stop(0.6); S.inTrial=false; S.bgm=null; setMood('open'); setCharges(null); stageEl.classList.remove('meet'); document.body.classList.remove('judge-mode');
+  S.storyMode=false; S.done=false; closeSheet(); Music.stop(0.6); S.inTrial=false; S.bgm=null; setMood('open'); setCharges(null); stageEl.classList.remove('meet'); document.body.classList.remove('judge-mode');
   { const sub=document.querySelector('.brand span'); if(sub) sub.textContent='사료로 묻고, 증거로 판결한다'; }
   controlsEl.hidden=true,$('#pips')&&($('#pips').hidden=true); rolesEl.hidden=false; hideEvidence(); $('#invbar').hidden=true; $('#lens').hidden=true; stageEl.classList.remove('inv'); S.mode=null;
   setView('judge','judge','smile'); setName('guide'); textEl.className='text'; nextEl.hidden=true;
   textEl.textContent='역할을 고르면 재판이 시작됩니다. 글상자를 누르면 다음 말로 넘어갑니다.';
-  showTitle();
+  showTitle(); renderRoles();
 }
 
 /* ===== 이벤트 ===== */
@@ -2609,7 +2646,7 @@ document.addEventListener('keydown',e=>{
     if(k==='d'||k==='D'||k==='ㅇ'){ e.preventDefault(); invGo(()=>roomStep(1)); return; }
     if((k==='t'||k==='T'||k==='ㅅ') && npcOf(invLoc)){ e.preventDefault(); invGo(talkTo); return; }
     if((k==='p'||k==='P'||k==='ㅔ') && npcOf(invLoc)){ e.preventDefault(); invGo(()=>showTo(null)); return; }
-    if(['1','2','3'].includes(k)){ e.preventDefault(); const L=availLocs()[+k-1]; if(L) invGo(()=>goLoc(L.id)); return; }
+    if(/^[1-9]$/.test(k)){ e.preventDefault(); const L=availLocs()[+k-1]; if(L) invGo(()=>goLoc(L.id)); return; }
   }
   if(S.mode==='inv' && !moving && sheetEl.hidden){
     if(LENS_DIR[k]){ e.preventDefault(); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
@@ -2744,7 +2781,7 @@ function dayPause(n,learned){
 /* ===== 사건 1 본편: 프롤로그 → 의뢰 → 조사 1 → 1일차 → 조사 2 → 2일차 → 판결 → 결말 ===== */
 function hasSave(){ try{ const v=JSON.parse(store.get(SAVE_KEY)||'null'); return v&&v.phase?v:null; }catch(e){ return null; } }
 function saveAt(phase){
-  store.set(SAVE_KEY,JSON.stringify({phase:phase,found:[...(S.found||[])],seen:[...(S.seen||[])],trust:S.trust,variant:S.variant,misses:S.misses||0,presses:S.presses||0,log:S.log||[],used:[...(S.used||[])],talked:[...(S.talked||[])],unlocked:[...(S.unlocked||[])],flags:S.flags||{},verdicts:S.verdicts||[],when:Date.now()}));
+  store.set(SAVE_KEY,JSON.stringify({phase:phase,found:[...(S.found||[])],seen:[...(S.seen||[])],trust:S.trust,variant:S.variant,misses:S.misses||0,presses:S.presses||0,log:S.log||[],used:[...(S.used||[])],talked:[...(S.talked||[])],unlocked:[...(S.unlocked||[])],flags:S.flags||{},verdicts:S.verdicts||[],terms:[...(S.terms||[])],zoomed:[...(S.zoomed||[])],plums:[...(S.plums||[])],stamps:S.stamps||0,vkMiss:S.vkMiss||0,when:Date.now()}));
 }
 function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
 
@@ -2752,28 +2789,28 @@ function prepStory(){
   { const sub=document.querySelector('.brand span'); if(sub && (S.case||1)===1) sub.textContent='사건 1 「백제는 왜 무너졌나」'; }
   S.p2at=3; S.talked=new Set(); S.unlocked=new Set(); S.hist=[]; S.allowUsed=false; S.expect=null;
   S.flags={}; S.terms=new Set(); S.zoomed=new Set(); S.plums=new Set(); S.observes=0; S.charges=null; setCharges(null); dayStart();
-  S.verdicts=[]; S.vkMiss=0; S.claimMiss=0; S.stamps=0; S.gagDone={}; S.clicks={}; S.shown=new Set(); S.mukN=0;
+  S.day=1; S.ethics=undefined; S.forged=undefined; S.verdicts=[]; S.vkMiss=0; S.claimMiss=0; S.stamps=0; S.gagDone={}; S.clicks={}; S.shown=new Set(); S.mukN=0;
   closeSheet(); Music.resume(); titleEl.hidden=true; rolesEl.hidden=true; controlsEl.hidden=true;
   $('#invbar').hidden=true; $('#lens').hidden=true; stageEl.classList.remove('inv');
   resetState(); S.story=true; S.inTrial=true; S.found=new Set(); S.seen=new Set(); S.misses=0;
   gagEv(); paintMuk();
 }
-function startStory(){ S.storyMode=false; S.case=1; S.role='pros'; adaptEnter(1); clearSave(); prepStory(); track('start',{resume:false,from:0}); (async()=>{ await caseIntro(); runStory(0); })(); }
+function startStory(){ S.storyMode=false; S.case=1; S.role='pros'; adaptEnter(1); clearSave(); prepStory(); newRun(false); track('start',{resume:false,from:0}); (async()=>{ await caseIntro(); runStory(0); })(); }
 function resumeStory(){
   S.storyMode=false; S.case=1; S.role='pros';
   const v=hasSave(); if(!v){ startStory(); return; }
   prepStory();
   if(v.variant!==undefined){ S.variant=v.variant; S.lines=buildLines(v.variant); }
   S.found=new Set(v.found); S.seen=new Set(v.seen||[]); S.trust=v.trust||bellsMax(); S.misses=v.misses||0; S.presses=v.presses||0; S.log=v.log||[]; S.used=new Set(v.used||[]); S.talked=new Set(v.talked||[]); S.unlocked=new Set(v.unlocked||[]); S.p2at=3;
-  if(v.flags) S.flags=v.flags; if(v.verdicts) S.verdicts=v.verdicts;
-  gagEv(); renderGauge(); track('start',{resume:true,from:v.phase}); runStory(v.phase);
+  if(v.flags) S.flags=v.flags; if(v.verdicts) S.verdicts=v.verdicts; S.terms=new Set(v.terms||[]); S.zoomed=new Set(v.zoomed||[]); S.plums=new Set(v.plums||[]); S.stamps=v.stamps||0; S.vkMiss=v.vkMiss||0;
+  gagEv(); renderGauge(); newRun(true); dayStart(); track('start',{resume:true,from:v.phase}); runStory(v.phase);
 }
 
 async function runStory(from){
   if(from<=0){ await storyPrologue(); }
   if(from<=1){ saveAt(1); await titleCard('1일차','조사'); await investigate(1,'재판 전에 증거부터 모아야 해. [[돋보기]]로 수상한 곳을 조사하고, 사람이 있으면 [[이야기하기]]로 물어보자. 방향키로 움직이고 [[Enter]]로 조사, [[A·D]]로 구역을 옮길 수 있어.'); }
   if(from<=2){ saveAt(2); if(!await storyDay1()) return; saveAt(3); if(!await dayPause(1)) return; }
-  if(from<=3){ saveAt(3); await titleCard('2일차','조사'); await investigate(2,'다른 의견을 낸 신하, [[흥수]]가 법정 로비에 와 있다고 들었어. 박물관과 강가 절벽도 이제 둘러볼 수 있어.'); }
+  if(from<=3){ saveAt(3); await titleCard('2일차','조사'); await investigate(2,'다른 의견을 낸 신하, [[흥수]]가 법정 로비에 와 있다고 들었어. [[강가 절벽]]도 이제 둘러볼 수 있어.'); }
   if(from<=4){ saveAt(4); if(!await storyDay2c()) return; saveAt(5); if(!await dayPause(2)) return; }
   if(from<=5){ saveAt(5); await titleCard('3일차','조사'); await storyLobby2(); await investigate(3,'어제 열 수 없던 곳들을 다시 살펴보자. 로비의 [[누리]]에게도 물어볼 게 있고, [[황산벌 터]]도 가 볼 수 있어.'); }
   if(from<=6){ saveAt(6); if(!await storyDay3()) return; saveAt(7); if(!await dayPause(3)) return; }
@@ -2810,9 +2847,9 @@ async function storyPrologue(){
 async function courtOpen(day){
   S.day=day; adaptDay(day); await bgCard(day); await titleCard(day+'일차','법정');
   bgm('open'); Music.sting('murmur'); await wait(900);
-  if(day>1 && S.trust<bellsMax()){ S.trust=bellsMax(); S.slip=false; renderGauge(); Music.sting('heal'); }
+  if(S.trust<bellsMax()){ S.trust=bellsMax(); S.slip=false; renderGauge(); Music.sting('heal'); }
   const D=CASE_DATA[S.case];
-  await say('judge','normal',day===1?(D?D.openLine:S.case===2?'지금부터 [[역사 법정]]을 엽니다. 피고는 고조선의 왕위를 차지한 위만.':'지금부터 [[역사 법정]]을 엽니다. 피고는 백제의 마지막 왕, 의자왕.'):'어제에 이어 재판을 엽니다. 해치 방울이 모두 돌아왔습니다.');
+  await say('judge','normal',day===1?(D?(typeof D.openLine==='function'?D.openLine():D.openLine):S.case===2?'지금부터 [[역사 법정]]을 엽니다. 피고는 고조선의 왕위를 차지한 위만.':'지금부터 [[역사 법정]]을 엽니다. 피고는 백제의 마지막 왕, 의자왕.'):'어제에 이어 재판을 엽니다. 해치 방울이 모두 돌아왔습니다.');
   await gavel(); await gagCourt(day);
 }
 async function storyDay1(){
@@ -2837,7 +2874,7 @@ async function storyDay1(){
   const T1b={key:'수정 증언',who:'defendant',lines:[
     {text:'당나라 군대는 육지로만 쳐들어왔소.',expr:'smug',lie:true,ev:'E8',press:[['player','normal','육지로만요?'],['defendant','smug','그렇소. 바다는 걱정할 필요가 없었지.']],
      hit:[['player','present','성문에 박힌 화살은 [[바다 쪽에서]] 날아왔습니다!'],['player','confident','적은 바다 쪽 [[기벌포]]로도 들어왔습니다. 바다를 걱정할 필요가 없었다는 말은 틀렸습니다!'],['defendant','sweat','으윽…!']]},
-    {text:'그러니 탄현 하나만 지키면 되었소. 그 정도는 나도 했지.',expr:'smug',press:[['player','think','탄현은 지켰다…?'],['rival','normal','재판장님, 이 부분은 기록이 엇갈립니다.'],['judge','normal','이 문장은 다른 증거와 함께 따져 보시오.']]}
+    {text:'그러니 탄현 하나만 지키면 되었소. 그 정도는 나도 했지.',expr:'smug',press:[['player','think','탄현은 지켰다…?'],['rival','normal','재판장님, 이 부분은 기록이 엇갈립니다.'],['judge','normal','이 문장은 내일 다른 증인과 함께 따져 보시오.']]}
   ],onHit:async()=>{ bgm('open'); }};
   bgm('cross'); if(!await runCross(T1b)) return false;
   await say('rival','confident','하지만 재판장님, 피고는 [[신하들의 의견]]을 따랐을 뿐입니다.');
@@ -2887,7 +2924,8 @@ async function storyDay2c(){
     {text:'게다가 대신들 대부분이 반대했소. [[왕 혼자 정할 수 있는 일]]이 아니었소.',expr:'smug',lie:true,ev:'E9',
       press:[['player','normal','왕이 정한 일이 아니라는 건가요?'],['defendant','smug','나라의 일은 신하들과 함께 정하는 것이오.']],
       hit:[['player','present','흥수의 건의입니다! 피고는 직접 사람을 보내 [[흥수에게 물었습니다]].'],['player','confident','묻고, 듣고, 고른 것은 피고입니다. 대신들 뒤에 숨을 수 없습니다!']]},
-    {text:'나는 끝까지 사비성을 지켰소.',expr:'smug',press:[['player','think','끝까지요…?'],['judge','stern','검사, 이것은 기록으로 [[확정된 사실]]이오. 사비성이 에워싸이자 피고는 [[웅진성으로 피했다가 항복]]했소.'],['defendant','sweat','그, 그건…'],['judge','normal','확정된 사실은 피고도, 변호인도 부정할 수 없소.']]}
+    {text:'나는 끝까지 사비성을 지켰소.',expr:'smug',press:[['player','think','끝까지요…?'],['judge','stern','검사, 이것은 기록으로 [[확정된 사실]]이오. 사비성이 에워싸이자 피고는 [[웅진성으로 피했다가 항복]]했소.'],['defendant','sweat','그, 그건…'],['judge','normal','확정된 사실은 피고도, 변호인도 부정할 수 없소.']],
+     bonus:{ev:'E13',hit:[['ME','present','성에 남은 백성의 말입니다. 왕은 [[웅진성으로 떠났어요]]!'],['defendant','sweat','…!'],['judge','normal','옳소. 그것은 이미 확정된 사실이오.']]}}
   ],onHit:async()=>{
     await say('rival','shock','그, 그럴 수가…!');
     Music.stop(0.05); Music.sting('breakdown'); flash(); shake('quake');
@@ -2902,11 +2940,11 @@ async function storyDay2c(){
 
   // 1일차 끝 반전
   await say('judge','normal','이제 혐의 ②, [[향락에 빠져 나라를 망친 죄]]입니다. 검사, 근거를 대시오.');
-  await say('player','confident','피고는 [[3천 궁녀]]를 거느리고 놀기만 했습니다. 낙화암 이야기, 그리고 강가에서 들은 이야기가 그 증거입니다!');
+  await say('player','confident','피고는 궁녀들과 놀기만 했습니다. [[3천 궁녀]] 이야기가 이렇게 널리 퍼진 데에는 까닭이 있을 겁니다!');
   Music.stop(0.02); await wait(200);
   await shout('objection');
   bgm('crisis');
-  await say('rival','confident','검사가 말한 [[낙화암 이야기]]를 보시죠. 옛 기록 어디에도 ‘3천 명’이라는 숫자는 없습니다!',{action:true});
+  await say('rival','confident','널리 퍼졌다고 사실이 되지는 않아요! [[낙화암 이야기]]를 보시죠. 옛 기록 어디에도 ‘3천 명’이라는 숫자는 없습니다!',{action:true});
   showEvidence('E10'); S.found.add('E10'); Music.sting('get');
   await say('rival','smug','오히려 이런 기록이 있습니다. 「삼국사기」 656년, ‘왕이 궁녀들과 술과 놀이에 빠졌다.’');
   hideEvidence();
@@ -2950,7 +2988,7 @@ async function storyDay3(){
   await say('scribe','smug','고려 조정의 기록관이오. 우리가 엮은 기록에는 한 치의 틀림도 없소.');
   await titleCard('― 증언 ―','기록은 모두 정확하다');
   const T4={key:'기록관',who:'scribe',lines:[
-    {text:'우리는 옛 기록을 하나도 빼지 않고 옮겼소.',expr:'smug',press:[['player','normal','하나도요?'],['scribe','smug','물론이오. 붓 끝이 떨린 적도 없소.'],['scribe','sweat','기록은… 쓰인 그대로요. [[쓰인 그대로]].'],['player','think','(손목에 먹물이 묻어 있네. 꽃 모양 같기도 하고…)']]},
+    {text:'우리는 옛 기록을 하나도 빼지 않고 옮겼소.',expr:'smug',press:[['player','normal','하나도요?'],['scribe','smug','물론이오. 붓 끝이 떨린 적도 없소.'],['scribe','sweat','기록은… 쓰인 그대로요. [[쓰인 그대로]].'],['player','think','(방금 붓을 쥔 손에 힘이 들어갔어…)']]},
     {text:'백제의 기록도 신라의 기록만큼 [[많이 남아 있었소]].',expr:'smug',lie:true,ev:'E11',
       press:[['player','normal','두 나라 기록이 비슷하게 남아 있었다고요?'],['scribe','smug','그렇소. 공평하게 옮겼지.']],
       hit:[['player','present','「삼국사기」를 엮은 사정입니다. 그때 남아 있던 옛 기록은 [[신라 쪽 자료가 훨씬 많았습니다]].'],['player','confident','백제의 일은, 백제를 무너뜨린 쪽의 눈으로 남은 부분이 많습니다!']]},
@@ -3088,25 +3126,19 @@ function pickEvidence(lead){
 /* ---------- 판결 (혐의별) ---------- */
 function openVerdictStory(){
   const A=shuffle(VERDICT_A), B=shuffle(VERDICT_B);
-  const C=shuffle([
-    {t:'증명 부족: ‘3천 궁녀’는 근거가 없고, 656년 기록 하나로는 향락이 나라를 망하게 했다는 것까지 증명되지 않는다.',ok:true,fb:'맞아요. 기록이 있다는 것과, 그 기록으로 혐의가 증명된다는 것은 달라요.'},
-    {t:'유죄: 「삼국사기」에 술과 놀이에 빠졌다고 적혀 있다.',ok:false,fb:'그 대목에는 편찬자의 평가가 섞여 있고, 나라를 망하게 했다는 인과까지 보여 주지는 못해요.'},
-    {t:'유죄: 낙화암 이야기가 지금까지 전해진다.',ok:false,fb:'낙화암 이야기에는 ‘3천 명’이 없고, 향락을 증명하는 기록도 아니에요.'}
-  ]);
-  let a=null,b=null,c=null;
+  let a=null,b=null;
   openSheet(`<h2>판결문 쓰기</h2>
-    <p class="lead">혐의마다 따로 판결합니다. 판결은 처벌이 아니라, 증거로 책임을 따지는 일입니다.</p>
+    <p class="lead">혐의 ①의 판결 이유를 두 칸으로 나누어 씁니다. 판결은 처벌이 아니라, 증거로 책임을 따지는 일입니다.</p>
     <div class="vpart"><h3>혐의 ① 나라를 지키지 못한 책임 — 책임 있음</h3>
       <p class="lead">재판부는 ㉠을 피고가 어쩔 수 없었던 시대 상황으로 인정합니다. 그러나 ㉡은 피고 자신의 선택이었습니다.</p>
       <p><b>㉠ 참작할 시대 상황</b></p><div class="opts" id="oa">${A.map((x,i)=>`<button class="opt" type="button" data-i="${i}">${esc(x.t)}</button>`).join('')}</div>
       <p><b>㉡ 피고의 선택</b></p><div class="opts" id="ob">${B.map((x,i)=>`<button class="opt" type="button" data-i="${i}">${esc(x.t)}</button>`).join('')}</div></div>
-    <div class="vpart"><h3>혐의 ② 향락에 빠져 나라를 망친 죄</h3>
-      <div class="opts" id="oc">${C.map((x,i)=>`<button class="opt" type="button" data-i="${i}">${esc(x.t)}</button>`).join('')}</div></div>
+    <div class="vpart"><h3>혐의 ② 향락에 빠져 나라를 망친 죄 — 증명 부족</h3><p class="lead">앞에서 고른 이유와 근거를 판결문에 그대로 옮겨 적었습니다.</p></div>
     <div class="sheet-foot"><button class="abtn primary" id="vGo" type="button" disabled>판결 내리기</button></div>`,false);
-  const upd=()=>{ $('#vGo').disabled=!(a&&b&&c); };
+  const upd=()=>{ $('#vGo').disabled=!(a&&b); };
   const wire=(sel,arr,set)=>sheetCard.querySelectorAll(sel+' .opt').forEach(btn=>btn.addEventListener('click',()=>{ sheetCard.querySelectorAll(sel+' .opt').forEach(x=>x.classList.remove('sel')); btn.classList.add('sel'); Music.sting('click'); set(arr[+btn.dataset.i]); upd(); }));
-  wire('#oa',A,v=>a=v); wire('#ob',B,v=>b=v); wire('#oc',C,v=>c=v);
-  $('#vGo').addEventListener('click',()=>{ S.A=a; S.B=b; S.C=c; deliverVerdictStory(); });
+  wire('#oa',A,v=>a=v); wire('#ob',B,v=>b=v);
+  $('#vGo').addEventListener('click',()=>{ S.A=a; S.B=b; S.C={ok:true,fb:'기록이 있다는 것과, 그 기록으로 혐의가 증명된다는 것은 달라요.'}; deliverVerdictStory(); });
 }
 async function deliverVerdictStory(){
   closeSheet(); bgm('open');
@@ -3118,7 +3150,6 @@ async function deliverVerdictStory(){
   await say('judge','stern','다만 판결 이유에 남깁니다. 656년의 향락 기록은 있으며, 그것이 고려 때 쓴 기록이라는 점을 함께 따졌습니다.');
   bgm('verdict'); await gavel();
   await say('defendant','sweat','…….');
-  if(!S.C.ok) await say('judge','normal','(검사의 판결문 초안은 혐의 ②를 다르게 보았지만, 재판부는 증거에 따라 판결했습니다.)');
   await storyEnding();
 }
 async function storyEnding(){
@@ -3138,7 +3169,7 @@ async function scribeArchive(){
   await say('scribe2','sweat','…내 붓이.');
   Music.sting('drip'); flash();
   await say('guide','normal','(붓끝에 남은 먹이 소매에 번졌다. 작은 [[매화 모양]]이다.)');
-  await say('judge','normal','그대는 기록을 아끼는 사람이오. 오늘은 그대를 몰아세웠지만, 그 마음까지 틀린 것은 아니오.');
+  await say('judge','normal','그대의 증언은 무너졌소. 그러나 그 붓 솜씨는 버리기 아깝소.');
   await say('judge','normal','이제부터 이 법정의 [[서고]]를 지키시오. 모든 사건의 증거 보관함이 그곳에 있소.');
   await say('scribe2','base','…분부대로 하겠소.');
   await say('scribe2','base','(…기록이 틀릴 수 있다면… 기록은 [[무엇이든 될 수 있는]] 것 아니오?)',{tag:'혼잣말'});
@@ -3156,7 +3187,7 @@ const EVIDENCE2=[
   {id:'C7',type:'사료',title:'주변을 아우른 기록',body:'위만은 군사력과 재물을 바탕으로 이웃한 진번, 임둔을 복속시켜 땅을 넓혔다.',src:'「사기」 조선열전',trust:3,note:'위만 조선이 커진 모습이에요.'},
   {id:'C8',type:'사료',title:'남쪽으로 간 준왕',body:'쫓겨난 준왕은 측근과 백성을 이끌고 바닷길로 남쪽에 가서 새로 자리를 잡고 스스로 ‘한왕’이라 하였다.',src:'「위략」',trust:2,note:'같은 시대, 다른 선택을 한 사람이에요.'},
   {id:'C9',type:'유물',title:'비파형 동검',body:'고조선을 대표하는 청동 검. 위만이 오기 훨씬 전부터 쓰였다.',src:'박물관 고조선실',trust:3,note:'고조선 문화를 보여 주는 유물이에요.'},
-  {id:'C10',type:'문서',title:'준왕의 밀서',body:'“위만을 없애라. 그리고 [[낙랑]]의 군사로 서쪽을 막으라.” 끝에 준왕의 도장이 찍혀 있다.',src:'피고 위만이 내놓은 문서',trust:1,note:'누가, 언제 쓴 문서일까요? 낱말 하나하나를 의심해 보세요.',
+  {id:'C10',type:'문서',fake:true,title:'준왕의 밀서',body:'“위만을 없애라. 그리고 [[낙랑]]의 군사로 서쪽을 막으라.” 끝에 준왕의 도장이 찍혀 있다.',src:'피고 위만이 내놓은 문서',trust:1,note:'누가, 언제 쓴 문서일까요? 낱말 하나하나를 의심해 보세요.',
    zoom:{say:['밀서의 귀퉁이를 크게 확대해 보았다.','오른쪽 위에 작은 [[매화 모양 먹 얼룩]]이 있다. 도장과는 다른 먹이다.','…누가 이런 얼룩을 남겼을까?'],plum:true,note:'오른쪽 위에 매화 모양 먹 얼룩이 있다.'}},
   {id:'C11',type:'증언',title:'포구의 뱃사공 이야기',body:'그날 밤 준왕 일행은 허둥지둥 배에 올라 남쪽 바닷길로 떠났다. 누구에게 편지를 남길 틈도 없었다.',src:'바닷가 포구에서 들은 이야기 (상상)',trust:2,note:'그날 밤 준왕이 무엇을 할 수 있었는지 생각해 보세요.'},
   {id:'P1',type:'물건',title:'통행패',body:'서쪽 망루로 올라가는 사람에게 내주던 나무패.',src:'철기 공방',trust:3,note:'잠긴 곳을 여는 물건이에요.'},
@@ -3245,7 +3276,7 @@ const PHASE2={1:'1일차 조사',2:'1일차 법정',3:'2일차 조사',4:'2일�
       {id:'h-why',t:'포구에는 왜?',lines:[['merchant','base','장사꾼이 포구에 오는 게 이상하오? 남쪽으로 가는 배를 알아보는 중이지. 이 말은 [[한 냥]]이오.']]},
       {id:'h-night',t:'그날 밤의 배',lock:'C10',must:true,lockSay:'(상인은 바다만 바라본다. 피고가 내민 밀서를 보여 주면 무언가 떠올릴지도 모른다.)',
        lines:[['merchant','sweat','밀서? 그날 밤에…? 말도 안 되오.'],['merchant','base','그날 밤 준왕 일행은 [[허둥지둥 배에 올라]] 남쪽으로 떠났소. 뱃사공들이 다 봤지.'],['merchant','sweat','누구한테 편지를 써 줄 틈 같은 건 없었다니까.']],gives:['C11']}],
-      present:{C10:{lines:[['merchant','shock','이, 이게 그날 밤 준왕이 썼다는 밀서요?'],['merchant','base','어디 보자… 버릇처럼 값부터 매기게 되는군. 이 종이는… [[낙랑 종이]]값이네. 비싸지.'],['ME','think','(…낙랑? 어디서 들어 본 이름인데.)'],['merchant','sweat','…흠, 그날 밤 일을 말해 주지.']],unlock:'h-night'}},
+      present:{C10:{lines:[['merchant','shock','이, 이게 그날 밤 준왕이 썼다는 밀서요?'],['merchant','base','어디 보자… 버릇처럼 값부터 매기게 되는군. 그런데 여기 적힌 [[낙랑]]이라는 땅은 처음 듣는데? 내가 안 가 본 장터가 없는데 말이오.'],['merchant','base','게다가 이 얇은 건 뭐요? 비단도 아니고 나무 조각도 아니고… 이런 물건에 글을 쓰는 건 처음 보오.'],['ME','think','(장사꾼도 모르는 땅 이름… 박물관 연표를 다시 보자.)'],['merchant','sweat','…흠, 그날 밤 일을 말해 주지.']],unlock:'h-night'}},
       def:[['merchant','base','그건 돈이 안 되는 물건이로군.']]}]});
   LOCS2.push({id:'lobby',name:'법정 로비',time:'저녁',from:3,intro:'재판이 끝난 법정 로비다. 누리가 창가에 서 있다.',
     miss:['반들반들한 마룻바닥이다.','빈 의자다.','아무것도 없다.'],
@@ -3270,15 +3301,15 @@ function setCase(n){
 }
 const SAVE2=role=>'yj-story-2-'+role;
 function hasSave2(role){ try{ const v=JSON.parse(store.get(SAVE2(role))||'null'); return v&&v.phase?v:null; }catch(e){ return null; } }
-function saveAt2(phase){ store.set(SAVE2(S.me==='rival'?'def':'pros'),JSON.stringify({phase:phase,found:[...S.found],seen:[...(S.seen||[])],trust:S.trust,misses:S.misses||0,presses:S.presses||0,log:S.log||[],forged:!!S.forged,used:[...(S.used||[])],talked:[...(S.talked||[])],unlocked:[...(S.unlocked||[])],flags:S.flags||{},verdicts:S.verdicts||[],tone:S.tone||'',when:Date.now()})); }
+function saveAt2(phase){ store.set(SAVE2(S.me==='rival'?'def':'pros'),JSON.stringify({phase:phase,found:[...S.found],seen:[...(S.seen||[])],trust:S.trust,misses:S.misses||0,presses:S.presses||0,log:S.log||[],forged:!!S.forged,used:[...(S.used||[])],talked:[...(S.talked||[])],unlocked:[...(S.unlocked||[])],flags:S.flags||{},verdicts:S.verdicts||[],ethics:!!S.ethics,zoomed:[...(S.zoomed||[])],plums:[...(S.plums||[])],terms:[...(S.terms||[])],stamps:S.stamps||0,vkMiss:S.vkMiss||0,tone:S.tone||'',when:Date.now()})); }
 function clearSave2(role){ try{ localStorage.removeItem(SAVE2(role)); }catch(e){} }
 function startCase2(role,resume){
   S.storyMode=false; setCase(2); S.case=2; S.role=role; adaptEnter(2); const sub=document.querySelector('.brand small,.brand span'); if(sub) sub.textContent='사건 2 「왕검성의 밤」';
   prepStory(); S.case=2; S.role=role; S.p2at=9; S.me=role==='def'?'rival':'player'; S.lines=[];
   let from=0; const v=resume?hasSave2(role):null;
-  if(v){ S.found=new Set(v.found); S.seen=new Set(v.seen||[]); S.trust=v.trust||bellsMax(); S.misses=v.misses||0; S.presses=v.presses||0; S.log=v.log||[]; S.forged=!!v.forged; S.used=new Set(v.used||[]); S.talked=new Set(v.talked||[]); S.unlocked=new Set(v.unlocked||[]); S.flags=v.flags||{}; S.verdicts=v.verdicts||[]; S.tone=v.tone||''; from=v.phase; }
+  if(v){ S.found=new Set(v.found); S.seen=new Set(v.seen||[]); S.trust=v.trust||bellsMax(); S.misses=v.misses||0; S.presses=v.presses||0; S.log=v.log||[]; S.forged=!!v.forged; S.used=new Set(v.used||[]); S.talked=new Set(v.talked||[]); S.unlocked=new Set(v.unlocked||[]); S.flags=v.flags||{}; S.verdicts=v.verdicts||[]; S.tone=v.tone||''; S.ethics=!!v.ethics; S.zoomed=new Set(v.zoomed||[]); S.plums=new Set(v.plums||[]); S.terms=new Set(v.terms||[]); S.stamps=v.stamps||0; S.vkMiss=v.vkMiss||0; from=v.phase; }
   else clearSave2(role);
-  gagEv(); renderGauge(); track('start',{resume:!!v,from:from});
+  gagEv(); renderGauge(); newRun(!!v); dayStart(); track('start',{resume:!!v,from:from});
   (async()=>{ if(!from) await caseIntro(); (role==='def'?runDef2:runPros2)(from); })();
 }
 
@@ -3317,7 +3348,7 @@ const W1=(phase)=>({key:'위만',who:'wiman',lines:[
   {text:'왕을 지키러 군사를 이끌고 들어갔는데, 왕이 스스로 떠나셨소.',expr:'base',lie:phase===2,ev:'C8',press:[[ME(),'think','스스로 떠나셨다고요?'],['wiman','smug','그렇소.']],
    hit:[['player','present','쫓겨난 준왕은 측근을 이끌고 [[남쪽으로 내려가]] 새로 자리를 잡았습니다.'],['player','confident','스스로 떠난 것이 아니라 쫓겨난 것입니다!'],['wiman','sweat','크흠…!']]},
   {text:'나는 조선을 버린 적이 없소. 나라 이름도 그대로 두었지.',expr:'base',press:[[ME(),'think','(이건… 혐의 ②와 이어지는 말이야.)'],['wiman','base','내가 조선을 이었다는 증거요.']]},
-  {text:'준왕께서 내게 맡긴 것은 서쪽 끝의 작은 마을 하나뿐이었소.',expr:'smug',lie:phase===1,ev:'C1',press:[[ME(),'normal','작은 마을 하나요?'],['wiman','smug','그렇소. 대단한 자리도 아니었지.']],
+  {text:phase===1?'준왕께서 내게 맡긴 것은 서쪽 끝의 작은 마을 하나뿐이었소.':'준왕께서 내게 맡긴 서쪽 100리 땅을 지켰을 뿐이오.',expr:'smug',lie:phase===1,ev:'C1',press:phase===1?[[ME(),'normal','작은 마을 하나요?'],['wiman','smug','그렇소. 대단한 자리도 아니었지.']]:[[ME(),'normal','그 100리 땅은 왕의 믿음이었죠.'],['wiman','sweat','…그건 부정하지 않겠소.']],
    hit:[['player','present','준왕은 피고를 박사로 삼고 홀을 내렸으며, [[서쪽 100리 땅]]을 맡겼습니다!'],['player','confident','작은 마을 하나라니요. 피고는 왕의 큰 믿음을 받은 사람입니다!'],['wiman','sweat','…크흠.']]}
 ]});
 async function prosD1(){
@@ -3326,7 +3357,7 @@ async function prosD1(){
   await say('wiman','smug','허, 거창하군.');
   await say('judge','stern','사건 2까지는 [[연습]]이오. 방울 일곱 개, 첫 실수부터 힌트를 주겠소. 그래도 엉뚱한 증거를 내면 방울이 깨지오.');
   bgm('testimony'); await titleCard('― 증언 ―','나는 왕을 지키러 들어갔을 뿐이다');
-  const A=W1(1); for(let i=0;i<A.lines.length;i++) await say('wiman',A.lines[i].expr,A.lines[i].text,{testimony:true,tag:`증언 ${i+1}/5`});
+  const A=W1(1); for(let i=0;i<A.lines.length;i++) await say('wiman',A.lines[i].expr,A.lines[i].text,{testimony:true,tag:`증언 ${i+1}/${A.lines.length}`});
   bgm('cross'); await titleCard('― 추궁 ―','더 묻고, 틀린 말에는 증거를 내세요');
   if(!await runCross(A)) return false;
   await say('judge','normal','증인 준왕은 내일 부르겠소. 오늘은 여기까지.');
@@ -3350,7 +3381,7 @@ async function prosD2(){
   // 증언 1 다시: 두 증거 맞대기
   await say('judge','normal','피고, 다시 증언하시오.');
   const B=W1(2); B.onHit=async()=>{ bgm('open'); await say('rival','shock','그런…!'); };
-  bgm('cross'); await titleCard('― 추궁 ―','이번엔 증거 [[두 개]]가 필요할지도 몰라');
+  bgm('cross'); await titleCard('― 추궁 ―','이번엔 증거 두 개가 필요할지도 몰라');
   if(!await runCross(B)) return false;
   // 반전: 밀서
   Music.stop(0.05); await say('wiman','angry','잠깐! 내게도 증거가 있소!',{action:true}); flash(); shake();
@@ -3478,7 +3509,7 @@ async function defD2(){
   } else if(c.tag==='growth'){
     await say('rival','normal','밀서는 내지 않겠습니다. 대신 피고가 다스린 뒤의 일을 보시죠.');
     if(!await presentFor('피고가 다스린 뒤 나라가 어떻게 되었는지 보여 줄 증거를 고르세요.',['C6'],{hint:'쇠로 만든 것들이 널리 쓰인 일을 보시오.',say:()=>'위만이 다스린 뒤 [[철기]]가 널리 퍼지고 나라 힘이 커졌습니다.'})) return false;
-    await say('wiman','angry','…내 밀서는 왜 쓰지 않소.'); await say('rival','think','(피고가 마음을 닫았어. 하지만 확인 안 된 문서를 낼 수는 없어.)');
+    await say('wiman','angry','…내 밀서는 왜 쓰지 않소.'); await say('rival','think','(피고가 마음을 닫았어. 하지만 밀서에 적힌 ‘낙랑’은 박물관 연표에서 기원전 108년에야 생긴 이름이었어. [[이 문서는 낼 수 없어]].)');
   } else {
     await say('rival','normal','재판장님, 변호인은 피고에게서 받은 문서를 [[스스로 밝히겠습니다]].');
     if(!await presentFor('밀서가 준왕 때 쓴 문서가 아님을 보여 줄 증거를 고르세요.',['C3'],{allowUsed:true,hint:'밀서에 적힌 지명이 언제 생겼는지 보시오.',say:()=>'밀서에는 ‘낙랑’이 적혀 있어요. 낙랑은 [[기원전 108년]]에야 생긴 이름입니다. 이 문서는 준왕이 쓴 것이 아니에요.'})) return false;
@@ -3566,8 +3597,8 @@ async function verdict2(role){
   await say('judge','normal',role==='pros'?'혐의 ②. 검사가 공소를 거두었으므로 [[더 판단하지 않소]].':'혐의 ②. 피고가 고조선을 이었다는 근거가 있고, 혐의는 증명되지 않았소. [[무죄]].');
   await say('judge','normal','같은 시대, 쫓겨난 준왕은 남쪽으로 가서 [[새로 자리를 잡았소]]. 사람마다 다른 선택이 있었소.');
   if(role==='def') await say('judge','normal','변호인은 피고의 죄를 없애는 사람이 아니라, [[받아야 할 몫만큼만]] 받게 하는 사람이오.');
-  await filePaper({id:'C10',anach:'낙랑',say:'그리고 이 밀서는 [[따로 보관하시오]]. 법정 서고에서 흘러나온 종이 같소. ‘수상한 종이’ 묶음의 첫 장이오.'});
-  await textbookCompare(); await lessonPick(XD(2).lesson);
+  await filePaper({id:'C10',anach:'낙랑',say:'그리고 이 밀서는 [[따로 보관하시오]]. 법정 서고에서 흘러나온 종이 같소. ‘수상한 종이’ 묶음의 첫 장이오. 준왕 때에는 비단이나 나무 조각에 글을 썼으니, [[종이]]라는 것부터 수상하오.'});
+  await textbookCompare(); await lessonPick(XD(2).lesson); await teaserCard(XD(2).teaser);
   Music.stop(1); clearSave2(role);
   // 포구의 뱃사공 이야기(C11)는 검사 모드 3일차에만 나오므로 변호인 모드의 셈에서 뺀다
   const notCounted=role==='def'?['C2','C10','C11','C12']:['C2','C10','C12'];
@@ -3592,10 +3623,13 @@ async function verdict2(role){
    교사가 내려받을 때만 밖으로 나간다 (CSV). */
 const EVKEY='yj-events', EVMAX=12000;
 function loadEvents(){ try{ return JSON.parse(store.get(EVKEY)||'[]')||[]; }catch(e){ return []; } }
+/* run: 같은 학생이 몇 번째 판을 하는지, ver: 게임 판, vari: 사건 1 거짓말 자리의 변형 번호 */
+const GAME_VER='2026-12';
+function newRun(resume){ let n=+(store.get('yj-run')||0)||0; if(!resume||!n){ n++; store.set('yj-run',String(n)); } S.runId=n; }
 function track(kind,detail){
   try{
     const E=loadEvents();
-    E.push({t:Date.now(),sid:store.get('yj-sid')||'',case:S.case||1,role:S.role||(S.me==='rival'?'def':S.me==='daon'?'judge':'pros'),day:S.day||S.phase||0,kind:kind,detail:detail||{}});
+    E.push({t:Date.now(),sid:store.get('yj-sid')||'',case:S.case||1,role:S.role||(S.me==='rival'?'def':S.me==='daon'?'judge':'pros'),day:S.day||S.phase||0,kind:kind,run:S.runId||0,ver:GAME_VER,vari:S.variant===undefined?'':S.variant,detail:detail||{}});
     if(E.length>EVMAX) E.splice(0,E.length-EVMAX);
     store.set(EVKEY,JSON.stringify(E));
   }catch(e){}
@@ -3603,25 +3637,31 @@ function track(kind,detail){
 const KIND_KO={start:'시작',move:'장소 이동',inv_look:'조사',inv_miss:'헛짚음',ev_found:'증거 얻음',hint_place:'장소 힌트',talk:'이야기',show:'보여 주기',press:'더 묻기',present:'증거 제시',hint_line:'해치 힌트',choice:'고르기',reason:'판결 이유',pick:'증거 고르기',zoom:'증거 확대',observe:'버릇 살피기',claim:'주장 가르기',term:'용어 카드',day_end:'하루 끝',impression:'피고 인상',lose:'방울 모두 깨짐',case_end:'사건 끝',shadow_replay:'그림자 다시 보기'};
 function csvCell(v){ const s=String(v===undefined||v===null?'':v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
 function eventsCSV(E){
-  const head=['시각','번호_별명','사건','역할','일차','종류','종류_한글','내용'];
+  const head=['시각','번호_별명','사건','역할','일차','종류','종류_한글','내용','판_번호','게임_판','변형_번호'];
   const pad=n=>String(n).padStart(2,'0');
   const ts=t=>{ const d=new Date(t); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
-  return '﻿'+[head.join(',')].concat(E.map(e=>[ts(e.t),e.sid,e.case,e.role,e.day,e.kind,KIND_KO[e.kind]||e.kind,JSON.stringify(e.detail)].map(csvCell).join(','))).join('\n');
+  return '﻿'+[head.join(',')].concat(E.map(e=>[ts(e.t),e.sid,e.case,e.role,e.day,e.kind,KIND_KO[e.kind]||e.kind,JSON.stringify(e.detail),e.run||'',e.ver||'',e.vari===undefined?'':e.vari].map(csvCell).join(','))).join('\n');
 }
 const ROLE_KO={pros:'검사',def:'변호인',judge:'판사'};
 /* 학생별 요약: 며칠째, 어디서 막혔는지 */
 function eventSummary(E){
   const G={};
-  E.forEach(e=>{ const k=(e.sid||'(이름표 없음)')+'|'+e.case+'|'+e.role; const g=G[k]||(G[k]={sid:e.sid||'(이름표 없음)',case:e.case,role:e.role,day:0,miss:{},wrong:{},hints:0,first:e.t,last:e.t,end:null,imp:[]});
+  const bad=(g,w)=>{ g.wrong[w]=(g.wrong[w]||0)+1; };
+  E.forEach(e=>{ if(e.kind==='laugh') return; const k=(e.sid||'(이름표 없음)')+'|'+e.case+'|'+e.role; const g=G[k]||(G[k]={sid:e.sid||'(이름표 없음)',case:e.case,role:e.role,day:0,miss:{},wrong:{},hints:0,mins:0,first:e.t,last:e.t,end:null,imp:[]});
     g.day=Math.max(g.day,+e.day||0); g.last=Math.max(g.last,e.t); g.first=Math.min(g.first,e.t);
     if(e.kind==='inv_miss') g.miss[e.detail.loc]=(g.miss[e.detail.loc]||0)+1;
-    if(e.kind==='present'&&!e.detail.ok){ const w=(e.detail.key||'증언')+' '+e.detail.line+'번째 말'; g.wrong[w]=(g.wrong[w]||0)+1; }
-    if(e.kind==='claim'&&!e.detail.ok){ const w='주장 가르기'; g.wrong[w]=(g.wrong[w]||0)+1; }
+    if(e.kind==='present'&&!e.detail.ok){ const w=(e.detail.key||'증언')+' '+e.detail.line+'번째 말'; bad(g,w); }
+    if(e.kind==='claim'&&!e.detail.ok) bad(g,'주장 가르기');
+    if(e.kind==='pick'&&!e.detail.ok) bad(g,'증거 고르기');
+    if(e.kind==='reason'&&e.detail.ok===false) bad(g,'판결 이유와 근거');
+    if(e.kind==='verdict_kind'&&!e.detail.ok) bad(g,'판결의 종류');
+    if(e.kind==='choice'&&e.detail.ok===false) bad(g,'답 고르기');
+    if(e.kind==='day_end') g.mins+=+e.detail.mins||0;
     if(e.kind==='hint_line'||e.kind==='hint_place') g.hints++;
     if(e.kind==='impression') g.imp.push(({good:'좋다',unsure:'모르겠다',bad:'나쁘다',skip:'-'})[e.detail.v]||'-');
     if(e.kind==='case_end') g.end=e.detail.grade||'끝냄'; });
   const top=o=>{ const a=Object.entries(o).sort((x,y)=>y[1]-x[1])[0]; return a?`${a[0]} (${a[1]}번)`:'-'; };
-  return Object.values(G).sort((a,b)=>b.last-a.last).map(g=>({sid:g.sid,cr:`사건 ${g.case} · ${ROLE_KO[g.role]||g.role}`,day:g.end?'끝냄':(g.day?g.day+'일차':'-'),miss:top(g.miss),wrong:top(g.wrong),hints:g.hints,imp:g.imp.join('→')||'-',end:g.end||'-',mins:Math.max(1,Math.round((g.last-g.first)/60000))}));
+  return Object.values(G).sort((a,b)=>b.last-a.last).map(g=>({sid:g.sid,cr:`사건 ${g.case} · ${ROLE_KO[g.role]||g.role}`,day:g.end?'끝냄':(g.day?g.day+'일차':'-'),miss:top(g.miss),wrong:top(g.wrong),hints:g.hints,imp:g.imp.join('→')||'-',end:g.end||'-',mins:g.mins||Math.max(1,Math.min(180,Math.round((g.last-g.first)/60000)))}));
 }
 function teacherDataHTML(){
   const E=loadEvents(), sum=eventSummary(E);
@@ -3643,7 +3683,7 @@ function bindTeacherData(){
 /* ---------- 알림과 용어 카드 ---------- */
 function toast(msg){ const t=$('#toast'); if(!t) return; t.hidden=true; void t.offsetWidth; t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>{ t.hidden=true; },2300); }
 function noteTerms(text){
-  const D=CASE_DATA[S.case]; if(!D||!D.terms||!S.terms) return;
+  const D=XD(S.case); if(!D.terms||!S.terms) return;
   const p=plain(text);
   D.terms.forEach(x=>{ if(!S.terms.has(x.w) && p.includes(x.w)){ S.terms.add(x.w); track('term',{w:x.w}); toast(`새 용어 카드: ${x.w}`); } });
 }
@@ -3708,14 +3748,14 @@ const SHADOWS={
 function playShadow(kind,replay){
   const D=SHADOWS[kind]; if(!D) return Promise.resolve();
   if(!replay){ S.hist=S.hist||[]; S.hist.push({n:'장면',t:`(그림자 장면) ${D.cap}`,c:'thought',shadow:kind}); }
-  const el=$('#shadow'); controlsEl.hidden=true;
+  const el=$('#shadow'), bgmWas=S.bgm; controlsEl.hidden=true;
   el.innerHTML=SH+`<defs>${lg('shg',[[0,D.bg[0]],[1,D.bg[1]]])}</defs><rect width="1600" height="900" fill="url(#shg)"/>${D.draw()}</svg><div class="sh-cap">${esc(D.cap)}</div>`;
   el.className='shadow'; el.hidden=false; Music.stop(0.4);
   const svg=el.querySelector('svg'); if(D.pre) D.pre(svg);
   if(window.__yjFast) return new Promise(r=>setTimeout(()=>{ el.hidden=true; el.innerHTML=''; r(); },20));
   return new Promise(res=>{
     const timers=[]; let done=false;
-    const fin=()=>{ if(done) return; done=true; timers.forEach(clearTimeout); el.classList.add('cut'); setTimeout(()=>{ el.hidden=true; el.className='shadow'; el.innerHTML=''; skipCurrent=null; res(); },D.after==='plume'?1300:420);
+    const fin=()=>{ if(done) return; done=true; timers.forEach(clearTimeout); el.classList.add('cut'); setTimeout(()=>{ el.hidden=true; el.className='shadow'; el.innerHTML=''; skipCurrent=null; if(replay&&bgmWas){ S.bgm=null; bgm(bgmWas); } res(); },D.after==='plume'?1300:420);
       if(D.after==='plume') setTimeout(()=>{ el.classList.remove('cut'); el.innerHTML=SH+`<rect width="1600" height="900" fill="#000"/><path d="M700,520 C760,360 900,330 960,380 C880,390 820,440 790,520 Z" fill="#7a1f1a" opacity=".85"/></svg><div class="sh-cap">…붉은 꿩 깃털</div>`; },450); };
     timers.push(setTimeout(()=>{ if(D.move) D.move(svg); },80));
     D.seq.forEach(s=>timers.push(setTimeout(()=>Music.sting(s[1]),s[0])));
@@ -3728,7 +3768,7 @@ function playShadow(kind,replay){
 function darkBG(a,b){ return SV+`<defs>${lg('dkbg',[[0,a],[1,b]])}</defs><rect width="1600" height="900" fill="url(#dkbg)"/><rect y="700" width="1600" height="200" fill="#000" opacity=".25"/></svg>`; }
 const sceneView=(a,b)=>({bg:darkBG(a,b),desk:'',pos:['50%','-4%','96%'],posImg:['50%','-6%','94%']});
 const prologueView=(a,b)=>({bg:darkBG(a,b),desk:'',pos:['50%','0%','90%'],nochar:true});
-async function gotEv(id,msg){ if(S.found.has(id)) return; S.found.add(id); Music.sting('get'); track('ev_found',{id:id,from:'scene'}); showEvidence(id); await say('guide','normal',msg||`증거 수첩에 [[${EV_BY_ID[id].title}]]을(를) 넣었다.`); hideEvidence(); }
+async function gotEv(id,msg){ if(S.found.has(id)) return; S.found.add(id); Music.sting('get'); track('ev_found',{id:id,from:'scene'}); showEvidence(id); await say('guide','normal',msg||`증거 수첩에 [[${EV_BY_ID[id].title}]]${josa(EV_BY_ID[id].title,'을를')} 넣었다.`); hideEvidence(); }
 /* 결과용: 어떤 증언에서 처음 맞힌 증거 */
 function firstHit(key){ const x=(S.log||[]).find(l=>l.ok&&String(l.line).startsWith(key+' ')); return x?x.card:null; }
 
@@ -3752,10 +3792,10 @@ function regCase(n,def){
 const SAVEX=(n,role)=>`yj-story-${n}-${role}`;
 function hasSaveX(n,role){ try{ const v=JSON.parse(store.get(SAVEX(n,role))||'null'); return v&&v.phase?v:null; }catch(e){ return null; } }
 function clearSaveX(n,role){ try{ localStorage.removeItem(SAVEX(n,role)); }catch(e){} }
-function phaseNameX(p){ return `${Math.ceil(p/2)}일차 ${p%2?'조사':'법정'}`; }
+function phaseNameX(p){ if(p===7) return '4일차 법정'; return `${Math.ceil(p/2)}일차 ${p%2?'조사':'법정'}`; }
 function saveAtX(phase){
   store.set(SAVEX(S.case,S.role),JSON.stringify({phase:phase,found:[...S.found],seen:[...(S.seen||[])],trust:S.trust,misses:S.misses||0,presses:S.presses||0,log:S.log||[],used:[...(S.used||[])],talked:[...(S.talked||[])],unlocked:[...(S.unlocked||[])],
-    flags:S.flags||{},terms:[...(S.terms||[])],zoomed:[...(S.zoomed||[])],plums:[...(S.plums||[])],observes:S.observes||0,charges:S.charges,when:Date.now()}));
+    flags:S.flags||{},terms:[...(S.terms||[])],zoomed:[...(S.zoomed||[])],plums:[...(S.plums||[])],observes:S.observes||0,charges:S.charges,storyMode:!!S.storyMode,claimMiss:S.claimMiss||0,vkMiss:S.vkMiss||0,stamps:S.stamps||0,when:Date.now()}));
 }
 function startCaseX(n,role,resume,opt){
   const D=CASE_DATA[n]; if(!D||!D.roles[role]) return;
@@ -3766,10 +3806,10 @@ function startCaseX(n,role,resume,opt){
   document.body.classList.toggle('judge-mode',role==='judge');
   let from=0; const v=resume?hasSaveX(n,role):null;
   if(v){ S.found=new Set(v.found); S.seen=new Set(v.seen||[]); S.trust=v.trust||5; S.misses=v.misses||0; S.presses=v.presses||0; S.log=v.log||[]; S.used=new Set(v.used||[]); S.talked=new Set(v.talked||[]); S.unlocked=new Set(v.unlocked||[]);
-    S.flags=v.flags||{}; S.terms=new Set(v.terms||[]); S.zoomed=new Set(v.zoomed||[]); S.plums=new Set(v.plums||[]); S.observes=v.observes||0; if(v.charges) setCharges(v.charges.list,v.charges.label); renderGauge(); from=v.phase; }
+    S.flags=v.flags||{}; S.terms=new Set(v.terms||[]); S.zoomed=new Set(v.zoomed||[]); S.plums=new Set(v.plums||[]); S.observes=v.observes||0; S.storyMode=!!v.storyMode; S.claimMiss=v.claimMiss||0; S.vkMiss=v.vkMiss||0; S.stamps=v.stamps||0; if(v.charges) setCharges(v.charges.list,v.charges.label); renderGauge(); from=v.phase; }
   else clearSaveX(n,role);
   gagEv(); renderGauge(); paintMuk();
-  dayStart(); track('start',{resume:!!v,from:from,story:S.storyMode});
+  newRun(!!v); dayStart(); track('start',{resume:!!v,from:from,story:S.storyMode});
   (async()=>{ if(!from) await caseIntro(); D.roles[role](from); })();
 }
 /* 4일 진행: 날마다 [조사] → [법정] → 하루 끝. days[i] = {inv, court, learned} */
@@ -3824,9 +3864,9 @@ async function presentPair(lead,a,b,o){
   o=o||{};
   const first=await presentFor(lead+' (첫 번째)',[a,b],{quiet:true,noGain:true,allowUsed:true,hint:o.hint}); if(!first) return null;
   const other=first===a?b:a;
-  const second=await presentFor(`‘${EV_BY_ID[first].title}’와(과) 맞댈 두 번째 증거를 고르세요.`,[other],{quiet:true,noGain:true,allowUsed:true,hint:o.hint}); if(!second) return null;
+  const second=await presentFor(`‘${EV_BY_ID[first].title}’${josa(EV_BY_ID[first].title,'과와')} 맞댈 두 번째 증거를 고르세요.`,[other],{quiet:true,noGain:true,allowUsed:true,hint:o.hint}); if(!second) return null;
   Music.sting('realize'); showEvidence(first); await wait(500); showEvidence(second);
-  await say(ME(),'present',o.say||`‘${EV_BY_ID[first].title}’와 ‘${EV_BY_ID[second].title}’을 맞대 보면…!`); hideEvidence();
+  await say(ME(),'present',o.say||`‘${EV_BY_ID[first].title}’${josa(EV_BY_ID[first].title,'과와')} ‘${EV_BY_ID[second].title}’${josa(EV_BY_ID[second].title,'을를')} 맞대 보면…!`); hideEvidence();
   await gainTrust(); track('pair',{a:first,b:second}); return [first,second];
 }
 async function victim(who,lines,intro){
@@ -3845,19 +3885,22 @@ async function sortClaims(list,o){
     await say(C.who,C.expr||'confident',C.text,{tag:'주장'});
     if(stage===1&&C.ans==='op'){ await say('judge','normal',C.demo||'이런 말은 좋다·나쁘다를 말하는 [[생각]]이오. 내일부터는 이런 주장을 ‘의견일 뿐’으로 가르게 될 것이오.'); if(C.after) await line(C.after); continue; }
     const keys=(stage===1?['ok','no']:['ok','no','op']).concat(C.ans==='bad'||o.withBad?['bad']:[]);
-    let miss=0;
+    let miss=0, altOk=false;
     for(;;){
       const c=await choiceSheet(`주장 가르기: “${plain(C.text)}”`,keys.map(k=>({t:CLAIM_OPTS[k],ok:k===C.ans,k:k})));
       track('claim',{text:plain(C.text).slice(0,60),pick:c.k,ans:C.ans,ok:c.ok});
+      if(miss===0) C.firstPick=c.k;
       if(c.ok){ break; }
+      if(C.alt&&C.alt[c.k]){ await say('judge','normal',C.alt[c.k]); altOk=true; break; }
       miss++; S.claimMiss=(S.claimMiss||0)+1;
       await say('judge','stern',(C.fb&&C.fb[c.k])||CLAIM_FB[C.ans]);
-      if(miss===2) await say('judge','normal','…판사, 하나만 일러 주겠소. [[확인됨]]은 증거가 있을 때, [[확인 안 됨]]은 증거가 없거나 반대 증거가 있을 때, [[의견일 뿐]]은 좋다·나쁘다 같은 생각을 말할 때요.');
+      if(miss===2) await say('judge','normal','…판사, 하나만 일러 주겠소. [[확인됨]]은 증거가 있을 때, [[확인 안 됨]]은 ‘있었던 일’을 말하는데 증거가 없거나 반대 증거가 있을 때, [[의견일 뿐]]은 증거로 맞다 틀리다를 가릴 수 없는 말(좋다·나쁘다, 마음속, ‘~했을 것이다’)일 때요.');
       await loseTrust(); if(S.trust<=0){ await loseTrial(); return false; }
     }
-    if(C.ev){ const id=await presentFor(C.ans==='ok'?'이 주장을 확인해 주는 증거를 고르세요.':C.ans==='bad'?'이 주장을 막는 원칙 카드를 고르세요.':'이 주장이 확인되지 않는 까닭을 보여 줄 증거를 고르세요.',C.ev,{noGain:true,allowUsed:true}); if(!id) return false; }
-    else if(stage>=3&&C.ans==='no'){ const w=await choose('왜 ‘확인 안 됨’인가요?',[{t:'이것을 증명할 기록이 아직 없다.',ok:true},{t:'반대되는 증거가 이미 있다.',ok:false,fb:'반대 증거가 있는 것이 아니라, 증명할 기록이 아직 없는 것이오. 빠진 것이 무엇인지 보시오.'}],{noGain:true}); if(!w) return false; }
-    if(stage>=3&&C.ans==='op'&&C.opPhrase){ const parts=plain(C.text).split(C.opPhrase); const opts=[{t:C.opPhrase,ok:true}].concat(parts.map(x=>x.trim()).filter(x=>x.length>1).map(x=>({t:x,ok:false,fb:'그 부분은 확인할 수 있는 일이오. 말하는 사람의 생각이 담긴 말을 찾으시오.'}))); const w=await choose('이 주장에서 ‘생각(의견)’이 담긴 말은 어디인가요?',opts,{noGain:true}); if(!w) return false; }
+    if(C.ev){ const id=await presentFor(C.ans==='ok'?'이 주장을 확인해 주는 증거를 고르세요.':C.ans==='bad'?'이 주장을 막는 원칙 카드를 고르세요.':'이 주장이 확인되지 않는 까닭을 보여 줄 증거를 고르세요.',C.ev,{noGain:true,allowUsed:true,hint:C.hint}); if(!id) return false; }
+    else if(stage>=2&&C.why==='counter'){ const w=await choose('왜 ‘확인 안 됨’인가요?',[{t:'이것을 증명할 기록이 아직 없다.',ok:false,fb:C.whyFb||'기록이 없는 것이 아니라, 방금 [[반대되는 말과 증거]]가 나왔소. 무엇이 서로 부딪치는지 보시오.'},{t:'반대되는 증언이나 증거가 이미 있다.',ok:true}],{noGain:true}); if(!w) return false; }
+    else if(stage>=3&&C.ans==='no'&&!altOk){ const w=await choose('왜 ‘확인 안 됨’인가요?',[{t:'이것을 증명할 기록이 아직 없다.',ok:true},{t:'반대되는 증거가 이미 있다.',ok:false,fb:'반대 증거가 있는 것이 아니라, 증명할 기록이 아직 없는 것이오. 빠진 것이 무엇인지 보시오.'}],{noGain:true}); if(!w) return false; }
+    if(stage>=3&&C.ans==='op'&&C.opPhrase&&!altOk){ const parts=plain(C.text).split(C.opPhrase); const opts=[{t:C.opPhrase,ok:true}].concat(parts.map(x=>x.trim()).filter(x=>x.length>1).map(x=>({t:x,ok:false,fb:'그 부분은 확인할 수 있는 일이오. 말하는 사람의 생각이 담긴 말을 찾으시오.'}))); const w=await choose('이 주장에서 ‘생각(의견)’이 담긴 말은 어디인가요?',opts,{noGain:true}); if(!w) return false; }
     if(C.after) await line(C.after);
     await gainTrust();
   }
@@ -4261,18 +4304,19 @@ async function gagInv(day){
   if(F){ showNpc({who:'ttolbang',expr:'base'},'base'); await say('ttolbang','base',F.say,{view:'inv'});
     const c=await choiceSheet(F.q||'똘방의 요약, 맞나요? 바로잡아 주세요.',F.opts.map(o=>({t:o.t,ok:true,right:!!o.ok,tag:'fix'})));
     track('fix',{day:day,ok:c.right}); showNpc({who:'ttolbang',expr:c.right?'joy':'shock'},c.right?'joy':'shock');
-    await say('ttolbang',c.right?'joy':'shock',c.right?(F.yes||'아, 그렇구나! 바로잡아 줘서 고마워요.'):(F.no||'어? 그게 아닌 것 같은데… 어제 일을 다시 떠올려 봐요.'),{view:'inv'}); hideNpc(); }
+    await say('ttolbang',c.right?'joy':'shock',c.right?(F.yes||(F.same?'그렇죠? 이번엔 제가 제대로 들었어요!':'아, 그렇구나! 바로잡아 줘서 고마워요.')):(F.no||'어? 그게 아닌 것 같은데… 어제 일을 다시 떠올려 봐요.'),{view:'inv'}); hideNpc(); }
 }
 /* 같은 곳을 자꾸 누르면: 5번째 똘방의 태클, 10번째 드러눕기 */
 async function gagRepeat(n){
   if(n===5) await tbLines([['ttolbang','shock','거기 벌써 다섯 번째예요! 거기엔 정말 아무것도 없다니까요.']]);
   else if(n===10) await tbLines([['ttolbang','sad','…저 여기 드러누울게요. 다른 데도 좀 봐 주세요. (똘방이 그 자리에 벌러덩 누웠다.)']]);
 }
+const CLAP_LINE={1:'아이고, 시작한다길래 그만…!',2:'옛날옛적 고조선이라기에 반가워서…!',3:'한강 이야기라기에, 나도 한강 근처에 살거든요!',4:'증인이 셋이나 온다길래 신이 나서…!',5:'새 판사님이 앉으셨다길래 축하하려고…!',6:'변호인이 멋있어서 그만…!',7:'이번엔 울지 않으려고 미리 손뼉을…!',8:'나쁜 대감이 잡혀 온다길래 속이 시원해서…!',9:'자리 고르는 재판은 처음이라 신기해서…!'};
 /* 법정: 1일차 박수 아저씨, 정해진 날 해치의 아재개그 */
 async function gagCourt(day){
   const G=XD(S.case).gag; if(!G) return;
   if(day===1&&G.clap!==false){ Music.sting('cheer'); await say('guide','normal','(방청석 맨 앞줄에서 누가 힘차게 박수를 친다. 짝짝짝짝!)');
-    await say('clapper','base',G.clap||'아이고, 시작한다길래 그만…!',{view:'witness'}); await say('judge','stern','딸랑. 방청석, 지금은 [[박수 칠 때가 아니오]].'); await say('clapper','sweat','…(슬그머니 손을 내린다)',{view:'witness'}); }
+    await say('clapper','base',G.clap||CLAP_LINE[S.case]||CLAP_LINE[1],{view:'witness'}); await say('judge','stern','딸랑. 방청석, 지금은 [[박수 칠 때가 아니오]].'); await say('clapper','sweat','…(슬그머니 손을 내린다)',{view:'witness'}); }
   if(G.pun&&day===(G.punDay||2)){ for(const x of G.pun) await say(x[0],x[1],x[2]); }
 }
 /* 재판 기록 보는 교사용: 웃음 관찰 (교사가 실제로 웃었는지 표시) */
@@ -4329,6 +4373,19 @@ CASE_EXTRA[1]={
     2:{ic:'📜',t:'성충과 흥수, 두 신하는 같은 길목을 막으라고 했어요. 왕은 누구의 말을 따랐을까요?'},
     3:{ic:'📚',t:'「삼국사기」는 백제가 무너지고 480여 년 뒤, 고려에서 엮은 책이에요.'},
     4:{ic:'⚖️',t:'오늘은 판결하는 날이에요. 혐의마다 판결의 종류, 이유, 근거를 함께 대요.'}},
+  terms:[
+    {w:'사료',d:'옛날 일을 알려 주는 글, 그림, 물건이에요. 이 법정에서는 사료가 증거가 돼요.'},
+    {w:'혐의',d:'죄를 지었을지도 모른다고 의심받는 일이에요. 아직 증명된 것은 아니에요.'},
+    {w:'증언',d:'증인이나 피고가 법정에서 하는 말이에요.'},
+    {w:'참작',d:'어쩔 수 없던 사정을 헤아려 주는 것이에요. 잘못이 사라지는 것은 아니에요.'},
+    {w:'결사대',d:'죽을 각오를 하고 싸우러 나선 군대예요.'},
+    {w:'편찬',d:'여러 기록을 모아 한 권의 책으로 엮는 일이에요.'},
+    {w:'귀양',d:'벌을 받아 먼 곳에 가서 살게 되는 것이에요.'},
+    {w:'향락',d:'술과 놀이에 빠져 지내는 것이에요.'},
+    {w:'기벌포',d:'금강이 바다와 만나는 곳이에요. 배를 타고 온 적이 들어오는 길목이었어요. 백강이라고도 불렀어요.'},
+    {w:'탄현',d:'백제의 도읍으로 넘어오는 산길 고개예요.'},
+    {w:'전해 들은 말',d:'직접 보지 않고 다른 사람에게서 들은 말이에요. 증거로서 힘이 약해요.'}],
+  teaser:'한밤중, 고조선의 성문으로 다가오는 횃불 행렬. 다음 피고가 내민 [[밀서]] 한 장은, 진짜일까?',
   record:['나라가 무너진 뒤 당나라로 끌려간 사비성 백성들','무너진 집과 흩어진 가족','황산벌에서 끝까지 싸운 계백의 결사대'],
   lesson:{opts:[{t:'경고를 듣고도 따르지 않은 선택에는 책임이 따른다.',r:'그렇소. 왕의 자리는 듣고, 고르는 자리요.'},{t:'소문과 기록은 다르다.',r:'그렇소. ‘3천’이라는 숫자는 어느 옛 기록에도 없었소.'},{t:'기록에도 쓴 사람의 평가가 섞일 수 있다.',r:'그렇소. 누가, 언제 썼는지 함께 보아야 하오.'}]},
   gag:{scene:'말순 할머니 「옆집의 옆집의 옆집」',
@@ -4336,9 +4393,21 @@ CASE_EXTRA[1]={
       2:[['ttolbang','base','오늘은 강가 절벽에 [[말순 할머니]]가 와 계세요. 소문이라면 할머니가 제일 빠르대요!']],
       3:[['ttolbang','bang','오늘이야말로! 증거 나와라, 뚝딱!'],['ttolbang','sad','…메밀묵. 또 메밀묵.']]},
     fix:{2:{say:'어제 법정 요약! 피고가 그랬잖아요. 적은 [[육지로만]] 왔다고. 그러니까 바다는 걱정 안 해도 됐던 거죠?',opts:[{t:'아니야. 적은 바다 쪽 기벌포로도 들어왔어.',ok:true},{t:'맞아. 적은 육지로만 왔어.'}]},
-      3:{say:'어제 흥수 할아버지 말로는, 왕은 아무한테도 [[묻지 않고]] 혼자 정했대요. 맞죠?',opts:[{t:'아니야. 왕은 흥수에게 사람을 보내 물었고, 그러고도 대신들 쪽을 따랐어.',ok:true},{t:'맞아. 왕은 아무에게도 묻지 않았어.'}]}},
+      3:{say:'어제 흥수 할아버지 말로는, 왕은 흥수에게 사람을 보내 [[묻고도]] 대신들 쪽을 따랐대요. 맞죠?',same:true,opts:[{t:'맞아. 묻고, 듣고, 고른 것은 왕이었어.',ok:true},{t:'아니야. 왕은 아무에게도 묻지 않고 혼자 정했어.'}]}},
     pun:[['judge','normal','재판을 하도 오래 했더니 다리가 저리오. 그래서 오늘 나는 [[재판장]]이 아니라 [[저린장]]이오.'],['ttolbang','joy','하, 하하하! 재판장님 정말 최고예요!'],['guide','normal','(방청석은 조용하다. 똘방 혼자 웃었다.)']],punDay:3}};
 CASE_EXTRA[2]={
+  terms:[
+    {w:'박사',d:'여기서는 고조선의 높은 벼슬 이름이에요. 오늘날 공부를 많이 한 박사와는 달라요.'},
+    {w:'홀',d:'왕이 믿는 신하에게 내려 주던 납작한 옥 막대예요.'},
+    {w:'변경',d:'나라의 끝, 다른 나라와 맞닿은 땅이에요.'},
+    {w:'밀서',d:'몰래 주고받는 편지예요.'},
+    {w:'정당방위',d:'나를 해치려는 사람을 막으려고 어쩔 수 없이 한 행동이에요.'},
+    {w:'찬탈',d:'왕의 자리를 억지로 빼앗는 것이에요.'},
+    {w:'복속',d:'다른 나라의 다스림을 받게 되는 것이에요.'},
+    {w:'낙랑',d:'한나라가 고조선을 무너뜨린 뒤 그 땅에 둔 군의 이름이에요. 언제 생긴 이름인지가 중요해요.'},
+    {w:'진위',d:'진짜인지 가짜인지를 말해요.'},
+    {w:'공소',d:'검사가 재판을 열어 달라고 법정에 내는 것이에요. 거둘 수도 있어요.'}],
+  teaser:'553년, 백제가 76년 만에 되찾은 한강에 신라의 붉은 깃발이 올랐다. 이번에는 [[미운 피고를 변호]]해야 한다.',
   goal:{pros:'위만의 두 혐의를 증거로 따져요. 증명되지 않은 혐의는 스스로 거둘 줄도 알아야 해요.',def:'의뢰인 위만을 지켜요. 의뢰인의 거짓도, 가짜 증거도 그냥 넘기지 않아요.'},
   recall:{q:'지난 사건에서 ‘3천 궁녀’ 이야기는 왜 판결의 근거가 될 수 없었나요?',opts:[{t:'옛 기록에 없고, 직접 본 사람 없이 전해 들은 말이었기 때문',ok:true},{t:'의자왕이 착한 왕이었기 때문'},{t:'궁녀가 3천 명보다 훨씬 많았기 때문'}],
     yes:'잘 기억하고 있구려. 이번에는 [[훨씬 더 먼 옛날]]로 가겠소.',no:'…‘3천’이라는 숫자는 옛 기록 어디에도 없었고, 직접 본 사람도 없었소. 자, 이번에는 [[훨씬 더 먼 옛날]]로 가겠소.'},
@@ -4469,14 +4538,14 @@ const TERMS3=[
 
 /* ---------- 증언 묶음 ---------- */
 /* 어부는 모든 길이와 시간을 물고기로 센다. 참고용 잉어로 재어 보면 관산성은 볼 수 없는 거리 */
-const FISH_GAG=me=>[[me,'think','잉어 서른 마리 길이요?'],['player','think','(잉어 한 마리가… 음… 계산이 안 되네.)'],[me,'normal','잉어 한 마리가 몇 자인데요?'],['fisher','angry','그야 잉어마다 다르지!'],['judge','stern','…경위, [[참고용 잉어]]를 가져오시오.'],
+const FISH_GAG=me=>[[me,'normal','잉어 서른 마리 길이요?'],[ME(),'think','(잉어 한 마리가… 음… 계산이 안 되네.)'],[me,'normal','잉어 한 마리가 몇 자인데요?'],['fisher','angry','그야 잉어마다 다르지!'],['judge','stern','…경위, [[참고용 잉어]]를 가져오시오.'],
   ['ttolbang','fish','네! 여기 있습니다! 아주 싱싱해요!'],['guide','normal','(똘방이 살아 있는 잉어를 안고 들어왔다. 잉어가 증언대에서 펄떡이더니… 해치의 얼굴에 물을 튀겼다.)'],['judge','shock','…흠. 잉어 한 마리가 한 자 남짓. 서른 마리면 [[열 걸음 남짓]]이구려.'],
   [me,'confident','관산성은 지금의 충북 옥천 근처예요. 한강 나루에서 걸어서 [[며칠]] 걸리는 곳이죠. 증인, 정말 [[직접 보셨나요]]?'],['fisher','sweat','그, 그건…'],['judge','stern','증인, 본 것과 들은 것을 나누어 증언하시오.']];
 const T3fish=()=>({key:'어부',who:'fisher',allReveal:true,wrongR:[[['fisher','angry','그건 붕어 두 마리 값어치도 안 되오!']],[['fisher','base','허허, 그걸로는 고기 한 마리도 못 낚겠구려.']],[['fisher','angry','그 증거, 강물에 던져 버리시오!']]],lines:[
   {text:'나는 이 한강 나루에서 평생 고기를 잡은 사람이오.',expr:'base',press:[['rival','normal','평생이요? 그럼 551년 일도 기억하세요?'],['fisher','base','기억하다마다. 내가 젊을 때였지.']]},
   {text:'551년, 백제와 신라가 함께 고구려를 몰아냈지. 그날은 정말 기뻤소.',expr:'base',press:[['rival','think','(그때까지는 함께 싸웠구나.)'],['fisher','base','그런데 기쁨은 오래가지 않았소.']]},
-  {text:'그런데 바로 그해, 신라 놈들이 이 나루까지 몽땅 차지했소!',expr:'angry',lie:true,ev:'J2',press:[['rival','normal','바로 그해에요?'],['fisher','angry','그렇다니까! 551년에!']],
-   hit:[['rival','present','551년의 기록입니다. 그해 한강 [[하류 6군]]은 백제가, [[상류 10군]]은 신라가 나누어 가졌어요.'],['rival','confident','이 나루가 신라 땅이 된 건 551년이 아니라 [[553년]]입니다. 증인의 말은 2년이나 앞당겨졌어요!'],['fisher','angry','으, 으윽… 몇 해 차이가 뭐 그리 대수요!']]},
+  {text:'그런데 바로 그해, 신라 놈들이 이 나루까지 몽땅 차지했소!',expr:'angry',lie:true,ev:['J2','J3'],press:[['rival','normal','바로 그해에요?'],['fisher','angry','그렇다니까! 551년에!']],
+   hit:[['rival','present','기록을 보시죠. 551년에는 한강 [[하류 6군]]은 백제가, [[상류 10군]]은 신라가 나누어 가졌어요.'],['rival','confident','이 나루가 신라 땅이 된 건 551년이 아니라 [[553년]]입니다. 증인의 말은 2년이나 앞당겨졌어요!'],['fisher','angry','으, 으윽… 몇 해 차이가 뭐 그리 대수요!']]},
   {text:'그리고 성왕을 죽이라 명한 것도 신라 왕이오. 관산성은 여기서 [[잉어 서른 마리]] 길이밖에 안 되니, 내가 다 알지!',expr:'angry',reveal:4,press:FISH_GAG('rival')},
   {text:'…직접 본 건 아니오. 장터에서 다들 그렇게 말하더란 말이오.',expr:'base',hidden:true,gives:['J8']}
 ]});
@@ -4496,7 +4565,8 @@ const T3haram=reveal=>({key:'하람 논고',who:'player',lines:[
   reveal?{text:'피고가 한강을 원한 까닭은 백제를 괴롭히려는 것 말고는 아무것도 없었어요.',expr:'stand',lie:true,ev:'J6',press:[['rival','think','아무것도 없었다고요?'],['player','stand','네. 미워서 빼앗은 거예요.']],
    hit:[['rival','present','한강 하구는 [[서해 바닷길]]의 문이었어요. 신라는 그 길로 중국과 오가려 했습니다.'],['rival','normal','이유가 있었다고 빼앗은 일이 옳아지는 건 아니에요. 하지만 ‘미워서 빼앗았을 뿐’이라는 말은 사실과 달라요.'],['player','upset','…']]}
    :{text:'피고가 한강을 원한 까닭은 백제를 괴롭히려는 것 말고는 아무것도 없었어요.',expr:'stand',press:[['rival','think','(진흥왕의 이유를 말하면 반박할 수 있는데… 숨기기로 했잖아.)'],['player','stand','반박하지 못하시는군요.']]},
-  {text:'551년에 함께 싸운 것도 결국 한강을 노린 속임수였습니다.',expr:'stand',press:[['rival','normal','그때 한강 하류는 누가 가졌죠?'],['player','sweat','…백제요.'],['rival','confident','속임수였다면 왜 하류를 백제에 두었을까요?']]}
+  {text:'551년에 함께 싸운 것도 결국 한강을 노린 속임수였습니다.',expr:'stand',press:[['rival','normal','그때 한강 하류는 누가 가졌죠?'],['player','sweat','…백제요.'],['rival','confident','속임수였다면 왜 하류를 백제에 두었을까요?']],
+   bonus:{ev:'J2',hit:[['ME','present','551년의 나누기 기록이에요. 하류 6군은 [[백제]]가 가졌어요. 속임수였다면 가장 좋은 땅을 내줄 까닭이 없죠.'],['player','upset','…윽.']]}}
 ]});
 const SEONG3=[['base','백제의 왕, 성왕이오.'],['base','한강 하류는 475년 고구려에 빼앗긴 뒤 [[76년 만에]] 되찾은 우리 옛 땅이었소.'],['sad','그 땅을 2년 만에, 120년 넘게 손잡아 온 이웃에게 빼앗겼소.'],['sad','나는 아들을 도우러 관산성으로 가다가… 골짜기에서 목숨을 잃었소.'],['base','내가 바라는 것은 하나요. [[있었던 일]]만큼은 지우지 말아 주시오.']];
 
@@ -4528,7 +4598,7 @@ async function verdictLines3(){
   await say('judge','normal','판결을 내리겠소.');
   chargeSt(0,'resp'); await say('judge','stern','혐의 ①. 피고는 120년 넘게 이어 온 동맹을 깨고, 백제가 되찾은 한강 하류를 빼앗았소. 나라의 판단이었으나 그 결과는 무겁소. [[책임 있음]]. 벌하지 않지만, 역사에 영원히 기록하오.');
   if(S.flags.drop&&S.flags.drop[1]) await say('judge','normal','혐의 ②. 검사가 스스로 거두었소. [[더 판단하지 않소]].');
-  else { chargeSt(1,'innocent'); await say('judge','normal','혐의 ②. 성왕은 싸움터에서 목숨을 잃었고, 피고가 죽이라 명했다는 증거는 없소. 전해 들은 말과 이름 없는 쪽지로는 벌할 수 없소. [[무죄]].'); }
+  else { chargeSt(1,'innocent'); await say('judge','normal','혐의 ②. 성왕은 싸움터에서 목숨을 잃었고, 피고가 죽이라 명했다는 증거는 없소. '+(S.found.has('J10')?'전해 들은 말과 이름 없는 쪽지로는':'전해 들은 말로는')+' 벌할 수 없소. [[무죄]].'); }
   if(S.flags.drop&&S.flags.drop[2]) await say('judge','normal','혐의 ③. 검사가 스스로 거두었소. [[더 판단하지 않소]].');
   else { chargeSt(2,'innocent'); await say('judge','normal','혐의 ③. 551년에 한강 하류는 백제 땅이었고, 순수비는 그 뒤에 세운 것이오. ‘처음부터’ 노렸다는 것은 증명되지 않았소. [[무죄]].'); }
   await say('judge','normal','미운 피고에게도, 법정은 [[증명된 만큼만]] 죄를 묻소. 그러나 증명된 죄는 하나도 지우지 않소.');
@@ -4693,7 +4763,13 @@ async function prosD1_3(){
   bgm('testimony'); await titleCard('― 증언 ―','신라가 모든 것을 빼앗았다');
   const T=T3fish(), vis=T.lines.filter(l=>!l.hidden);
   for(let i=0;i<vis.length;i++) await say('fisher',vis[i].expr,vis[i].text,{testimony:true,tag:`증언 ${i+1}/${vis.length}`});
-  await say('judge','normal','변호인, 반대 신문을 하시오. 검사는 [[지켜보시오]].');
+  await say('judge','normal','변호인이 따지기 전에, 검사가 [[자기 증인의 말]]을 먼저 가려 보시오.');
+  if(!await choose('어부의 말 가운데, 어부가 직접 보았다고 할 수 없는 말은?',[
+    {t:'551년에 백제와 신라가 함께 고구려를 몰아냈다.',ok:false,fb:'그때 어부는 이 나루에 있었소. 나루가 백제 땅이 된 일은 직접 겪은 일이오.'},
+    {t:'신라의 깃발이 이 나루에 걸렸다.',ok:false,fb:'깃발은 어부가 사는 나루의 성책에 걸렸소. 날마다 보았을 것이오.'},
+    {t:'성왕을 죽이라 명한 것은 신라 왕이다.',ok:true}],{hint:'어부는 평생 한강 나루에 있었소. 그 자리에서 볼 수 [[없는]] 일이 무엇이오?'})) return false;
+  await say('player','think','(왕이 내린 명을 나루의 어부가 어떻게 알지? …내 증인이지만, 여기가 약해.)');
+  await say('judge','normal','변호인, 반대 신문을 하시오.');
   bgm('cross');
   await shout('objection'); showEvidence('J2');
   await say('rival','present','551년의 기록입니다. 그해 한강 [[하류 6군은 백제]]가 가졌어요. 이 나루가 신라 땅이 된 건 553년이에요!',{action:true}); hideEvidence();
@@ -4720,7 +4796,7 @@ async function prosD2_3(){
   if(!await testimony(T,'나는 왕의 명을 받들었다','검사도 자기 증인의 말을 따져야 해요')) return false;
   bgm('crisis');
   await say('rival','normal','검사, 방금 들으셨죠? 왕의 명은 ‘구원하라’였어요.');
-  if(S.found.has('J10')) await say('rival','think','혐의 ②의 근거가 혹시 그 쪽지라면… 증거 수첩에서 [[확대해]] 보는 게 좋을 거예요.');
+  if(S.found.has('J10')) await say('rival','think','하람, 혹시 이름도 없는 쪽지 같은 걸 믿은 건 아니지? 수첩에 있는 건 전부 [[확대해]] 봐.');
   await say('judge','stern','검사, 혐의 ②를 어떻게 하겠소?');
   const drop=await withdrawChoice(1,'혐의 ②(성왕을 죽이라 명한 죄)를 어떻게 할까요?','유지합니다. 성왕은 신라군에게 목숨을 잃었습니다.','거둡니다. 왕이 죽이라 명했다는 증거가 없습니다.');
   if(drop){ await say('guide','normal','방청석에서 야유가 쏟아졌다. “백제 편 아니었어?”'); await say('judge','normal','…용기 있는 검사요.'); await say('rival','shock','하람…!'); }
@@ -4824,7 +4900,7 @@ const EVIDENCE4=[
   {id:'H11',type:'증언',icon:'scroll',title:'경순왕의 선택',body:'“나는 싸우는 대신 나라를 고려에 넘겼소. 백성이 더 피 흘리지 않게.” (935년 신라는 고려에 나라를 넘겼다.)',src:'4일차 법정 · 「삼국사기」 바탕 (대사는 상상)',trust:3,note:'같은 시대, 다른 선택이에요.'},
   {id:'H13',reuse:true,type:'증언',icon:'scroll',title:'능문의 증언',body:'“왕을 포석정에서 궁으로 데려오라는 명은 위에서 내려왔소. 나는 그 어른의 깃털만 보고 따랐소.”',src:'1일차 법정, 능문의 숨은 말 (상상)',trust:2,note:'명을 내린 사람이 따로 있어요.'},
   {id:'H12',type:'문서',icon:'scroll',fake:true,y:927,title:'목격담 종이',body:'“927년 겨울, [[후백제]] 왕 견훤이 직접 칼을 들어 왕을 해쳤다. 내가 똑똑히 보았다.” 이름이 적혀 있지 않다.',src:'경주 궁궐 마당에 떨어져 있던 종이',trust:1,note:'누가 쓴 종이일까요? 그 시대 사람이 쓴 말일까요?',
-   zoom:{say:['종이를 크게 확대해 보았다.','오른쪽 아래 귀퉁이에 작은 [[매화 모양 먹 얼룩]]. 어디서 본 것 같다.','그날 사람들은 견훤의 나라를 그냥 [[백제]]라고 불렀다. ‘후백제’는 [[뒷날]] 옛 백제와 구분하려고 붙인 이름인데… 927년의 목격자가 이 말을 썼을까?'],plum:true,note:'매화 모양 먹 얼룩. 927년 목격담에 뒷날 붙은 이름 ‘후백제’가 쓰였다. 쓴 사람의 이름도 없다.'}},
+   zoom:{say:['종이를 크게 확대해 보았다.','오른쪽 아래 귀퉁이에 작은 [[매화 모양 먹 얼룩]]. 어디서 본 것 같다.','그날 사람들은 견훤의 나라를 그냥 [[백제]]라고 불렀다. 뒷날 엮은 책이나 뒷날 새긴 글은 옛 백제와 구분하려고 [[‘후백제’]]라고 쓰지만… 927년 그날 직접 본 목격자가 이 말을 썼을까?'],plum:true,note:'매화 모양 먹 얼룩. 927년 목격담에 뒷날 붙은 이름 ‘후백제’가 쓰였다. 쓴 사람의 이름도 없다.'}},
   {id:'H14',type:'증언',icon:'scroll',tag:'imagined',title:'뒷문에서 본 장수',body:'김 아찬: “뒷문으로 빠져나갈 때, 투구에 붉은 깃털 [[둘]]을 꽂은 나이 든 장수가 포석정 쪽에서 오는 것을 보았소. 다른 장수들이 모두 고개를 숙였지.”',src:'1일차 법정, 김 아찬이 기절하지 않은 단 한 번 (상상)',trust:2,note:'겁쟁이 증인이 직접 본 장면이에요.'},
   {id:'HD1',type:'유물',icon:'censer',title:'포석정의 술잔',body:'포석정 돌 물길 옆에서 나온 작은 술잔.',src:'포석정',trust:2,note:'이 술잔이 쟁점과 이어질까요?'},
   {id:'HD2',type:'유물',icon:'censer',title:'고려의 동전',body:'고려 때 만든 쇠 동전 한 닢. 996년에 처음 만든 ‘건원중보’다.',src:'궁궐 뒷문 근처',trust:3,note:'927년의 일과 시대가 맞을까요?'}
@@ -4904,7 +4980,7 @@ const LOCS4=[
      {id:'v-hi',t:'이 마을은요?',lines:[['villager','base','허허, 산 좋고 물 좋은 가은이라오.']]},
      {id:'v-child',t:'어린 시절',lock:'H5',must:true,lockSay:'(노인은 허허 웃기만 한다. 견훤이 나라를 세우며 한 말을 보여 주면 무언가 말해 줄지도 모른다.)',
       lines:[['villager','base','의자왕의 원한? 백제를 잇는다고?'],['villager','base','허허… 그 아이는 이 마을에서 자란 [[신라 아이]]요. 커서는 신라 군인이 되었지.'],['ME','shock','(백제의 복수자가… 신라에서 자란 신라 군인이었다고?)']]}],
-    present:{H5:{lines:[['villager','base','허허, 거창한 말이로구먼.']],unlock:'v-child'},H6:{lines:[['villager','base','그 비석 말이오? 마을 사람이면 다 아오.']]}},
+    present:{H5:{lines:[['villager','base','허허, 거창한 말이로구먼.']],unlock:'v-child'},H6:{lines:[['villager','base','그 나무패 말이오? 마을 사람이면 다 아오.']]}},
     def:[['villager','base','허허, 그게 뭐요?']]}]},
   {id:'geumsan',name:'금산사',time:'아침',from:3,rooms:[
     {id:'gs-hall',name:'법당',intro:'김제 금산사의 법당이다. 935년, 견훤이 이 절에 갇혔다.',
@@ -5038,26 +5114,29 @@ async function d1_4(){
   bgm('testimony'); await say('achan','base','신라의 아찬, 김가요. 그날 궁궐에 있었소. …큰 소리만 안 내 주시면 좋겠소.');
   if(!await testimony(T4achan(),'나는 왕을 지키려 했소','“이의 있습니다!”가 들리면… 증인을 잘 지켜보세요')) return false;
   await achanTruth();
-  chargeSt(0,'clear','도망침 · 왕을 죽음으로 몬 사람은 아님');
-  await say('judge','normal','비겁했지만, 왕을 죽음으로 몬 사람은 아니군. 다음 증인.');
+  chargeSt(0,'sus','뒷문으로 빠져나감');
+  await say('judge','normal','도망친 까닭도, 뒷문에서 본 것도 카드에 적어 두겠소. 다음 증인.');
   // 증인 ② 능문
   bgm('testimony'); await say('neungmun','base','백제의 장수, 능문이오. …여기서는 뒷날 이름으로 ‘후백제’라 부른다지?');
   if(!await testimony(T4neung(),'나는 명을 따랐을 뿐')) return false;
-  chargeSt(1,'clear','명을 받음 · 명을 내린 사람이 따로 있음');
-  await say('judge','normal','명을 내린 사람이 따로 있다… 마지막 증인.');
+  chargeSt(1,'sus','군사를 이끎 · 깃털을 보고 따랐다고 함');
+  await say('judge','normal','…깃털이라. 그 말도 카드에 적어 두겠소.');
+  if(S.trust<bellsMax()&&!S.storyMode){ S.trust=Math.min(bellsMax(),S.trust+2); S.slip=false; renderGauge(); Music.sting('heal'); await say('judge','normal','증인이 셋이나 되니 잠시 쉬어 가겠소. 금 간 방울을 [[닦아 두었으니]] 마저 살피시오.'); }
+  await say('judge','normal','마지막 증인.');
   // 증인 ③ 늙은 사신
   bgm('testimony'); await say('envoy','old','허허, 백제 대왕께서 보낸 늙은 사신이오. 아이들 놀이에 늙은이까지 불렀구먼.');
+  await say('guide','normal','(늙은 사신이 허리를 굽혔다. 모자에 붉은 꿩 깃털 하나가 꽂혀 있다.)');
   await say('judge','normal','증인, 이름이 무엇이오?');
   await say('envoy','old','[[이름 없는 늙은이]]요. 그냥 사신이라 부르시오.');
   await say('player','think','(이름을 숨긴다… 왜지?)');
   const T=T4old(); T.onHit=async()=>{ Music.stop(0.05); Music.sting('realize'); };
   if(!await testimony(T,'나는 늦게 도착한 사신일 뿐')) return false;
-  chargeSt(2,'sus','너무 많이 앎 · 깃털 하나가 빠짐');
+  chargeSt(2,'sus','늦게 왔다고 함 · 모자의 깃털 하나');
   S.flags.firstClue=firstHit('늙은 사신')==='H2'?'feather':'word';
   /* 엉뚱한 사람을 지목하면 방울 −2, 해치가 그 사람이 그날 한 일을 다시 정리해 주고 다시 고름 (막히지 않음) */
-  const PICK=[{t:'김 아찬. 왕을 버리고 도망쳤습니다.',ok:false,tag:'achan',fb:'김 아찬은 그날 무서워 [[뒷문으로 도망쳤소]]. 비겁했지만, 왕을 죽음으로 몬 사람은 아니오.'},
-    {t:'능문. 군사를 이끌고 왕을 데려왔습니다.',ok:false,tag:'neung',fb:'능문은 [[명을 받은 사람]]이오. 그 명을 내린 어른의 깃털만 보고 따랐다 하지 않았소?'},
-    {t:'늙은 사신. 늦게 온 사신이 알 수 없는 일을 알고, 그날 떨어진 깃털은 그의 모자에 꽂힌 깃털과 짝입니다.',ok:true,tag:'envoy'}];
+  const PICK=[{t:'김 아찬. 끝까지 왕을 지켰다고 하고는 뒷문으로 달아났고, 그날 본 것을 처음부터 말하지 않았습니다.',ok:false,tag:'achan',fb:'김 아찬은 그날 무서워 [[뒷문으로 도망쳤소]]. 비겁했지만, 왕을 죽음으로 몬 사람은 아니오.'},
+    {t:'능문. 군사를 이끌고 궁궐에 들어가 왕을 데려왔고, 궁궐을 건드리지 않았다고 거짓말을 했습니다.',ok:false,tag:'neung',fb:'능문은 [[명을 받은 사람]]이오. 그 명을 내린 어른의 깃털만 보고 따랐다 하지 않았소?'},
+    {t:'늙은 사신. 늦게 왔다면서 새 왕을 고른 까닭을 알고, 포석정에서 나온 것과 같은 깃털을 꽂고 있습니다.',ok:true,tag:'envoy'}];
   for(let k=0;;k++){
     const c=await choiceSheet('누구를 피고로 세우겠습니까?',PICK);
     if(k===0) track('first_pick',{pick:c.tag,ok:c.ok});
@@ -5069,18 +5148,23 @@ async function d1_4(){
   Music.stop(0.02); await slam(); await shout('objection');
   await say('player','present','피고는 당신입니다, 늙은 사신. 아니, [[그날 군대를 이끈 사람]]!',{action:true});
   Music.sting('thud'); flash(); shake('quake'); await wait(500);
-  unmask4(true); S.flags.unmasked=true; chargeSt(2,'defendant','정체: 견훤');
+  unmask4(true); S.flags.unmasked=true; chargeSt(0,'clear','도망쳤지만, 명을 내린 사람은 아님'); chargeSt(1,'clear','명을 받은 사람'); chargeSt(2,'defendant','정체: 견훤');
   bgm('crisis');
   await say('gyeonhwon','angry','…그래. 내가 [[견훤]]이다.',{action:true});
   await say('judge','normal','…그대가 바로 [[내가 부른 사람]]이었구려.');
   await say('gyeonhwon','angry','그러나 나는 죄인이 아니라 [[백제의 복수자]]다! 의자왕의 원한을 갚으러 왔을 뿐이다!');
   Music.sting('murmur'); await wait(900); await gavel();
   await say('judge','stern','검사, 피고를 세우시오.');
-  await say('player','confident','피고 견훤. 혐의는 두 가지입니다. 첫째, [[경주를 짓밟고 경애왕을 죽음으로 몬 죄]]. 둘째, [[자기가 세운 나라를 무너뜨리는 데 앞장선 죄]]입니다.');
-  setCharges(C4CH());
+  await say('player','confident','피고 견훤. 혐의는 [[경주를 짓밟고 경애왕을 죽음으로 몬 죄]]입니다. 피고가 그 뒤에 한 일도 더 조사하겠습니다.');
+  setCharges(C4CH().slice(0,1));
   await say('rival','confident','변호인 누리입니다. 지금부터 피고 견훤을 변호하겠습니다.');
   await say('judge','normal','검사, 혐의 ①의 근거로 오늘 낼 증거가 있소?');
-  S.expect=['H1','H13']; S.allowUsed=true; const id=await pickEvidence('혐의 ①의 근거로 낼 증거를 고르세요. (근거는 4일차 판결에서 다시 따집니다)'); S.expect=null; S.allowUsed=false;
+  let id=null;
+  for(;;){
+    S.expect=['H1','H13']; S.allowUsed=true; id=await pickEvidence('혐의 ①의 근거로 낼 증거를 고르세요. (근거는 4일차 판결에서 다시 따집니다)'); S.expect=null; S.allowUsed=false;
+    if(['H1','H13','H14','H12'].includes(id)) break;
+    await say('judge','normal',EV_BY_ID[id].gag?'…검사, 그것은 [[메밀묵]]이오. 다시 고르시오.':`‘${EV_BY_ID[id].title}’만으로는 피고가 그날 군대를 이끌었다는 것을 보일 수 없소. 다시 고르시오.`);
+  }
   showEvidence(id); await say('player','present',`근거는 ‘${EV_BY_ID[id].title}’입니다.`); hideEvidence();
   if(id==='H12'){ S.flags.usedFake=true; await say('rival','think','(그 종이… 쓴 사람의 이름이 없는데.)'); }
   track('basis_d1',{ev:id});
@@ -5108,7 +5192,13 @@ async function d2_4(){
 }
 async function d3_4(){
   await courtOpen(3);
-  await say('rival','confident','변호인은 증인을 신청합니다. 피고의 맏아들, [[신검]]입니다.');
+  await say('judge','normal','검사, 피고가 그 뒤에 한 일을 더 조사하겠다고 했소. 새로 세울 혐의가 있소?');
+  await say('player','think','(완산주, 금산사, 일리천… 피고가 자기 나라에 한 일이 하나 있었어.)');
+  if(!await presentFor('피고의 새 혐의를 세울 증거를 고르세요.',['H9'],{say:()=>'일리천의 깃발입니다. 936년, 고려군 맨 앞줄에 선 사람은 [[후백제를 세운 견훤]]이었습니다!',hint:'마지막 싸움이 벌어진 들판에서, 피고는 어느 쪽 앞줄에 서 있었소?'})) return false;
+  await say('player','confident','혐의 ②를 더합니다. [[자기가 세운 나라를 무너뜨리는 데 앞장선 죄]]입니다!');
+  setCharges(C4CH()); Music.sting('murmur'); await wait(600);
+  await say('gyeonhwon','angry','…그 까닭도 모르면서 함부로 말하지 마라!');
+  await say('rival','confident','그 까닭을 말해 줄 증인을 신청합니다. 피고의 맏아들, [[신검]]입니다.');
   Music.sting('murmur'); await wait(800); await gavel();
   bgm('testimony'); await say('singeom','base','…신검이오.');
   if(!await testimony(T4sin(),'아버지가 먼저 우리를 버렸다')) return false;
@@ -5185,7 +5275,7 @@ regCase(4,{title:'포석정의 그림자',desc:'숨은 피고 · 검사 · 난�
     inv:{1:[['ttolbang','bang','포석정이다! 증거 나와라, 뚝딱!'],['guide','normal','(방망이에서… 메밀묵이 아니라 [[붉은 깃털 부스러기]]가 팔랑 떨어졌다. 바람에 실려 포석정 물길 쪽으로 날아간다.)'],['ttolbang','shock','어, 어? 이번엔 메밀묵이 아니네요? 저도 처음 봐요!'],['ME','think','(물길 쪽으로 날아갔어… 그쪽을 꼼꼼히 살펴봐야겠어.)']],
       2:[['ttolbang','base','오늘은 궁궐 마당에 말순 할머니가 와 계세요. 또 “내가 다 봤다니까!” 하실 거예요.']],
       3:[['ttolbang','bang','금산사에서는 조용히! …증거 나와라, 뚝딱.'],['guide','normal','(작은 소리로 뚝딱. 메밀묵도 작은 것이 나왔다.)']]},
-    fix:{2:{say:'어제 법정 요약! 늙은 사신은 정말 모든 일이 끝난 뒤에 와서 [[아무것도 몰랐대요]]!',opts:[{t:'아니야. 새 왕을 누가 왜 골랐는지 알고 있었어. 그날 군대를 이끈 견훤이었어.',ok:true},{t:'맞아. 늦게 와서 아무것도 몰랐어.'}]},
+    fix:{2:{say:'어제 법정 요약! 늙은 사신은 들은 것밖에 모른다면서 [[너무 많이]] 알고 있었대요. 그래서 들킨 거죠?',same:true,opts:[{t:'맞아. 새 왕을 고른 까닭은 그날 군대를 이끈 사람만 알 수 있었어.',ok:true},{t:'아니야. 정말 아무것도 모르는 늙은 사신이었어.'}]},
       3:{say:'어제 법정 요약! 견훤은 백제 땅에서 태어난 [[백제 사람]]이었대요!',opts:[{t:'아니야. 상주 가은에서 태어나 신라의 군인이 되었어.',ok:true},{t:'맞아. 백제 땅에서 태어났어.'}]}},
     pun:[['judge','normal','포석정 사건이라 그런지… 오늘 재판은 [[물 흐르듯]] 하겠구려. 포석정 물길처럼.'],['ttolbang','joy','하하하! 물 흐르듯! 재판장님 오늘 기분 좋으시네요!'],['guide','normal','(아무도 웃지 않았다.)']],punDay:2},
   gojeung:['견훤의 출신(상주 가은현)과 신라 서남해 방수 군인 경력','892년 거병, 900년 완산주 후백제 건국과 ‘의자왕의 원한’ 발언','927년 경주 공격과 경애왕의 죽음, 김부(경순왕) 옹립','경애왕의 고려 구원 요청과 왕건의 출병','포석정 겨울 연회 기록과 제사 장소 해석','935년 금산사 유폐(석 달)와 탈출, 936년 일리천 전투','신검이 금강을 죽인 기록','건원중보 주조 연도(996년) — 미끼 증거','김 아찬·능문·늙은 사신 변장은 게임 속 상상','‘후백제’라는 이름이 쓰이기 시작한 때(그 시대 사람들은 ‘백제’라 부름) — 가짜 목격담의 시대 안 맞는 말'],
@@ -5240,9 +5330,9 @@ const LOCS5=[
       def:[['gatekeeper','base','늙은이는 잘 모르는 물건이오.']]}]}]},
   {id:'choegate',name:'최씨 집 대문 앞',time:'낮',intro:'최씨 집안의 대문이다. 궁궐 문보다 크고, 군사들이 지키고 있다.',
    miss:['돌바닥이다.','말발굽 자국이다.','아무것도 없다.'],
-   spots:[{x:30,y:10,w:40,h:56,label:'커다란 대문',ev:'Q3',say:['궁궐 문보다 큰 대문이다. 문 안쪽으로 관청 같은 건물이 보인다.','최씨 집안은 [[자기 집에 관청을 두고]] 벼슬을 정했다. 왕보다 큰 집이다.']},
-    {x:6,y:66,w:14,h:18,label:'청자 술병',ev:'QD1',say:['문 옆에 고려청자 술병이 놓여 있다.','멋진 청자다. 쟁점과 관계가 있을까?']},
-    {x:80,y:64,w:14,h:20,label:'박힌 화살',ev:'QD2',say:['담장에 몽골 화살 한 대가 박혀 있다.','몽골이 쳐들어온 건 다 아는 사실인데…']}]},
+   spots:[{x:30,y:36,w:32,h:42,label:'커다란 대문',ev:'Q3',say:['궁궐 문보다 큰 대문이다. 문 안쪽으로 관청 같은 건물이 보인다.','최씨 집안은 [[자기 집에 관청을 두고]] 벼슬을 정했다. 왕보다 큰 집이다.']},
+    {x:9,y:66,w:7,h:20,label:'청자 술병',ev:'QD1',say:['문 옆에 고려청자 술병이 놓여 있다.','멋진 청자다. 쟁점과 관계가 있을까?']},
+    {x:82,y:47,w:8,h:46,label:'박힌 화살',ev:'QD2',say:['담장에 몽골 화살 한 대가 박혀 있다.','몽골이 쳐들어온 건 다 아는 사실인데…']},{x:90,y:55,w:10,h:25,label:'장작더미',say:['잘 마른 장작이 가득하다. 성 밖 백성은 땔감도 없었다는데…']}]},
   {id:'cheoin',name:'처인성',time:'아침',from:2,intro:'1232년 김윤후와 백성들이 몽골군과 싸운 처인성(지금의 용인)이다.',
    miss:['흙 성벽이다.','풀이다.','아무것도 없다.'],
    spots:[{x:24,y:40,w:8,h:16,label:'성문 옆 화살통',ev:'Q4',say:['성문 옆에 화살통과 활이 기대어 있다. 화살 깃이 닳도록 쏘았다.','이곳에서 김윤후와 [[백성들이]] 몽골 장수 살리타를 쓰러뜨렸다.']},{x:12,y:3,w:24,h:28,label:'나무 성벽',say:['통나무로 세운 성벽이다. 그리 높지 않다. 여기서 이겼다니.']},{x:3,y:34,w:12,h:24,label:'세워 둔 농기구',say:['쇠스랑과 창이 세워져 있다. 농사짓던 사람들도 성을 지켰나 보다.']},{x:5,y:62,w:15,h:16,label:'쇠솥',say:['큰 쇠솥이다. 성 안 사람들이 밥을 지었나 보다.']},{x:80,y:52,w:20,h:30,label:'나무 말뚝',say:['말이 넘어오지 못하게 엮은 말뚝이다.']}]},
@@ -5250,11 +5340,11 @@ const LOCS5=[
     {id:'gh-yard',name:'궁궐 마당',intro:'강화도에 새로 지은 궁궐의 마당이다.',miss:['새 돌바닥이다.','아무것도 없다.','바닷바람이 분다.'],
      spots:[{x:60,y:44,w:12,h:16,label:'전각 기둥',ev:'Q5',say:['전각 기둥에 작은 종이가 붙어 있다. 나라의 명령이다.','“백성은 [[산성과 섬으로]] 들어가 몽골군을 피하라.”']},{x:2,y:0,w:16,h:64,label:'큰 소나무',say:['바닷바람에 굽은 소나무다.']},{x:22,y:44,w:28,h:10,label:'바다 건너 육지',say:['바다 건너편이 육지다. 이 바다가 몽골군을 막아 주었다.']},{x:56,y:28,w:40,h:14,label:'새 기와지붕',say:['새로 올린 기와지붕이다.']},{x:76,y:82,w:20,h:12,label:'바위',say:['마당 끝의 바위들이다.']}]},
     {id:'gh-garden',name:'최씨 집안 정원',from:3,intro:'강화도 최씨 집안의 넓은 정원이다. 전쟁 중이라고는 믿기지 않는다.',miss:['잘 가꾼 풀밭이다.','연못이다.','아무것도 없다.'],
-     spots:[{x:30,y:22,w:30,h:30,label:'비단 장식',ev:'Q8',say:['나무마다 비단과 꽃 장식이 걸려 있다.','최우가 [[큰 잔치]]를 열었다는 기록이 있다. 전쟁이 이어지던 때다.']},
-      {x:70,y:70,w:14,h:12,label:'풀밭의 종이',ev:'QF',say:['풀밭에 종이 한 장이 떨어져 있다.','“최우의 잔치에 1만 명이 모여 열흘 밤낮을 놀았다.” …쓴 사람도 날짜도 없다.']},
-      {x:6,y:60,w:20,h:24,label:'연못',say:['잔잔한 연못이다.']}]},
+     spots:[{x:16,y:17,w:35,h:35,label:'비단 장식',ev:'Q8',say:['나무마다 비단과 꽃 장식이 걸려 있다.','최우가 [[큰 잔치]]를 열었다는 기록이 있다. 전쟁이 이어지던 때다.']},
+      {x:71,y:75,w:14,h:9,label:'풀밭의 종이',ev:'QF',say:['풀밭에 종이 한 장이 떨어져 있다.','“최우의 잔치에 1만 명이 모여 열흘 밤낮을 놀았다.” …1240년 봄이라고 적혀 있다. 쓴 사람의 이름은 없다.']},
+      {x:0,y:60,w:46,h:30,label:'연못',say:['잔잔한 연못이다.']},{x:73,y:50,w:23,h:14,label:'차려 놓은 술상',say:['술과 음식이 식지도 않았다. 방금 전까지 잔치를 한 모양이다.']}]},
     {id:'gh-wall',name:'성벽',intro:'강화도를 두른 성벽이다. 아직 쌓고 있는 곳도 있다.',miss:['돌무더기다.','흙이다.','아무것도 없다.'],
-     spots:[{x:2,y:40,w:26,h:20,label:'쌓다 만 성벽',say:['돌을 쌓다 만 성벽이다.']},{x:29,y:38,w:7,h:29,label:'세워 둔 삽',say:['흙 묻은 삽이 세워져 있다.']},{x:2,y:63,w:20,h:28,label:'흙 바구니',say:['흙을 가득 담은 바구니들이다.']},{x:22,y:79,w:18,h:13,label:'나무 달구',say:['땅을 다지는 나무 달구다. 손잡이가 반질반질하다.']},{x:67,y:77,w:30,h:16,label:'지게',say:['돌을 나르던 지게다. 끈이 닳았다.']},{x:72,y:48,w:28,h:24,label:'돌무더기',say:['쌓으려고 모아 둔 돌무더기다.']}],
+     spots:[{x:2,y:40,w:26,h:20,label:'쌓다 만 성벽',say:['돌을 쌓다 만 성벽이다. 고려는 이 섬에서 [[약 30년]]을 버텼다.']},{x:29,y:38,w:7,h:29,label:'세워 둔 삽',say:['흙 묻은 삽이 세워져 있다.']},{x:2,y:63,w:20,h:28,label:'흙 바구니',say:['흙을 가득 담은 바구니들이다.']},{x:22,y:79,w:18,h:13,label:'나무 달구',say:['땅을 다지는 나무 달구다. 손잡이가 반질반질하다.']},{x:67,y:77,w:30,h:16,label:'지게',say:['돌을 나르던 지게다. 끈이 닳았다.']},{x:72,y:48,w:28,h:24,label:'돌무더기',say:['쌓으려고 모아 둔 돌무더기다.']}],
      npcs:[{who:'wallkeeper',expr:'base',place:{x:56},topics:[
       {id:'wk-hi',t:'성벽은 누가 쌓나요?',lines:[['wallkeeper','base','성벽 쌓는 거 말이오? 바빠서 길게 말 못 하오.']]},
       {id:'wk-work',t:'성벽 공사',lock:'Q1',must:true,lockSay:'(성벽 지기는 돌만 나른다. 수도를 옮긴 일을 보여 주며 물어볼까?)',
@@ -5266,7 +5356,7 @@ const LOCS5=[
    spots:[{x:84,y:4,w:16,h:52,label:'경판 선반',ev:'Q7',say:['선반마다 글자를 새긴 나무판이 빽빽하게 쌓여 있다.','1236년부터 16년 동안 새긴 [[대장경]]이다. 부처의 힘으로 나라를 지키려 했다.']},{x:2,y:55,w:34,h:30,label:'나무 담근 물통',say:['나무판을 물에 담가 두었다. 갈라지지 않게 하려는 것이다.']},{x:82,y:72,w:7,h:11,label:'조각칼 통',say:['날이 닳은 조각칼이 꽂혀 있다.']},{x:62,y:55,w:20,h:12,label:'작업대',say:['새기다 만 나무판이 놓여 있다.']},{x:65,y:77,w:11,h:13,label:'바닥의 나무판',say:['바닥에 내려놓은 나무판이다.']}],
    npcs:[{who:'carver',expr:'base',place:{x:46},topics:[
      {id:'cv-hi',t:'무엇을 새기나요?',lines:[['carver','base','부처님 말씀이오. 한 글자 새길 때마다 절을 하지.']]},
-     {id:'cv-feast',t:'최씨 댁 잔치를 보셨나요?',must:true,lines:[['carver','base','다니습봤 다 는내 를치잔 그. …앗, 또 거꾸로 나왔네.'],['ME','think','(…뭐라고? 소리 내어 거꾸로 읽어 볼까? 다…니…습…봤…)'],['ttolbang','joy','푸하하! 혀가 꼬이셨어요!'],['judge','normal','(어디선가 해치의 목소리) …소하 다시 해… 아니, 다시 하시오. 크흠.'],['ttolbang','joy','재판장님도 거꾸로 하셨어요! 푸하하하!'],['carver','sweat','경판은 글자를 거꾸로 새기거든요. 오래 하다 보니 말도 가끔…'],['ME','think','(경판은 찍으면 바로 읽히게 [[거꾸로]] 새기지. 그렇다면… [[거울]]에 비춰 보면 되겠다!)'],['guide','normal','(작업대 옆 구리거울에 장인의 말을 적은 종이를 비추자, 글자가 뒤집혀 바로 읽혔다.)'],['carver','base','“그 잔치는 내가 다 봤습니다.” 경판 나무를 실어 나르다 그 집 앞을 지났지요. 잔치는 [[하루]], 손님은 [[천 명 남짓]]이었어요.'],['carver','sweat','그날 우리 마을 사람들은… 성 쌓으러 불려 가 있었고요.'],['ME','think','(1만 명이 열흘이라던 그 종이와 다르잖아…!)']],gives:['Q10']},
+     {id:'cv-feast',t:'최씨 댁 잔치를 보셨나요?',must:true,lines:[['carver','base','다니습봤 다 가내 는치잔 그. …앗, 또 거꾸로 나왔네.'],['ME','think','(…뭐라고? 소리 내어 거꾸로 읽어 볼까? 다…니…습…봤…)'],['ttolbang','joy','푸하하! 혀가 꼬이셨어요!'],['judge','normal','(어디선가 해치의 목소리) …소하 다시 해… 아니, 다시 하시오. 크흠.'],['ttolbang','joy','재판장님도 거꾸로 하셨어요! 푸하하하!'],['carver','sweat','경판은 글자를 거꾸로 새기거든요. 오래 하다 보니 말도 가끔…'],['ME','think','(경판은 찍으면 바로 읽히게 [[거꾸로]] 새기지. 그렇다면… [[거울]]에 비춰 보면 되겠다!)'],['guide','normal','(작업대 옆 구리거울에 장인의 말을 적은 종이를 비추자, 글자가 뒤집혀 바로 읽혔다.)'],['carver','base','“그 잔치는 내가 다 봤습니다.” 경판 나무를 실어 나르다 그 집 앞을 지났지요. 잔치는 [[하루]], 손님은 [[천 명 남짓]]이었어요.'],['carver','sweat','그날 우리 마을 사람들은… 성 쌓으러 불려 가 있었고요.'],['ME','think','(1만 명이 열흘이라던 그 종이와 다르잖아…!)']],gives:['Q10']},
      {id:'cv-wood',t:'나무 값',lock:'Q6',must:true,lockSay:'(장인은 칼질만 한다. 백성들이 불려 온 이야기를 꺼내면 대답할지도 모른다.)',
       lines:[['carver','base','나무와 일손은 [[백성에게서]] 나왔지. 그건 맞소.'],['carver','base','그래도 우리는 나라를 지키려고 새겼소. 잔치하고는 다르오.']]}],
     present:{Q6:{lines:[['carver','base','백성들 이야기로군…']],unlock:'cv-wood'}},
@@ -5312,10 +5402,10 @@ async function prologue5(){
 async function runJudge5(from){
   unmask5(!!S.flags.switched);
   if(from<=0){ await prologue5(); bgm('investigate');
-    await say('judge','normal','다온 판사, 이번에는 그대가 [[판사석]]에 앉으시오. 내가 옆에서 돕겠소.',{view:'lobby'});
+    await say('judge','normal',`${judgeName()} 판사, 이번에는 그대가 [[판사석]]에 앉으시오. 내가 옆에서 돕겠소.`,{view:'lobby'});
     await say('player','confident','검사 하람이에요. 피고는 고려의 왕, [[고종]]이에요.',{view:'lobby'});
     await say('rival','confident','변호인 누리예요. 판사가 어느 쪽 말을 받아들일지 기대할게요.',{view:'lobby'});
-    await infoCard('판사 모드 규칙','<p><b>1. 주장 가르기</b> — 검사·변호인·증인의 주장마다 <b>증거로 확인됨 / 확인 안 됨 / 의견일 뿐</b>을 고르고, ‘확인됨’이면 증거를 붙여요.</p><p><b>2. 더 묻기</b> — 증인에게 물어 숨은 말을 끌어내요. 판사는 증거로 증언을 공격하지 않아요.</p><p><b>3. 판결 저울</b> — 동기, 방법, 결과, 그 뒤의 행동을 하나씩 달아요.</p><p><b>4. 피고 바꾸기</b> — 증거가 ‘결정한 사람은 다른 사람’을 가리키면, 판사가 피고를 바꿀 수 있어요. (이 사건만)</p><p>증거 없는 주장을 ‘확인됨’으로 고르거나, 근거와 안 맞는 판결 이유를 쓰면 해치 방울이 깨져요.</p>');
+    await infoCard('판사 모드 규칙','<p><b>1. 주장 가르기</b> — 검사·변호인·증인의 주장마다 <b>증거로 확인됨 / 확인 안 됨 / 의견일 뿐</b>을 고르고, ‘확인됨’이면 증거를 붙여요.</p><p><b>2. 더 묻기</b> — 증인에게 물어 숨은 말을 끌어내요. 판사는 증거로 증언을 공격하지 않아요.</p><p><b>3. 판결 저울</b> — 동기, 방법, 결과, 그 뒤의 행동을 하나씩 달아요.</p><p><b>4. 피고 바꾸기</b> — 피고를 정하는 사람은 <b>검사</b>예요. 검사가 바꾸겠다고 하면, <b>판사</b>는 증거를 보고 허가할지 정해요. (이 사건만)</p><p>증거 없는 주장을 ‘확인됨’으로 고르거나, 근거와 안 맞는 판결 이유를 쓰면 해치 방울이 깨져요.</p>');
     await say('daon','base','재판 전에 증거부터 살펴보겠어요.',{view:'lobby'}); }
   await playDays([
     {inv:async()=>{ await invDay(1,'[[개경 빈 궁궐]]과 [[최씨 집 대문]]을 조사하자. 궁궐은 구역 세 곳이 있어. 판사도 증거를 알아야 가를 수 있어.'); },court:d1_5,
@@ -5340,7 +5430,7 @@ async function switchDefendant(){
   await say('judge','normal','판사는 겉의 자리가 아니라 [[실제로 한 일]]을 보오.');
   Music.sting('thud'); flash(); await wait(400);
   await say('guide','normal','방청석 앞줄에 앉아 있던 사람이 천천히 일어섰다.');
-  await say('choewoo','gallery','…판사가 나를 부르는군. 좋소. 나는 최우요.',{view:'witness'});
+  await say('choewoo','gallery','…검사가 나를 지목하고 판사가 허락했군. 좋소. 나는 최우요.',{view:'witness'});
   await say('player','confident','그럼 피고 최우의 혐의를 다시 세우겠어요. 첫째, [[백성을 두고 지배층만 강화도로 옮긴 죄]]. 둘째, [[전쟁 중 사치를 누린 죄]].');
 }
 async function d1_5(){
@@ -5404,9 +5494,9 @@ async function d3_5(){
   await courtOpen(3);
   await say('judge','normal','혐의 ②를 다루오. 판사, 오늘부터는 [[근거가 꼭]] 있어야 하오. ‘확인 안 됨’이면 무엇이 빠졌는지, ‘의견일 뿐’이면 어느 말이 생각인지 짚으시오.');
   if(!await sortClaims([
-    {who:'player',expr:'confident',text:'대장경을 새긴 것도 사치였다.',ans:'no',ev:['Q7'],after:[['judge','normal','대장경은 나라를 지키려는 바람으로 새긴 것이오. 사사로운 잔치와는 다르오.']]},
+    {who:'player',expr:'confident',text:'대장경을 새긴 것도 사치였다.',ans:'no',ev:['Q7'],alt:{op:'‘사치’라는 말만 보면 생각이라고 볼 수도 있소. 다만 [[무엇을 하려고 새겼는지]]는 기록으로 따질 수 있소. 그 기록을 보시오.'},after:[['judge','normal','대장경은 나라를 지키려는 바람으로 새긴 것이오. 사사로운 잔치와는 다르오.']]},
     {who:'player',expr:'confident',text:'최우는 전쟁 중에 큰 잔치를 열었다.',ans:'ok',ev:['Q8']},
-    {who:'rival',expr:'confident',text:'그 잔치도 군사들의 사기를 높이려던 것이었다.',ans:'op',opPhrase:'사기를 높이려던 것이었다',after:[['judge','normal','그렇게 볼 수도 있다는 생각이오. 확인할 기록은 없소.']]},
+    {who:'rival',expr:'confident',text:'그 잔치도 군사들의 사기를 높이려던 것이었다.',ans:'op',opPhrase:'사기를 높이려던 것이었다',alt:{no:'그런 기록이 없으니 ‘확인 안 됨’이라 볼 수도 있소. 다만 잔치를 연 사람의 [[속마음]]을 짐작한 말이라, 의견에 더 가깝소.'},after:[['judge','normal','그렇게 볼 수도 있다는 생각이오. 확인할 기록은 없소.']]},
     {who:'player',expr:'confident',text:'그 잔치에는 1만 명이 모여 열흘 밤낮을 놀았다.',ans:'no',ev:['Q10'],after:[['judge','normal','장인이 직접 본 잔치는 하루, 천 명 남짓이었소. 1만 명·열흘은 [[열 배로 부풀린]] 말이오.'],['player','sweat','…그 숫자는 정원에서 주운 종이에 적혀 있었어요. 쓴 사람의 이름도 없는 종이에…']]}],{stage:3})) return false;
   await say('judge','normal','판사, 잔치가 열린 때가 언제였는지 [[두 증거를 맞대어]] 보이시오.');
   if(!await presentPair('잔치가 열린 때를 보여 줄 두 증거를 고르세요.','Q8','Q6',{say:'백성이 성 쌓기에 불려 가던 바로 그때, 최씨 집에서는 비단으로 꾸민 큰 잔치가 열렸어요!',hint:'잔치 기록과, 그때 백성이 무엇을 하고 있었는지를 함께 보시오.'})) return false;
@@ -5420,7 +5510,7 @@ async function d4_5(){
   await courtOpen(4);
   await say('judge','normal','판사, 이제 판결의 이유와 근거를 세우시오.');
   if(!await reasonEv('고종을 이 재판의 피고에서 뺀 이유는?',[
-    {t:'천도는 최우의 집에서 최우가 정했고, 왕은 그렇게 말하지 않으면 무사하지 못했다.',ok:true,ev:['Q2']},
+    {t:'천도는 최우의 집에서 최우가 정했고, 왕은 그렇게 말하지 않으면 무사하지 못했다.',ok:true,ev:['Q2','QK']},
     {t:'왕은 벌할 수 없는 사람이기 때문이다.',ok:false,fb:'자리 때문이 아니라 증거 때문에 뺀 것이오.'},
     {t:'고종은 착한 왕이었기 때문이다.',ok:false,fb:'그것은 의견일 뿐이오.'}])) return false;
   if(!await verdictKind('혐의 ① 백성을 두고 지배층만 강화도로 옮긴 죄','resp',{q:'천도는 몽골과의 전쟁 중에 내린 나라의 판단이었어요. 그 결과 육지의 백성이 큰 피해를 입었어요. 어떻게 판결할까요?',idx:0,fb:{guilty:'천도는 사람에게 직접 해를 끼친 행위가 아니라 [[전쟁 판단]]이었소. 원칙 카드를 보시오.'}})) return false;
@@ -5471,7 +5561,7 @@ regCase(5,{title:'텅 빈 궁궐',desc:'최우 · 판사(첫 판사 모드) · �
       3:{say:'어제 법정 요약! 처인성에서 몽골 장수를 쓰러뜨린 건 [[최우의 군대]]래요!',opts:[{t:'아니야. 김윤후와 백성들이었고, 김윤후는 공을 백성에게 돌렸어.',ok:true},{t:'맞아. 최우의 군대였어.'}]}},
     pun:[['judge','normal','판사석에 앉은 첫날이니, 오늘은 내가 [[판사]]를 도와 [[판 사]]… 아니, 판을 살리겠소.'],['ttolbang','joy','파, 판을 살린다! 하하하!'],['guide','normal','(판사석이 조용해졌다.)']],punDay:2},
   locked:{pros:'판사 사건',def:'판사 사건'},
-  openLine:'지금부터 [[역사 법정]]을 엽니다. 오늘은 판사석에 다온 판사가 앉습니다.',history:HIST5,
+  openLine:()=>`지금부터 [[역사 법정]]을 엽니다. 오늘은 판사석에 ${judgeName()} 판사가 앉습니다.`,history:HIST5,
   views:{prologue5:prologueView('#2e2a24','#0e0c0a'),'gk-throne':prologueView('#2e2a24','#0e0c0a')},
   gojeung:['1232년 천도 결정 과정(최우의 집에서 재상 회의), 유승단의 반대','무신 정권기 왕과 최씨 집권자의 관계(정방·도방)','입보(산성·섬으로 옮기기) 명령','1232년 처인성 전투, 김윤후의 벼슬 사양','대장경 조판 기간(1236~1251)과 목적','최우의 잔치 기록(채붕 등)','잔치 기록 한 장(1만 명·열흘)은 게임 속 가짜'],
   roles:{judge:runJudge5}});
@@ -5495,7 +5585,7 @@ const EVIDENCE6=[
   {id:'G2',reuse:true,type:'사료',icon:'map',title:'세 궁궐의 공사',body:'전쟁(임진왜란)이 끝난 지 얼마 되지 않았는데, 창덕궁을 다시 짓고 경덕궁·인경궁을 새로 짓는 공사를 벌였다. 나무와 돌, 일손을 대느라 백성의 부담이 컸다.',src:'「광해군일기」를 바탕으로 정리',trust:3,note:'백성의 부담이 컸다는 기록이에요. 몇 명이 죽었다는 숫자는 없어요.'},
   {id:'G3',reuse:true,type:'증언',icon:'scroll',title:'왕의 고백',body:'“…그래, 내가 허락했소. 왕위를 지키려고.”',src:'접견에서 들은 피고의 말 (사실 바탕, 대사는 상상)',trust:3,note:'의뢰인이 처음엔 숨긴 말이에요.'},
   {id:'G4',reuse:true,type:'사료',icon:'map',title:'두 나라 사이',body:'1619년 명나라가 후금을 치려고 조선에 군사를 요구했다. 조선은 1만 명이 넘는 군사를 보냈다. 북쪽에서는 후금이 빠르게 강해지고 있었다.',src:'「광해군일기」 · 「책중일록」을 바탕으로 정리',trust:3,note:'두 큰 나라 사이에 낀 조선의 처지예요.'},
-  {id:'G5',reuse:true,type:'증언',icon:'scroll',title:'장수의 편지',body:'“강홍립 장군이 떠나기 전, 왕께 무언가를 따로 받았다던데…”',src:'압록강 진영 군졸의 이야기 (상상)',trust:2,note:'장군이 왕께 받은 것은 무엇이었을까요?'},
+  {id:'G5',reuse:true,type:'증언',icon:'scroll',title:'떠나기 전날 밤',body:'“강홍립 장군님이 떠나기 전날 밤, 왕께 [[따로 불려 가는 걸 제가 봤어요]]. 무엇을 받았는지는 몰라요.”',src:'압록강 진영 군졸의 이야기 (상상)',trust:2,note:'장군이 왕께 받은 것은 무엇이었을까요?'},
   {id:'G6',type:'증언',icon:'scroll',tag:'disputed',title:'형세를 보아라',body:'“왕께서 떠나기 전에 말씀하셨소. ‘형세를 보아 움직이라’고.”',src:'3일차 법정, 강홍립의 숨은 말 (기록과 해석 바탕)',trust:3,note:'전쟁을 피하려던 왕의 뜻이에요. 학자들 사이에 해석이 엇갈려요.'},
   {id:'G7',reuse:true,type:'사료',icon:'scroll',title:'일기를 쓴 사람들',body:'「광해군일기」는 광해군을 쫓아낸 인조 때 쓰였다. 원고에는 붉은 먹으로 지우고 고친 자리가 많이 남아 있다.',src:'「광해군일기」 중초본·정초본',trust:3,note:'기록을 쓴 사람이 누구인지 보세요.'},
   {id:'G8',type:'증언',icon:'scroll',title:'쌀로 내는 세금',body:'1608년 경기도에서 대동법을 시작해, 지방 특산물로 내던 공물을 쌀로 내게 했다. 땅이 적은 농민의 부담이 줄었다.',src:'4일차 법정, 농부의 증언 · 사료 바탕',trust:3,note:'참작할 만한 일이에요.'},
@@ -5508,7 +5598,7 @@ const EVIDENCE6=[
   {id:'GD3',type:'물건',icon:'censer',title:'빈 옥새 상자',body:'옥새를 넣어 두던 빈 상자.',src:'경운궁 마당',trust:2,note:'무엇을 말해 줄까요?'}
 ];
 Object.entries({G1:1618,G2:1615,G3:1618,G4:1619,G5:1619,G6:1619,G7:1633,G8:1608,G9:1613,G10:1613}).forEach(([k,y])=>{ const e=EVIDENCE6.find(x=>x.id===k); if(e) e.y=y; });
-EVIDENCE6.find(x=>x.id==='G5').tag='hearsay'; EVIDENCE6.find(x=>x.id==='G3').tag='imagined';
+EVIDENCE6.find(x=>x.id==='G3').tag='imagined';
 const LOCS6=[
   {id:'exile',name:'유배지 접견실',time:'아침',kind:'meet',intro:'광해군을 만나는 방이다. 의뢰인은 지쳐 보인다.',miss:['…'],spots:[],
    npcs:[{who:'gwanghae',expr:'base',place:{x:52},topics:[
@@ -5522,39 +5612,39 @@ const LOCS6=[
     def:[['gwanghae','base','그건 내가 할 말이 없소.']]}]},
   {id:'seogung',name:'경운궁(서궁)',time:'낮',rooms:[
     {id:'sg-hall',name:'대비가 갇혔던 전각',intro:'인목대비가 갇혀 지낸 전각이다. 텅 비어 있다.',miss:['빈 방석이다.','먼지가 쌓였다.','아무것도 없다.'],
-     spots:[{x:30,y:40,w:20,h:24,label:'빈 방석',say:['아무도 앉지 않은 방석이다.']},{x:62,y:16,w:24,h:36,label:'창살 창',say:['창살 사이로 바람이 든다.']},{x:8,y:70,w:16,h:16,label:'작은 신발 한 켤레',say:['어린아이의 신발이다. …더 보지 않기로 했다.']}]},
+     spots:[{x:33,y:73,w:40,h:22,label:'빈 방석',say:['아무도 앉지 않은 방석이다.']},{x:68,y:15,w:20,h:40,label:'창살 창',say:['창살 사이로 바람이 든다.']},{x:8,y:85,w:11,h:11,label:'작은 신발 한 켤레',say:['어린아이의 신발이다. …더 보지 않기로 했다.']},{x:22,y:20,w:28,h:40,label:'낡은 병풍',say:['색이 바랜 병풍이다. 뒤에는 아무것도 없다.']}]},
     {id:'sg-door',name:'굳게 닫힌 문',intro:'서궁의 큰 문이다. 빗장이 굵다.',miss:['문틀이다.','돌계단이다.','아무것도 없다.'],
-     spots:[{x:30,y:14,w:40,h:60,label:'굵은 빗장과 붙은 글',ev:'G1',say:['굵은 빗장 위에 글이 붙어 있다.','1618년, 대비를 이곳에 [[가두고 칭호를 낮춘다]]는 결정이다. 왕의 허락 없이는 할 수 없는 일이다.']},{x:6,y:76,w:16,h:14,label:'돌계단',say:['닳은 돌계단이다.']}]},
+     spots:[{x:20,y:30,w:30,h:28,label:'굵은 빗장과 붙은 글',ev:'G1',say:['굵은 빗장 위에 글이 붙어 있다.','1618년, 대비를 이곳에 [[가두고 칭호를 낮춘다]]는 결정이다. 왕의 허락 없이는 할 수 없는 일이다.']},{x:0,y:79,w:34,h:20,label:'돌계단',say:['닳은 돌계단이다.']},{x:62,y:54,w:13,h:36,label:'돌 해치',say:['문을 지키는 돌 해치다. 하람의 해치보다 훨씬 점잖다.']}]},
     {id:'sg-yard',name:'마당',intro:'서궁의 마당이다.',miss:['마당 흙이다.','아무것도 없다.','낙엽이다.'],
-     spots:[{x:60,y:60,w:16,h:18,label:'빈 상자',ev:'GD3',say:['마당 구석에 빈 상자가 놓여 있다.','옥새를 넣어 두던 상자다. 지금은 비어 있다. 쟁점과 이어질까?']},{x:10,y:30,w:20,h:36,label:'오래된 나무',say:['오래된 나무다.']}]}]},
+     spots:[{x:56,y:69,w:21,h:21,label:'빈 상자',ev:'GD3',say:['마당 구석에 빈 상자가 놓여 있다.','옥새를 넣어 두던 상자다. 지금은 비어 있다. 쟁점과 이어질까?']},{x:6,y:10,w:22,h:50,label:'오래된 나무',say:['오래된 나무다.']},{x:29,y:55,w:17,h:16,label:'뚜껑 덮인 우물',say:['오래 쓰지 않은 우물이다. 두레박 줄도 삭았다.']}]}]},
   {id:'build6',name:'궁궐 공사 터',time:'오후',intro:'새 궁궐을 짓는 공사 터다. 나무와 돌이 산처럼 쌓여 있다.',
    miss:['나무 부스러기다.','돌가루다.','아무것도 없다.'],
-   spots:[{x:50,y:18,w:30,h:40,label:'쌓아 둔 큰 나무들',ev:'G2',say:['큰 나무가 산처럼 쌓여 있다.','전쟁이 끝난 지 얼마 안 됐는데 [[세 궁궐]]을 짓고 고치는 공사다. 백성의 부담이 컸다.']},{x:8,y:62,w:20,h:22,label:'돌 수레',say:['돌을 나르는 수레다.']}],
+   spots:[{x:48,y:22,w:46,h:50,label:'쌓아 둔 큰 나무들',ev:'G2',say:['큰 나무가 산처럼 쌓여 있다.','전쟁이 끝난 지 얼마 안 됐는데 [[세 궁궐]]을 짓고 고치는 공사다. 백성의 부담이 컸다.']},{x:0,y:63,w:24,h:34,label:'돌 수레',say:['돌을 나르는 수레다.']},{x:60,y:77,w:32,h:20,label:'대패질 작업대',say:['대팻밥이 수북하다. 방금까지 누가 일하던 자리다.']}],
    npcs:[{who:'carpenter',expr:'base',place:{x:34},topics:[
      {id:'cp-hi',t:'무엇을 짓나요?',lines:[['carpenter','base','궁궐이오. 끝이 없지.']]},
      {id:'cp-wood',t:'나무 값',lock:'G2',lockSay:'(목수는 나무만 깎는다. 공사 기록을 보여 주면 속마음을 말할지도 모른다.)',lines:[['carpenter','base','전쟁 끝난 지 얼마 안 됐는데… 나무 값, 품삯 다 백성 몫이오.'],['carpenter','base','힘들었소. 많이들 힘들었지.']]}],
     present:{G2:{lines:[['carpenter','base','그 기록이 맞소.']],unlock:'cp-wood'}},def:[['carpenter','base','난 나무밖에 모르오.']]}]},
   {id:'camp',name:'압록강 출병 진영',time:'새벽',from:2,intro:'1619년 명을 도우러 떠난 조선군의 진영이다. 강 건너가 후금 땅이다.',
    miss:['얼어붙은 땅이다.','천막 줄이다.','아무것도 없다.'],
-   spots:[{x:56,y:20,w:28,h:34,label:'장수의 천막에 걸린 지도',ev:'G4',say:['천막 안에 지도가 걸려 있다.','서쪽에는 명, 북쪽에는 새로 세진 후금. 조선은 명의 요구로 [[1만 명이 넘는 군사]]를 보냈다.']},{x:8,y:66,w:16,h:18,label:'꽂힌 화살',ev:'GD2',say:['땅에 후금의 화살이 꽂혀 있다.','후금이 강하다는 건 누구나 안다.']},{x:84,y:70,w:14,h:16,label:'모닥불 자리',say:['꺼진 모닥불이다.']}],
+   spots:[{x:56,y:32,w:18,h:18,label:'장수의 천막에 걸린 지도',ev:'G4',say:['천막 안에 지도가 걸려 있다.','서쪽에는 명, 북쪽에는 새로 세진 후금. 조선은 명의 요구로 [[1만 명이 넘는 군사]]를 보냈다.']},{x:10,y:66,w:9,h:26,label:'꽂힌 화살',ev:'GD2',say:['땅에 후금의 화살이 꽂혀 있다.','후금이 강하다는 건 누구나 안다.']},{x:80,y:78,w:17,h:13,label:'모닥불 자리',say:['꺼진 모닥불이다.']},{x:16,y:44,w:10,h:20,label:'출병 북',say:['군사들을 모을 때 치는 큰 북이다. 가죽이 꽁꽁 얼었다.']}],
    npcs:[{who:'soldier6',expr:'base',place:{x:38},topics:[
      {id:'sd-hi',t:'싸움은 어땠나요?',lines:[['soldier6','base','이건 [[비밀]]인데요! (진영이 다 들리는 목소리로) 명나라 장수들은 서둘렀고, 후금은 빨랐어요!'],['ME','think','(…비밀이 아닌 것 같은데.)']]},
-     {id:'sd-letter',t:'장수의 편지',lock:'G4',must:true,lockSay:'(군졸은 강 건너만 본다. 그때의 형편을 보여 주면 무언가 떠올릴지도 모른다.)',
-      lines:[['soldier6','base','그 지도… 떠나기 전 생각이 나요.'],['soldier6','base','이건 비밀인데요! 강홍립 장군님이 떠나기 전 [[왕께 무언가를 따로 받았다]]던데요. 편지였는지 말이었는지는 저도 몰라요.'],['ME','think','(왕이 장군에게 따로 준 것… 법정에서 물어봐야 해.)']],gives:['G5']}],
+     {id:'sd-letter',t:'떠나기 전날 밤',lock:'G4',must:true,lockSay:'(군졸은 강 건너만 본다. 그때의 형편을 보여 주면 무언가 떠올릴지도 모른다.)',
+      lines:[['soldier6','base','그 지도… 떠나기 전 생각이 나요.'],['soldier6','base','이건 비밀인데요! 강홍립 장군님이 떠나기 전날 밤, [[왕께 따로 불려 가는 걸 제가 봤어요]]. 무엇을 받았는지는 저도 몰라요.'],['ME','think','(왕이 장군에게 따로 준 것… 법정에서 물어봐야 해.)']],gives:['G5']}],
     present:{G4:{lines:[['soldier6','base','그때 우리 처지가 딱 그랬소.']],unlock:'sd-letter'}},def:[['soldier6','base','모르는 물건이오.']]}]},
   {id:'sillok',name:'실록 편찬청',time:'밤',from:3,rooms:[
     {id:'sl-room',name:'사관의 방',intro:'「광해군일기」를 엮는 사관의 방이다.',miss:['책상이다.','먹 냄새가 난다.','아무것도 없다.'],
-     spots:[{x:60,y:20,w:24,h:36,label:'책장의 의학책',ev:'G9',say:['책장에 두꺼운 의학책이 꽂혀 있다.','1613년 펴낸 [[「동의보감」]]이다. 광해군 때 나온 책이다.']},{x:10,y:60,w:22,h:22,label:'벼루',say:['먹이 말라 있다.']}],
+     spots:[{x:53,y:42,w:13,h:13,label:'책장의 의학책',ev:'G9',say:['책장에 두꺼운 의학책이 꽂혀 있다.','1613년 펴낸 [[「동의보감」]]이다. 광해군 때 나온 책이다.']},{x:5,y:71,w:21,h:10,label:'벼루',say:['먹이 말라 있다.']}],
      npcs:[{who:'sagwan',expr:'base',place:{x:40},topics:[
       {id:'sg-hi',t:'무엇을 쓰시나요?',lines:[['sagwan','base','지난 임금의 일기요. 날마다 있었던 일을 적지.']]},
       {id:'sg-mark',t:'고친 자국',lock:'G5',must:true,lockSay:'(사관은 붓만 놀린다. 어제 압록강 진영에서 들은 이야기를 꺼내 보면 대답할지도 모른다.)',
        lines:[['sagwan','sweat','장수가 떠나기 전 왕께 따로 받은 것… 그 대목 말이오?'],['sagwan','base','원고에는 그 대목이 있었소. 그런데 [[붉은 먹으로 지우고 고친]] 자리가 많소.'],['sagwan','base','…지금 임금께서 지난 임금을 쫓아내셨으니, 쓰는 손도 조심스러울 수밖에.'],['ME','think','(기록을 쓴 사람이 피고를 쫓아낸 쪽이라면… 원고 더미도 살펴봐야겠어.)']]}],
       present:{G5:{lines:[['sagwan','sweat','그, 그 이야기를 어디서 들었소…?']],unlock:'sg-mark'},G7:{lines:[['sagwan','base','그 원고를 보았구려. 고친 자국이 많지.']]}},def:[['sagwan','base','글이 아니면 모르오.']]}]},
     {id:'sl-pile',name:'원고를 쌓은 곳',intro:'원고가 산처럼 쌓여 있다.',miss:['종이 더미다.','아무것도 없다.','먼지다.'],
-     spots:[{x:20,y:24,w:30,h:40,label:'붉은 먹이 묻은 원고',ev:'G7',say:['붉은 먹으로 줄을 긋고 고친 원고다.','이 일기는 [[광해군을 쫓아낸 인조 때]] 쓰였다. 고친 자리가 많다.']},
-      {x:62,y:56,w:16,h:16,label:'더미 사이의 종이',ev:'GF',say:['원고 더미 사이에 종이 한 장이 삐죽 나와 있다.','“광해군이 오랑캐에게 [[조선을 바치려 했다]].” …다른 원고와 느낌이 다르다.']}]},
+     spots:[{x:16,y:48,w:30,h:28,label:'붉은 먹이 묻은 원고',ev:'G7',say:['붉은 먹으로 줄을 긋고 고친 원고다.','이 일기는 [[광해군을 쫓아낸 인조 때]] 쓰였다. 고친 자리가 많다.']},
+      {x:66,y:69,w:13,h:10,label:'더미 사이의 종이',ev:'GF',say:['원고 더미 사이에 종이 한 장이 삐죽 나와 있다.','“광해군이 오랑캐에게 [[조선을 바치려 했다]].” …다른 원고와 느낌이 다르다.']}]},
     {id:'sl-dark',name:'불 꺼진 방',intro:'불이 꺼진 방이다. 물건이 쌓여 있다.',miss:['어둡다.','아무것도 없다.'],
-     spots:[{x:30,y:40,w:24,h:24,label:'비단 꾸러미',ev:'GD1',say:['명나라 비단 꾸러미다.','명에서 온 물건이다. 쟁점과 이어질까?']},{x:66,y:30,w:20,h:30,label:'빈 궤짝',say:['비어 있다.']}]}]}
+     spots:[{x:20,y:43,w:25,h:19,label:'비단 꾸러미',ev:'GD1',say:['명나라 비단 꾸러미다.','명에서 온 물건이다. 쟁점과 이어질까?']},{x:62,y:38,w:27,h:48,label:'빈 궤짝',say:['비어 있다.']}]}]}
 ];
 const TERMS6=[
   {w:'명',d:'서쪽의 오래된 큰 나라예요. 임진왜란 때 조선을 도왔어요.',ic:'🏯'},
@@ -5582,7 +5672,8 @@ const T6hong=()=>({key:'강홍립',who:'hongrip',allReveal:true,habit:'투구 �
   {text:'왕은 아무것도 몰랐소.',expr:'base',press:[['rival','think','아무것도요?'],['hongrip','base','…그렇소.']]},
   {text:'나는 내 마음대로 항복했소. 왕께서는 싸우라고만 하셨소.',expr:'base',lie:true,need2:['G5','G4'],press:[['rival','normal','싸우라고만요?'],['hongrip','base','그, 그렇소.']],
    hit:[['rival','present','군졸의 이야기와 두 나라 사이의 형편을 맞대 보세요. 장군은 떠나기 전 [[왕께 따로 무언가를 받았어요]].'],['rival','confident','명은 군사를 요구하고 후금은 강해지던 때, ‘싸우라고만’ 했을까요? 장군이 받은 것은 무엇이었죠?'],['hongrip','sweat','크…!']]},
-  {text:'떠나기 전 왕께 따로 받은 것은 없소.',expr:'sweat',reveal:4,press:[['rival','think','정말 아무것도요?'],['hongrip','sweat','……'],['judge','stern','증인, 사실대로 말하시오.']]},
+  {text:'떠나기 전 왕께 따로 받은 것은 없소.',expr:'sweat',sus:true,reveal:4,
+   bonus:{ev:'G5',hit:[['ME','present','떠나기 전날 밤, 장군이 왕께 따로 불려 가는 걸 [[직접 본]] 군졸이 있어요!'],['hongrip','sweat','그, 그 녀석이… 그걸 봤단 말이오?']]},press:[['rival','think','정말 아무것도요?'],['hongrip','sweat','……'],['judge','stern','증인, 사실대로 말하시오.']]},
   {text:'…왕께서 떠나기 전에 말씀하셨소. [[‘형세를 보아 움직이라’]]고.',expr:'sweat',hidden:true,gives:['G6']}
 ]});
 
@@ -5595,7 +5686,7 @@ async function prologue6(){
   await titleCard('사건 6','두 얼굴의 왕');
 }
 async function runDef6(from){
-  if(S.flags.clientAngry===false) S.unlocked.add('__angry');
+  if(S.flags.clientAngry===false) S.unlocked.add('gw-heart');
   if(from<=0){ await prologue6(); bgm('investigate');
     await say('judge','normal','누리 변호인, 피고는 조선의 왕이었던 [[광해군]]이오. 쫓겨난 왕이지.',{view:'lobby'});
     await say('player','confident','혐의는 모두 「광해군일기」에 적혀 있어요. 이번엔 기록이 내 편이야.',{view:'lobby'});
@@ -5627,7 +5718,7 @@ async function d1_6(){
     await say('gwanghae','angry','변호인! 내 편이 아니었소?!');
     S.flags.clientAngry=true; await say('rival','think','(의뢰인이 화가 났어. 내일 접견 때 이야기 하나는 들려주지 않겠지.)');
   } else {
-    S.flags.clientAngry=false; S.unlocked.add('__angry');
+    S.flags.clientAngry=false; S.unlocked.add('gw-heart');
     await say('rival','confident','변호인은 다툽니다. 피고는 대비를 가둔 적이 없고, 신하들이 한 일입니다.');
     await shout('objection'); showEvidence('G1');
     await say('player','present','서궁의 문입니다! 대비를 가두는 결정에는 [[왕의 허락]]이 있어야 해요!',{action:true}); hideEvidence();
@@ -5810,7 +5901,7 @@ regCase(6,{title:'두 얼굴의 왕',desc:'광해군 · 변호인 · 난이도 5
       2:[['ttolbang','base','압록강 진영에 소년병이 있대요. 무슨 말이든 “이건 비밀인데요!” 하고 크게 말한대요.']],
       3:[['ttolbang','base','실록 편찬청은 조용히 해야 해요. 붉은 먹이 묻은 원고가 많대요. 저는 먹물만 보면 재채기가… 에취!']]},
     fix:{2:{say:'어제 법정 요약! 목수 아저씨 말로는 궁궐 공사로 [[하루에 백 명씩]] 죽었대요!',opts:[{t:'아니야. 부담이 컸던 건 사실이지만, 그 숫자는 부풀린 말이었어.',ok:true},{t:'맞아. 하루에 백 명씩 죽었어.'}]},
-      3:{say:'어제 법정 요약! 조선은 명을 돕는 척만 하고 [[군사를 한 명도]] 안 보냈대요!',opts:[{t:'아니야. 명의 요구로 1만 명이 넘는 군사를 보냈어.',ok:true},{t:'맞아. 한 명도 안 보냈어.'}]}},
+      3:{say:'어제 법정 요약! 조선은 명의 요구로 [[1만 명이 넘는]] 군사를 보냈대요! …이번엔 제가 맞죠?',same:true,opts:[{t:'맞아. 1만 명이 넘는 군사가 강을 건넜어.',ok:true},{t:'아니야. 돕는 척만 하고 한 명도 안 보냈어.'}]}},
     pun:[['judge','normal','두 나라 사이 줄타기라… 오늘 재판도 [[줄줄이]] 이어지겠구려.'],['ttolbang','joy','줄타기, 줄줄이! 하하하!'],['guide','normal','(누리가 한숨을 쉬었다.)']],punDay:3},
   gojeung:['영창대군 사망(1614)과 인목대비 서궁 유폐(1618) 경위','1619년 사르후 전투 출병 규모(1만 명 이상)와 강홍립의 항복','‘형세를 보아 움직이라’는 지시의 기록 여부와 해석(학계 논쟁)','「광해군일기」 편찬 시기와 중초본·정초본','대동법 경기도 시행(1608), 「동의보감」 간행(1613)','궁궐 공사의 범위(창덕궁 재건, 경덕궁·인경궁)','이이첨 등 대북 세력의 폐모론','목수의 버릇, 끼워 넣은 종이, 소년병은 게임 속 상상','‘청’이라는 나라 이름이 쓰인 때(1636) — 끼워 넣은 종이의 시대 안 맞는 말'],
   roles:{def:runDef6}});
@@ -5854,58 +5945,58 @@ const EVIDENCE7=[
 ];
 Object.entries({I1:1636,I2:1636,I3:1637,I4:1645,I5:1645,I6:1645,I7:1646,I8:1646,I9:1647,I10:1645}).forEach(([k,y])=>{ const e=EVIDENCE7.find(x=>x.id===k); if(e) e.y=y; });
 EVIDENCE7.find(x=>x.id==='I6').tag='hearsay';
-const LADDER7=`<ol class="ladder"><li><b>청나라 사신</b> “점심에 고깃국을 먹었소. 양이 많더군.”</li><li><b>통역관 대충</b> “고기… 국… 많이.”</li><li><b>말순 할머니</b> “청나라 사람이 고깃국을 [[백 그릇]] 먹었대!”</li><li><b>소년병</b> “청나라 군대가 [[국을 먹으러]] 쳐들어왔대요!”</li></ol><p>처음 말한 사람에게 물어볼까요?</p>`.replace(/\[\[(.*?)\]\]/g,'<b class="kw">$1</b>');
+const LADDER7=`<ol class="ladder"><li><b>청나라 사신</b> “점심에 고깃국을 먹었소. 양이 많더군.”</li><li><b>통역관 대충</b> “고기… 국… 많이.”</li><li><b>말순 할머니</b> “청나라 사람이 고깃국을 [[백 그릇]] 먹었대!”</li><li><b>아저씨가 된 그 소년병</b> “청나라 군대가 [[국을 먹으러]] 쳐들어왔대요!”</li></ol><p>처음 말한 사람에게 물어볼까요?</p>`.replace(/\[\[(.*?)\]\]/g,'<b class="kw">$1</b>');
 const LOCS7=[
   {id:'namhan',name:'남한산성',time:'겨울',rooms:[
     {id:'nh-palace',name:'행궁',intro:'1636년 겨울, 왕이 피해 있던 남한산성의 행궁이다.',miss:['얼어붙은 마루다.','아무것도 없다.','찬바람이 든다.'],
-     spots:[{x:56,y:24,w:26,h:34,label:'벽에 붙은 날짜표',ev:'I1',say:['날짜표다. 1636년 12월부터 성 안에서 [[47일]]. 먹을 것이 떨어져 갔다.']},{x:10,y:50,w:20,h:28,label:'화로',say:['식은 화로다.']}]},
+     spots:[{x:68,y:28,w:18,h:26,label:'벽에 붙은 날짜표',ev:'I1',say:['날짜표다. 1636년 12월부터 성 안에서 [[47일]]. 먹을 것이 떨어져 갔다.']},{x:14,y:69,w:16,h:22,label:'화로',say:['식은 화로다.']}]},
     {id:'nh-wall',name:'성벽 위',intro:'성 밖 마을이 내려다보이는 성벽 위다.',miss:['눈 쌓인 돌이다.','아무것도 없다.'],
-     spots:[{x:20,y:50,w:40,h:24,label:'성가퀴',say:['몸을 숨기던 낮은 담이다.']},{x:66,y:14,w:28,h:24,label:'멀리 보이는 마을',say:['연기가 피어오르던 마을 자리다.']}],
+     spots:[{x:18,y:62,w:38,h:22,label:'성가퀴',say:['몸을 숨기던 낮은 담이다.']},{x:72,y:24,w:18,h:14,label:'멀리 보이는 마을',say:['연기가 피어오르던 마을 자리다.']}],
      npcs:[{who:'guard7',expr:'base',place:{x:72},topics:[
       {id:'g7-hi',t:'그때 여기 계셨나요?',lines:[['guard7','base','이 성벽을 47일 동안 지켰소.']]},
       {id:'g7-out',t:'성 밖의 소리',lock:'I1',must:true,lockSay:'(병사는 성 밖만 본다. 성 안에서 버틴 날의 기록을 보여 주면 어떨까?)',
        lines:[['guard7','base','성 안도 춥고 배고팠지만…'],['guard7','base','밤마다 성 밖 [[마을들이 불타는 게]] 보였소. 그들은 피할 곳이 없었지.']]}],
       present:{I1:{lines:[['guard7','base','47일… 하루하루가 길었소.']],unlock:'g7-out'}},def:[['guard7','base','모르는 물건이오.']]}]},
     {id:'nh-gate',name:'서문',intro:'1637년 1월, 왕이 항복하러 나간 서문이다.',miss:['돌길이다.','아무것도 없다.'],
-     spots:[{x:30,y:20,w:40,h:56,label:'낮은 서문',say:['몸을 숙여야 지나는 낮은 문이다.']}]},
+     spots:[{x:41,y:48,w:27,h:32,label:'낮은 서문',say:['몸을 숙여야 지나는 낮은 문이다.']}]},
     {id:'nh-hall',name:'장수들의 회의실',intro:'신하들이 싸울지 화해할지 다투던 방이다.',miss:['방석이다.','아무것도 없다.'],
-     spots:[{x:36,y:40,w:28,h:20,label:'탁자 위 두 장의 글',ev:'I2',say:['상소 두 장. 하나는 [[화해하자]], 하나는 [[끝까지 싸우자]].','전쟁 전부터 청의 위협을 알리는 말이 있었다.']},{x:8,y:20,w:18,h:40,label:'걸린 지도',say:['남한산성 둘레 지도다.']}]}]},
+     spots:[{x:28,y:65,w:43,h:10,label:'탁자 위 두 장의 글',ev:'I2',say:['상소 두 장. 하나는 [[화해하자]], 하나는 [[끝까지 싸우자]].','전쟁 전부터 청의 위협을 알리는 말이 있었다.']},{x:5,y:14,w:28,h:45,label:'걸린 지도',say:['남한산성 둘레 지도다.']}]}]},
   {id:'samjeon',name:'삼전도 나루',time:'흐린 날',intro:'왕이 항복한 한강의 삼전도 나루다.',miss:['강가 모래다.','아무것도 없다.'],
-   spots:[{x:40,y:16,w:20,h:56,label:'큰 비석',ev:'I3',say:['1637년 1월 왕이 여기서 [[청 황제에게 항복]]했다. 비석은 청의 요구로 세웠다.']},{x:6,y:70,w:24,h:18,label:'나룻배',say:['낡은 나룻배다.']}],
+   spots:[{x:46,y:12,w:17,h:48,label:'큰 비석',ev:'I3',say:['1637년 1월 왕이 여기서 [[청 황제에게 항복]]했다. 비석은 청의 요구로 세웠다.']},{x:1,y:72,w:30,h:18,label:'나룻배',say:['낡은 나룻배다.']}],
    npcs:[{who:'daechung',expr:'base',place:{x:76},until:1,topics:[
      {id:'dc-hi',t:'누구세요?',lines:[['daechung','base','통역관… 대충이오. 긴 말… 짧게.'],['ME','think','(정말 짧게 말하시네…)']]},
-     {id:'dc-lunch',t:'사신이 무슨 말을 했나요?',must:true,lines:[['daechung','base','청나라 사신… 점심… 고기… 국… 많이.'],['malsun','base','(어디선가) 청나라 사람이 고깃국을 [[백 그릇]] 먹었대!'],['soldier6','base','(멀리서) 청나라 군대가 [[국을 먹으러]] 쳐들어왔대요!'],['ttolbang','shock','잠깐만요! 처음 말이랑 끝 말을 나란히 놓아 볼게요!']],
+     {id:'dc-lunch',t:'사신이 무슨 말을 했나요?',must:true,lines:[['daechung','base','청나라 사신… 점심… 고기… 국… 많이.'],['malsun','base','(어디선가) 청나라 사람이 고깃국을 [[백 그릇]] 먹었대!'],['soldier6','base','(멀리서, 이제는 아저씨가 된 그 소년병) 청나라 군대가 [[국을 먹으러]] 쳐들어왔대요!'],['ttolbang','shock','잠깐만요! 처음 말이랑 끝 말을 나란히 놓아 볼게요!']],
       after:async()=>{ await infoCard('말 전하기 사다리',LADDER7); await say('qingenvoy','base','…나는 그냥 [[국밥 한 그릇]] 먹었소.',{view:'inv'}); await say(ME(),'think','(말이 건너갈 때마다 부풀었어. ‘독살’이라는 말은 누가 시작했을까?)',{view:'inv'}); }}],
      def:[['daechung','base','그거… 모름.']]}]},
   {id:'seja',name:'소현세자의 거처',time:'봄밤',from:2,rooms:[
     {id:'sj-bed',name:'침실',intro:'청에서 가져온 물건이 있는 소현세자의 방이다.',miss:['비단 이불이다.','아무것도 없다.'],
-     spots:[{x:56,y:20,w:26,h:30,label:'벽에 건 서양 그림',ev:'I4',say:['서양 그림이다. 세자는 8년 동안 청에 있다가 [[1645년 2월]] 돌아왔다.']},{x:10,y:56,w:20,h:24,label:'천문 책',ev:'ID1',say:['청에서 가져온 천문 책이다. 쟁점과 이어질까?']}]},
+     spots:[{x:65,y:23,w:18,h:24,label:'벽에 건 서양 그림',ev:'I4',say:['서양 그림이다. 세자는 8년 동안 청에 있다가 [[1645년 2월]] 돌아왔다.']},{x:22,y:74,w:21,h:17,label:'천문 책',ev:'ID1',say:['청에서 가져온 천문 책이다. 쟁점과 이어질까?']}]},
     {id:'sj-med',name:'약을 달이던 곳',intro:'약을 달이던 부엌이다.',miss:['그을린 아궁이다.','아무것도 없다.'],
-     spots:[{x:30,y:30,w:24,h:30,label:'약탕관 옆 기록',ev:'I5',say:['날짜 적힌 종이다.','1645년 4월, 세자는 돌아온 지 [[두 달 만에]] 병으로 세상을 떠났다.']},{x:8,y:64,w:16,h:16,label:'빈 약그릇',ev:'ID2',say:['빈 약그릇이다. 이것으로 무엇을 알까?']}],
+     spots:[{x:48,y:48,w:10,h:12,label:'약탕관 옆 기록',ev:'I5',say:['날짜 적힌 종이다.','1645년 4월, 세자는 돌아온 지 [[두 달 만에]] 병으로 세상을 떠났다.']},{x:14,y:76,w:9,h:12,label:'빈 약그릇',ev:'ID2',say:['빈 약그릇이다. 이것으로 무엇을 알까?']}],
      npcs:[{who:'servant7',expr:'base',place:{x:78},topics:[
       {id:'s7-hi',t:'여기서 일하셨나요?',lines:[['servant7','base','약 심부름을 했지요.']]},
       {id:'s7-night',t:'그날 밤',lock:'I5',must:true,lockSay:'(하인은 눈을 피한다. 세자가 언제 세상을 떠났는지 보여 주면 어떨까?)',
        lines:[['servant7','base','…저는 그날 거처에 없었습니다.'],['servant7','base','다만 [[단비]]라는 궁녀가 다 봤다고 떠들었지요.'],['ME','think','(단비… 내일 법정에 설 증인이야.)']]}],
       present:{I5:{lines:[['servant7','sweat','그날 일을… 아시는군요.']],unlock:'s7-night'}},def:[['servant7','base','잘 모르겠습니다.']]}]},
     {id:'sj-yard',name:'마당',intro:'거처의 마당이다.',miss:['봄풀이다.','아무것도 없다.'],
-     spots:[{x:30,y:30,w:30,h:30,label:'매화나무',say:['매화가 피어 있다.']}],
+     spots:[{x:30,y:27,w:34,h:48,label:'매화나무',say:['매화가 피어 있다.']}],
      npcs:[{who:'malsun',expr:'base',place:{x:76},topics:[
       {id:'ms7-poison',t:'세자 이야기',lines:[['malsun','base','내가 다 봤다니까! 세자가 [[검게 변한]] 걸!'],['ME','think','직접 보셨어요?'],['malsun','sweat','…아니, 장터에서 돌던 [[종이 한 장]]에 그렇게 적혀 있었어.'],['malsun','base','그 종이는 무슨 법정 [[서고]]에서 나왔다던가?'],['ME','think','(법정 서고…? 소문보다 그 종이부터 따져야 해.)']]}],
       def:[['malsun','base','그건 모르는 물건이네.']]}]}]},
   {id:'kangbin',name:'강빈의 옛 집',time:'흐린 날',from:3,rooms:[
     {id:'kb-room',name:'빈 방',intro:'세자빈 강씨가 살던 빈 방이다.',miss:['빈 방이다.','아무것도 없다.','바람 소리뿐이다.'],
-     spots:[{x:30,y:24,w:30,h:30,label:'벽에 남은 글',ev:'I7',say:['벽에 남은 글이다.','1646년, 세자빈은 왕의 음식에 독을 넣었다는 [[의심]]으로 사약을 받았다. 증거는 분명하지 않았다.']},{x:66,y:50,w:20,h:30,label:'빈 경대',say:['거울 없는 경대다.']}],
+     spots:[{x:32,y:28,w:30,h:26,label:'벽에 남은 글',ev:'I7',say:['벽에 남은 글이다.','1646년, 세자빈은 왕의 음식에 독을 넣었다는 [[의심]]으로 사약을 받았다. 증거는 분명하지 않았다.']},{x:57,y:59,w:27,h:24,label:'빈 경대',say:['거울 없는 경대다.']}],
      npcs:[{who:'maid7',expr:'base',place:{x:16},topics:[
       {id:'m7-hi',t:'세자빈은 어떤 분이었나요?',lines:[['maid7','base','청에 볼모로 가서도 농사지어 사람들을 먹이신 분이오.']]},
       {id:'m7-against',t:'반대한 대신들',lock:'I7',must:true,lockSay:'(몸종은 고개를 떨군다. 세자빈이 받은 벌의 기록을 보여 주면 어떨까?)',
        lines:[['maid7','base','대신들이 [[줄지어 엎드려]] 말렸소. 여러 번이나.'],['maid7','base','그래도 왕은 듣지 않았소.']],gives:['I8']}],
       present:{I7:{lines:[['maid7','base','…그날이 생각나는구려.']],unlock:'m7-against'}},def:[['maid7','base','모르는 물건이오.']]}]},
     {id:'kb-jar',name:'부서진 장독대',intro:'장독대가 부서져 있다.',miss:['깨진 독이다.','아무것도 없다.'],
-     spots:[{x:30,y:40,w:30,h:30,label:'깨진 장독',say:['깨진 장독들이다.']}]},
+     spots:[{x:35,y:48,w:33,h:22,label:'깨진 장독',say:['깨진 장독들이다.']}]},
     {id:'kb-yard',name:'손자들이 놀던 마당',intro:'손자들이 놀던 마당이다. 바람이 분다.',miss:['풀이다.','아무것도 없다.'],
-     spots:[{x:40,y:56,w:20,h:20,label:'작은 팽이',ev:'I9',say:['풀숲에 작은 팽이가 남아 있다.','1647년, 세자의 어린 세 아들은 [[제주도로 귀양]] 갔고, 둘이 그곳에서 세상을 떠났다.']}]}]},
+     spots:[{x:50,y:73,w:10,h:13,label:'작은 팽이',ev:'I9',say:['풀숲에 작은 팽이가 남아 있다.','1647년, 세자의 어린 세 아들은 [[제주도로 귀양]] 갔고, 둘이 그곳에서 세상을 떠났다.']}]}]},
   {id:'physician',name:'왕실 의원의 방',time:'오후',from:3,intro:'세자를 치료한 의원이 쓰던 방이다.',miss:['약재 냄새다.','아무것도 없다.'],
-   spots:[{x:50,y:20,w:30,h:36,label:'접힌 상소',ev:'I10',say:['책상 위 접힌 상소다.','대신들이 [[의원을 벌하자]]고 했지만 왕이 막았다. …수상한데, 무엇을 증명할까?']},{x:10,y:40,w:20,h:40,label:'약장',say:['약재 서랍이 빼곡하다.']}]}
+   spots:[{x:63,y:48,w:16,h:10,label:'접힌 상소',ev:'I10',say:['책상 위 접힌 상소다.','대신들이 [[의원을 벌하자]]고 했지만 왕이 막았다. …수상한데, 무엇을 증명할까?']},{x:11,y:30,w:25,h:46,label:'약장',say:['약재 서랍이 빼곡하다.']}]}
 ];
 const TERMS7=[
   {w:'정묘호란',d:'1627년 후금(뒤의 청)이 처음 쳐들어온 전쟁이에요.',ic:'⚔️'},
@@ -5914,7 +6005,7 @@ const TERMS7=[
   {w:'볼모',d:'약속을 지킨다는 표시로 다른 나라에 보낸 사람이에요.',ic:'⛓️'},
   {w:'사약',d:'벌로 목숨을 잃게 하는 약이에요.',ic:'⚠️'},
   {w:'무죄 추정',d:'증명되기 전까지는 죄가 없다고 보는 원칙이에요.',ic:'⚖️'},
-  {w:'전해 들은 말',d:'직접 보지 않고 남에게서 들은 말이에요. 사건 3에서 배웠지요.',ic:'👂'}
+  {w:'전해 들은 말',d:'직접 보지 않고 남에게서 들은 말이에요. 사건 1에서 배웠지요.',ic:'👂'}
 ];
 const C7CH=()=>[{t:'① 외교로 두 번의 전쟁을 부른 죄'},{t:'② 전쟁 대비를 소홀히 한 죄'},{t:'③ 세자의 가족에게 가혹한 벌을 내린 죄'},{t:'④ 소현세자를 죽게 한 죄'}];
 const T7injo1=()=>({key:'인조',who:'injo',lines:[
@@ -5924,7 +6015,8 @@ const T7injo1=()=>({key:'인조',who:'injo',lines:[
   {text:'그 뒤의 일은 하늘의 뜻이었소.',expr:'base',press:[['player','think','(하늘의 뜻으로 넘길 수는 없어.)'],['injo','base','…']]}
 ]});
 const T7injo3=()=>({key:'인조',who:'injo',lines:[
-  {text:'강빈은 죄를 지었소. 왕의 음식에 독을 넣으려 했지.',expr:'angry',press:[['player','normal','그 증거는요?'],['injo','angry','의심만으로도 충분했소!']]},
+  {text:'강빈은 죄를 지었소. 왕의 음식에 독을 넣으려 했지.',expr:'angry',
+   bonus:{ev:'I7',hit:[['ME','present','기록에는 [[의심]]만 있을 뿐, 증거는 분명하지 않았다고 적혀 있어요. 의심은 죄가 아니에요!'],['injo','sweat','…의심만으로도 충분했소.'],['judge','stern','법정은 의심으로 벌하지 않소.']]},press:[['player','normal','그 증거는요?'],['injo','angry','의심만으로도 충분했소!']]},
   {text:'대신들도 모두 강빈을 벌해야 한다고 했소.',expr:'angry',lie:true,ev:'I8',press:[['player','normal','모두요?'],['injo','angry','그렇소!']],
    hit:[['player','present','몸종이 본 일입니다. 대신들은 [[줄지어 엎드려 말렸어요]]!'],['injo','sweat','…!']]},
   {text:'어린 손자들은 편히 지내도록 보냈소.',expr:'base',lie:true,ev:'I9',press:[['player','normal','편히요?'],['injo','base','그렇소.']],
@@ -5933,7 +6025,7 @@ const T7injo3=()=>({key:'인조',who:'injo',lines:[
 /* 판사 모드: 궁녀 단비는 판사가 더 물어 숨은 말을 끌어낸다 (재증언 명령) */
 const T7danbi=()=>({key:'단비',who:'danbi',allReveal:true,lines:[
   {text:'세자 저하의 몸이 [[검게 변해]] 있었습니다!',expr:'base',reveal:1,press:[['daon','normal','증인, 그날 거처 [[안에]] 있었나요?'],['danbi','sweat','그, 그건…'],['judge','normal','증인은 답하시오.']]},
-  {text:'…아니요. 저는 문밖에 있었어요. 염하는 걸 본 [[종친 부인]]의 말을… [[들었어요]].',expr:'sweat',hidden:true,gives:['I6']},
+  {text:'…아니요. 저는 문밖에 있었어요. 세자의 마지막 곁을 지킨 [[왕실 어른]]의 말을… [[들었어요]].',expr:'sweat',hidden:true,gives:['I6']},
   {text:'그날 밤 약을 드신 뒤였어요. 다들 쉬쉬했지요.',expr:'base',press:[['daon','normal','약은 누가 지었고, 누가 날랐나요?'],['danbi','base','그건… 저는 잘 모릅니다.']]}
 ]});
 const J7=()=>S.role==='judge';
@@ -6022,14 +6114,25 @@ async function d2_7(){
     Music.sting('murmur'); await wait(700);
     await say('injo','sweat','…!');
     await say('player','confident','(됐어! 직접 본 증인이야!)');
-    await say('judge','normal','변호인, 반대 신문을 하시오.');
-    bgm('cross'); await shout('hold');
-    await say('rival','normal','증인, 그날 거처 [[안에]] 있었나요?',{action:true});
+    await say('judge','normal','검사, 그대가 부른 증인이오. 그 말이 [[믿을 만한지]] 먼저 확인하시오.');
+    bgm('cross');
+    if(!await choose('하람은 증인에게 무엇을 물을까요?',[
+      {t:'증인은 그날 거처 안에 있었나요? 세자를 직접 보았나요?',ok:true,tag:'where'},
+      {t:'왕이 시킨 일이 틀림없지요?',ok:false,fb:'답을 정해 놓고 묻고 있소. 증인이 [[무엇을 어떻게 알게 되었는지]] 물으시오.',tag:'lead'},
+      {t:'세자 저하가 정말 가여웠겠지요?',ok:false,fb:'마음을 묻는 말로는 증언이 믿을 만한지 알 수 없소. 증인이 [[어디에 있었는지]]부터 물으시오.',tag:'feel'}],{hint:'직접 본 말인지 전해 들은 말인지 가르려면, 그날 증인이 있던 자리를 알아야 하오.'})) return false;
+    await say('player','normal','증인, 그날 거처 [[안에]] 있었나요?',{action:true});
     await say('danbi','base','…아니요. 저는 문밖에 있었어요.',{testimony:true,tag:'새 증언'});
-    await say('danbi','base','염하는 걸 본 [[종친 부인]]의 말을… [[들었어요]].',{testimony:true,tag:'새 증언'});
+    await say('danbi','base','세자의 마지막 곁을 지킨 [[왕실 어른]]의 말을… [[들었어요]].',{testimony:true,tag:'새 증언'});
     Music.sting('realize'); flash();
     await gotEv('I6','[[전해 들은 말]]이 수첩에 들어왔다. 실록에도 ‘들은 말’로 적혀 있다.');
-    await say('player','shock','(직접 본 게 아니었어…!)');
+    await say('player','shock','(직접 본 게 아니었어…! 내가 부른 증인인데.)');
+    await say('rival','think','(…하람, 어떻게 할 거야?)');
+    if(!await choose('방청석은 아직 독살이라고 믿고 있어요. 하람은 어떻게 할까요?',[
+      {t:'들은 말일 뿐이라고 재판부에 분명히 밝힌다.',ok:true,tag:'honest'},
+      {t:'재판에 불리하니 그 대목은 말하지 않고 넘어간다.',ok:false,fb:'검사는 이기는 사람이 아니라 [[사실을 밝히는 사람]]이오. 불리한 것도 숨기지 마시오.',tag:'hide'},
+      {t:'소문도 여럿이 말하면 사실이라고 주장한다.',ok:false,fb:'들은 말은 백 사람이 옮겨도 [[들은 말]]이오.',tag:'many'}])) return false;
+    await say('player','normal','재판장님, 이 증언은 [[직접 본 말이 아닙니다]]. 전해 들은 말로 다뤄 주십시오.');
+    await say('rival','normal','…내가 물으려던 걸 먼저 말하네.');
   }
   await say('danbi','sweat','그, 그래도! 필사본엔 [[‘보았다’]]고 적혀 있어요!');
   S.found.add('IF'); showEvidence('IF'); await say('guide','normal','단비가 종이 한 장을 내밀었다.'); hideEvidence();
@@ -6107,7 +6210,7 @@ async function d3_7(){
   await victim('kangbin',[['base','소현세자의 아내였던 사람입니다.'],['base','남편은 [[새로운 세상을 보고 왔을 뿐]]입니다.'],['base','저는 그 아내였을 뿐이고요.'],['base','…아이들만은, 기억해 주세요.']]);
   await playShadow('emptyroom');
   await gavel();
-  await say('guide','normal','(재판 뒤, 똘방이 말없이 강빈의 빈 방 문턱에 [[마지막 메밀묵 한 그릇]]을 놓고 왔다.)',{view:'lobby'});
+  await say('guide','normal','(재판 뒤, 똘방이 말없이 강빈의 빈 방 문턱에 [[아껴 둔 메밀묵 한 그릇]]을 놓고 왔다.)',{view:'lobby'});
   store.set('yj-muk',String(Math.max(0,mukCount()-1))); paintMuk(); track('muk',{n:mukCount(),why:'kangbin'});
   await titleCard('― 3일차 끝 ―','놓친 비극');
   return true;
@@ -6229,7 +6332,7 @@ regCase(7,{title:'남한산성의 겨울',desc:'인조 · 검사·판사 · 난�
     inv:{1:[['ttolbang','bang','남한산성은 춥대요. 증거 나와라, 뚝딱!'],['guide','normal','(꽁꽁 언 메밀묵이 나왔다.)'],['ttolbang','sad','…메밀묵 얼음과자가 됐어요.'],['ttolbang','base','아, 삼전도 나루의 통역관 [[대충]] 아저씨는 말을 아주 짧게 한대요.']],
       2:[['ttolbang','base','말순 할머니가 세자의 거처 마당에 또 오셨대요!']],
       3:[['ttolbang','base','…오늘은 강빈의 옛 집에 가요. 뚝딱은 안 할래요.']]},
-    fix:{2:{say:'어제 법정 요약! 최명길과 김상헌 중 [[나쁜 신하]]가 밝혀졌대요!',opts:[{t:'아니야. 둘 다 나라를 위한 선택이었고, 피고도 그들이 아니야.',ok:true},{t:'맞아. 나쁜 신하가 밝혀졌어.'}]},
+    fix:{2:{say:'어제 법정 요약! 최명길과 김상헌은 생각이 달랐지만 [[둘 다]] 나라를 위한 선택이었대요!',same:true,opts:[{t:'맞아. 생각은 달랐지만 피고는 그 두 사람이 아니야.',ok:true},{t:'아니야. 둘 중 나쁜 신하가 밝혀졌어.'}]},
       3:{say:'어제 법정 요약! 궁녀 단비가 세자의 몸을 [[직접 봤대요]]!',opts:[{t:'아니야. 문밖에서 들은 말이었고, 필사본도 ‘들었다’를 고친 거였어.',ok:true},{t:'맞아. 직접 봤어.'}]}},
     pun:[['judge','normal','남한산성이 하도 추웠다니… 오늘 재판은 [[산성]]이 아니라 [[한성]]… 아니, 한기가 도는구려.'],['ttolbang','joy','하, 하하… 한기!'],['guide','normal','(법정이 정말로 조금 추워졌다.)']],punDay:2},
   gojeung:['남한산성 농성 기간(1636.12~1637.1, 47일)','최명길·김상헌의 주장','소현세자 귀국(1645.2)과 사망(1645.4), 실록의 사망 관련 기록이 전언(들은 말)이라는 점','의원 이형익 처벌 논의와 인조의 반대','세자빈 강씨 사사(1646) 경위와 대신들의 반대','손자들의 제주 유배(1647)와 그 뒤','청으로 끌려간 백성의 수(통계가 엇갈림)','궁녀 단비와 필사본, 통역관 대충은 게임 속 상상','묘호 ‘효종’은 봉림대군이 세상을 떠난 뒤(1659) 붙음 — 필사본의 시대 안 맞는 말'],
@@ -6274,21 +6377,21 @@ EVIDENCE8.find(x=>x.id==='S9').tag='hearsay'; EVIDENCE8.find(x=>x.id==='S7').tag
 const LOCS8=[
   {id:'gwana',name:'진주 관아',time:'아침',rooms:[
     {id:'gw-yard',name:'관아 마당',intro:'진주 관아 마당이다.',miss:['흙 마당이다.','아무것도 없다.','빈 형틀이다.'],
-     spots:[{x:56,y:20,w:24,h:34,label:'게시판의 글',ev:'S2',say:['게시판에 백낙신이 김 대감을 고발한 [[고발장]]이 붙어 있다.']},{x:8,y:56,w:24,h:24,label:'형틀',say:['빈 형틀이다.']}]},
+     spots:[{x:66,y:35,w:12,h:20,label:'게시판의 글',ev:'S2',say:['게시판에 백낙신이 김 대감을 고발한 [[고발장]]이 붙어 있다.']},{x:8,y:67,w:30,h:22,label:'형틀',say:['빈 형틀이다.']}]},
     {id:'gw-store',name:'창고',intro:'관아의 곡식 창고다.',miss:['빈 바닥이다.','쥐구멍이다.','아무것도 없다.'],
-     spots:[{x:30,y:24,w:40,h:44,label:'텅 빈 곡식 칸',ev:'S1',say:['곡식 칸이 텅 비었다.','나라가 빌려주던 곡식([[환곡]])이 하나도 없다.']},
-      {x:76,y:56,w:18,h:22,label:'선반의 장부 묶음',only2:true,ev:'S6',say:['어제는 없던 [[창고 장부]]가 선반에 있다. 날짜는 확대해 봐야겠다.']}]},
+     spots:[{x:20,y:36,w:62,h:24,label:'텅 빈 곡식 칸',ev:'S1',say:['곡식 칸이 텅 비었다.','나라가 빌려주던 곡식([[환곡]])이 하나도 없다.']},
+      {x:84,y:60,w:14,h:12,label:'선반의 장부 묶음',only2:true,ev:'S6',say:['어제는 없던 [[창고 장부]]가 선반에 있다. 조사관 [[박규수]] 쪽에서 찾아 올려 두었다고 한다. 날짜는 확대해 봐야겠다.']}]},
     {id:'gw-room',name:'백낙신의 방',intro:'백낙신이 쓰는 방이다.',miss:['방석이다.','아무것도 없다.'],
-     spots:[{x:40,y:30,w:20,h:20,label:'걸려 있는 갓끈',ev:'SD2',say:['벽에 값비싼 비단 갓끈이 걸려 있다.','이게 무엇을 증명할까?']},{x:8,y:60,w:24,h:22,label:'문갑',say:['잠긴 문갑이다.']}]}]},
+     spots:[{x:49,y:30,w:10,h:28,label:'걸려 있는 갓끈',ev:'SD2',say:['벽에 값비싼 비단 갓끈이 걸려 있다.','이게 무엇을 증명할까?']},{x:10,y:62,w:24,h:24,label:'문갑',say:['잠긴 문갑이다.']}]}]},
   {id:'market8',name:'진주 장터',time:'낮',intro:'진주의 장터다. 사람들이 수군거린다.',miss:['장바구니다.','아무것도 없다.','짚신이다.'],
-   spots:[{x:62,y:24,w:22,h:30,label:'장대에 걸린 흰 수건',ev:'S3',say:['장대에 흰 수건이 잔뜩 걸렸다.','1862년 봄, 농민들이 [[흰 수건]]을 두르고 모였다고 한다.']},{x:8,y:62,w:22,h:22,label:'곡식 자루',say:['비어 가는 곡식 자루다.']}],
+   spots:[{x:50,y:10,w:38,h:60,label:'장대에 걸린 흰 수건',ev:'S3',say:['장대에 흰 수건이 잔뜩 걸렸다.','1862년 봄, 농민들이 [[흰 수건]]을 두르고 모였다고 한다.']},{x:4,y:74,w:26,h:22,label:'곡식 자루',say:['비어 가는 곡식 자루다.']}],
    npcs:[{who:'merchant8',expr:'base',place:{x:38},topics:[
     {id:'m8-hi',t:'장사는 어떠세요?',lines:[['merchant8','base','요즘은 곡식 값이 하늘을 찌르오.']]},
     {id:'m8-baek',t:'병사 나리',lock:'S1',must:true,lockSay:'(상인은 주변을 살핀다. 관아 창고 이야기라면 입을 열지도.)',
      lines:[['merchant8','base','쉿… 창고가 빈 건 [[그분이 오기 전부터]]였다는데.'],['merchant8','base','그분이 와서 그걸 메우라고 백성을 [[몇 배로]] 쥐어짰지. 고발장? 흥.'],['ME','think','(고발인 이야기야. 기억해 두자.)']],gives:['S9']}],
     present:{S1:{lines:[['merchant8','sweat','창고… 그 얘기라면…']],unlock:'m8-baek'},S2:{lines:[['merchant8','base','고발장이라… 자기 일은 쏙 빼놓았구먼.']]}},def:[['merchant8','base','팔 물건이 아니구려.']]}]},
   {id:'farmhouse',name:'농민의 집',time:'저녁',from:2,intro:'진주의 농민 집이다.',miss:['빈 쌀독이다.','아무것도 없다.','짚단이다.'],
-   spots:[{x:56,y:20,w:24,h:36,label:'벽에 붙은 세금 쪽지',ev:'S4',say:['벽에 논, 베, 곡식 자루가 그려진 세금 쪽지 세 장.','[[세 가지 세금]]이 모두 농민을 괴롭혔다.']},{x:8,y:56,w:20,h:26,label:'빈 쌀독',say:['쌀독이 비어 있다.']}],
+   spots:[{x:55,y:15,w:24,h:32,label:'벽에 붙은 세금 쪽지',ev:'S4',say:['벽에 논, 베, 곡식 자루가 그려진 세금 쪽지 세 장.','[[세 가지 세금]]이 모두 농민을 괴롭혔다.']},{x:10,y:62,w:20,h:30,label:'빈 쌀독',say:['쌀독이 비어 있다.']},{x:74,y:52,w:18,h:28,label:'낡은 쟁기',say:['날이 다 닳은 쟁기다. 새로 살 돈이 없었나 보다.']}],
    npcs:[{who:'farmwife',expr:'base',place:{x:38},topics:[
     {id:'fw-hi',t:'살림은 어떠세요?',lines:[['farmwife','base','세금 내고 나면 남는 게 없소.']]},
     {id:'fw-grain',t:'창고의 곡식',lock:'S1',must:true,lockSay:'(아낙은 빈 쌀독만 본다. 관아 창고 이야기라면 대답할지도.)',
@@ -6296,7 +6399,7 @@ const LOCS8=[
     present:{S1:{lines:[['farmwife','base','그 창고…!']],unlock:'fw-grain'}},def:[['farmwife','base','모르는 물건이오.']]}]},
   {id:'daegamhouse',name:'김 대감의 집',time:'밤',from:2,rooms:[
     {id:'dg-sarang',name:'사랑채',intro:'김 대감 집의 사랑채다. 손님이 끊이지 않는다.',miss:['비단 방석이다.','아무것도 없다.'],
-     spots:[{x:30,y:14,w:40,h:20,label:'대문 문패',ev:'SD1',say:['김씨 집안 문패가 걸려 있다.','집안 이름이 무엇을 증명할까?']},{x:8,y:56,w:20,h:26,label:'병풍',say:['화려한 병풍이다.']}],
+     spots:[{x:40,y:28,w:24,h:12,label:'대문 문패',ev:'SD1',say:['김씨 집안 문패가 걸려 있다.','집안 이름이 무엇을 증명할까?']},{x:5,y:54,w:20,h:34,label:'병풍',say:['화려한 병풍이다.']}],
      npcs:[{who:'gyeomin',expr:'base',place:{x:72},from:2,topics:[
       {id:'gm-hi',t:'여기서 무슨 일을?',lines:[['gyeomin','base','이 댁 살림과 장부를 맡은 아부라 하오.']]},
       {id:'gm-praise',t:'대감마님은 어떤 분인가요?',must:true,lines:[['gyeomin','base','우리 대감마님은 재채기도 [[나라를 위해]] 하시지요!'],['gyeomin','base','장부도 어찌나 아끼시는지, 밤마다 [[베개 속에 넣고]] 주무신다오!'],['judge','stern','(해치의 목소리) …방금 뭐라고 했소?'],['gyeomin','sweat','…대, 대감마님은 베개를 아끼신다고요.'],['ttolbang','bang','베개! 제가 가져올게요!'],['guide','normal','(똘방이 침방으로 뛰어갔지만, 문이 잠겨 있다.)'],['ME','think','(침방 열쇠는 아부에게 있어…)']]},
@@ -6305,10 +6408,10 @@ const LOCS8=[
       present:{S2:{need:['S2','S10'],unlock:'gm-key',lines:[['gyeomin','shock','이, 이건…!']],wait:[['gyeomin','sweat','고발장만으로는 열쇠를 못 드리오.'],['ME','think','(고발인이 법정에서 장담한 말도 보여 줘야 해.)']]},
                S10:{need:['S2','S10'],unlock:'gm-key',lines:[['gyeomin','shock','이, 이건…!']],wait:[['gyeomin','base','장부에 이름이 있을 거라고요? 그 사람이 어디에 뭘 적었기에?'],['ME','think','(고발장도 함께 보여 줘야 해.)']]}},def:[['gyeomin','base','우리 대감마님 물건만큼 귀하지는 않구려.']]}]},
     {id:'dg-store',name:'곳간',intro:'곳간에 쌀가마가 가득하다.',miss:['쌀가마다.','아무것도 없다.'],
-     spots:[{x:30,y:30,w:40,h:40,label:'가득 쌓인 쌀가마',say:['쌀가마가 천장까지 쌓였다. 진주의 빈 창고와 딴판이다.']},
-      {x:76,y:54,w:18,h:30,label:'키를 든 하인',say:['곡식 까부는 [[키]]를 든 하인이 꾸벅 인사한다.','“요즘은 부채 대신 키를 씁니다.” …사건 4의 [[하인 병]]?']}]},
+     spots:[{x:20,y:16,w:50,h:64,label:'가득 쌓인 쌀가마',say:['쌀가마가 천장까지 쌓였다. 진주의 빈 창고와 딴판이다.']},
+      {x:78,y:52,w:15,h:42,label:'키를 든 하인',say:['곡식 까부는 [[키]]를 든 하인이 꾸벅 인사한다.','“요즘은 부채 대신 키를 씁니다.” …사건 4의 [[하인 병]]?']}]},
     {id:'dg-ledger',name:'대감의 침방',need:'KEY8',lockedSay:['문이 잠겨 있다. 아부의 열쇠가 있어야 한다.'],intro:'김 대감이 자는 방이다.',miss:['비단 이불이다.','아무것도 없다.'],
-     spots:[{x:36,y:44,w:28,h:22,label:'비단 베개',ev:'S5',say:['아부가 말한 그 베개다. 속이 딱딱하다.','베개 속에서 [[장부]]가 나왔다! 작은 글씨는 확대해 봐야겠다.']},{x:8,y:20,w:20,h:40,label:'병풍',say:['학이 그려진 병풍이다.']}]}]}
+     spots:[{x:23,y:60,w:29,h:12,label:'비단 베개',ev:'S5',say:['아부가 말한 그 베개다. 속이 딱딱하다.','베개 속에서 [[장부]]가 나왔다! 작은 글씨는 확대해 봐야겠다.']},{x:4,y:18,w:44,h:38,label:'병풍',say:['학이 그려진 병풍이다.']},{x:0,y:68,w:20,h:24,label:'자개함',say:['반짝이는 자개함이다. 안에는 노리개뿐이다.']}]}]}
 ];
 const TERMS8=[
   {w:'세도 정치',d:'왕의 외가 같은 몇 집안이 나라를 쥐고 흔든 정치예요.',ic:'🏛️'},
@@ -6324,7 +6427,7 @@ const T8baek=()=>({key:'백낙신',who:'baek',allReveal:true,habit:'갓끈을 �
   {text:'나는 경상우병사 백낙신이오. 백성이 굶는 걸 보다 못해 고발했소.',expr:'base',sus:true,press:[['daon','normal','정말 백성을 위해서요?'],['baek','base','그렇소. 나는 백성 편이오.']]},
   {text:'나는 위에서 시키는 대로 했을 뿐이오.',expr:'base',reveal:2,press:[['daon','think','위에서 무엇을 시켰죠?'],['baek','sweat','그, 그건…'],['judge','normal','판사의 물음이오. 답하시오.']]},
   {text:'…김 대감에게 바치느라 백성에게 거둘 수밖에 없었소. [[장부를 보면 내 이름이 있을 것]]이오!',expr:'sweat',hidden:true,gives:['S10']},
-  {text:'김 대감에게 바치느라 어쩔 수 없었소. 창고가 빈 것도 다 그 때문이오.',expr:'base',sus:true,press:[['daon','think','창고가 빈 것도요?'],['baek','base','그렇소!']]}
+  {text:'나라 창고가 빈 것도 다 위에서 쥐어짠 때문이오. 나는 그 구멍을 메우려 했을 뿐이오.',expr:'base',sus:true,press:[['daon','think','창고가 빈 것도요?'],['baek','base','그렇소!']]}
 ]});
 const T8yu=()=>({key:'유계춘',who:'yugyechun',allReveal:true,lines:[
   {text:'진주의 농민, 유계춘이오. 우리는 살려고 일어났소.',expr:'base',press:[['daon','normal','무엇 때문에 일어났나요?'],['yugyechun','base','더는 거둘 것이 없는데 또 거두었으니까.']]},
@@ -6341,7 +6444,7 @@ async function prologue8(){
 }
 async function runJudge8(from){
   if(from<=0){ await prologue8(); bgm('investigate');
-    await say('judge','normal','다온 판사, 다시 판사석이오. 피고는 세도가 [[김 대감]], 가상 인물이오.',{view:'lobby'});
+    await say('judge','normal',`${judgeName()} 판사, 다시 판사석이오. 피고는 세도가 [[김 대감]], 가상 인물이오.`,{view:'lobby'});
     await say('player','confident','고발인은 진주의 병사 [[백낙신]]이에요. 김 대감 집안을 다 벌해야 해요!',{view:'lobby'});
     await say('rival','normal','다 벌하자는 말, 나는 그게 제일 무서워.',{view:'lobby'}); }
   await playDays([
@@ -6365,11 +6468,12 @@ async function d1_8(){
   await say('judge','normal','판사, 주장을 가르기 전에 하나를 주겠소.');
   await gotEv('SC','증거 수첩에 [[헌법 카드: 남의 죄로 벌받지 않는다]]가 들어왔다.');
   await say('judge','normal','증거처럼 낼 수 있는 [[원칙]]이오.');
-  if(!await sortClaims([
+  const FC=[
     {who:'player',expr:'confident',text:'김씨 가문 사람들은 모두 같은 죄를 지었다.',ans:'bad',ev:['SC'],fb:{ok:'증거가 있어도 가문 전체를 벌할 수는 없소.',no:'증거 문제가 아니라, 원칙에 어긋나서 안 되오.',op:'법정이 따를 수 없는 요구요. 원칙을 보시오.'},
      after:[['judge','normal','집안 사람의 죄로 벌받지 않는다. [[연좌제 금지]]요.']]},
-    {who:'rival',expr:'confident',text:'피고는 가문의 어른일 뿐 아무것도 몰랐다.',ans:'op',after:[['judge','normal','몰랐는지는 증거로 보아야 하오. 아직은 변호인의 생각이오.']]}],{withBad:true})) return false;
-  S.flags.firstClaim=(loadEvents().filter(e=>e.kind==='claim'&&e.case===8).slice(-2)[0]||{detail:{}}).detail.pick;
+    {who:'rival',expr:'confident',text:'피고는 가문의 어른일 뿐 아무것도 몰랐다.',ans:'op',after:[['judge','normal','몰랐는지는 증거로 보아야 하오. 아직은 변호인의 생각이오.']]}];
+  if(!await sortClaims(FC,{withBad:true})) return false;
+  S.flags.firstClaim=FC[0].firstPick;
   await say('judge','normal','판사, 고발인에게 [[더 물어]] 보시오. 수상하면 [[살피기]]도 쓰시오.');
   bgm('testimony');
   if(!await testimony(T8baek(),'나는 위에서 시키는 대로 했을 뿐','판사는 더 묻기와 살피기로 따져요')) return false;
@@ -6382,7 +6486,7 @@ async function d2_8(){
   await say('player','confident','진주 농민 봉기를 이끈 [[유계춘]]을 부릅니다.');
   bgm('testimony');
   if(!await testimony(T8yu(),'우리는 살려고 일어났소','판사는 더 묻기로 숨은 말을 끌어내요')) return false;
-  if(!await sortClaims([{who:'player',expr:'confident',text:'농민은 서울의 김 대감 때문에 일어났다.',ans:'no',after:[['judge','normal','증인은 진주의 병사와 관리들에게 맞섰다 했소. 확인 안 된 주장이오.']]}])) return false;
+  if(!await sortClaims([{who:'player',expr:'confident',text:'농민은 서울의 김 대감 때문에 일어났다.',ans:'no',why:'counter',whyFb:'기록이 없는 것이 아니라, 방금 유계춘이 [[누구에게 맞섰는지]] 말했소. 그 말과 부딪치지 않소?',after:[['judge','normal','증인은 진주의 병사와 관리들에게 맞섰다 했소. 확인 안 된 주장이오.']]}])) return false;
   await victim('farmwife',[['base','진주에서 농사짓는 사람이오.'],['base','우리는 [[빌리지도 않은 곡식]]을 몇 배로 갚으라는 말을 들었소.'],['base','…아이들이 먹을 쌀을 내주었소.']]);
   bgm('crisis');
   await say('judge','normal','판사, 이제 [[장부]]를 펴 보시오.');
@@ -6407,6 +6511,7 @@ async function d3_8(){
   bgm('crisis');
   await say('judge','normal','판사, 이제 [[고발인의 말]]을 따져 보시오. 창고는 누가, 어떻게 비웠소?');
   if(!await presentPair('창고가 빈 때와 그 뒤의 일을 맞대 보세요.','S6','S9',{say:'곡식은 백낙신이 오기 전, [[1859년부터]] 줄었어요. 그는 그걸 메운다며 백성에게서 [[몇 배로]] 거뒀어요!',hint:'창고 장부의 날짜를 [[확대해]] 보고, 장터에서 들은 이야기를 떠올리시오.'})) return false;
+  await say('judge','normal','장터에서 들은 말 하나로는 약하오. 그러나 전해 들은 말도 [[기록과 맞아떨어지면]] 힘을 얻소.');
   Music.stop(0.02); await slam(); Music.sting('breakdown'); flash(); shake('quake');
   await say('baek','breakdown','그, 그건…! 나, 나는…!',{action:true,view:'witness'});
   Music.sting('murmur'); await wait(900); await gavel(); bgm('open');
@@ -6456,7 +6561,7 @@ async function d4_8(){
     {t:'족보가 가짜였기 때문이다.',ok:false,fb:'족보가 진짜여도 가문을 벌할 수는 없소.'}])) return false;
   bgm('verdict'); await gavel();
   await say('judge','normal','판사, 판결을 읽으시오.');
-  chargeSt(0,'guilty','장부로 증명된 한 건'); await say('daon','base','혐의 ①, [[유죄]]. 장부로 증명된 한 건입니다.',{view:'judge'});
+  chargeSt(0,'guilty','장부에 적힌 세 건'); await say('daon','base','혐의 ①, [[유죄]]. 장부에 적힌 세 건입니다.',{view:'judge'});
   chargeSt(1,'resp','자리의 책임'); await say('daon','base','혐의 ②, [[책임 있음]]. 제도를 바로잡지 않은 자리의 책임입니다. 백낙신의 수탈은 따로 재판합니다.',{view:'judge'});
   chargeSt(2,'dropped','배척'); await say('daon','base','요구 ③, [[배척]]합니다. 남의 죄로 벌받지 않습니다.',{view:'judge'});
   await say('judge','normal','가문은 법정에 설 수 없소. 김 대감도 백낙신도 [[한 사람]]으로서 자기가 한 일로 벌받소.');
@@ -6483,7 +6588,7 @@ regCase(8,{title:'장부 속의 이름',desc:'김 대감(가상) · 판사 · �
     inv:{1:[['ttolbang','bang','진주에 왔어요! 증거 나와라, 뚝딱!'],['guide','normal','(메밀묵이 나왔다. 장터에서 누가 “그거 얼마요?” 묻는다.)'],['ttolbang','shock','파, 팔 거 아니에요!']],
       2:[['ttolbang','base','겸인 아저씨는 칭찬을 멈추지 않는대요. 그 속에 중요한 말이 섞일지도!']],
       3:[['ttolbang','base','창고에 장부 묶음이 새로 놓였대요. 날짜는 꼭 확대해 보세요!']]},
-    fix:{2:{say:'어제 법정 요약! 가문 전체를 벌하자는 주장은 [[증거가 있어서]] 받아들였대요!',opts:[{t:'아니야. 원칙에 어긋나서 받아들이지 않았어.',ok:true},{t:'맞아. 받아들였어.'}]},
+    fix:{2:{say:'어제 법정 요약! 가문 전체를 벌하자는 주장은 [[원칙에 어긋나서]] 받아들이지 않았대요!',same:true,opts:[{t:'맞아. 남이 한 일로 벌받을 수는 없어.',ok:true},{t:'아니야. 증거가 있으면 가문을 다 벌할 수 있어.'}]},
       3:{say:'어제 법정 요약! 장부를 펴 보니 [[백낙신의 이름]]이 딱 있었대요!',opts:[{t:'아니야. 백낙신의 이름은 없었어.',ok:true},{t:'맞아. 백낙신 이름이 있었어.'}]}},
     pun:[['judge','normal','장부를 베개 속에 넣고 잤다니… 그 장부는 [[꿈속에서도]] 셈을 했겠구려.'],['ttolbang','joy','꿈속 셈! 하하하!'],['guide','normal','(아부만 진지하게 고개를 끄덕였다.)']],punDay:3},
   gojeung:['1862년 진주 농민 봉기(임술 농민 봉기) 경위와 백낙신의 수탈 기록','박규수의 조사 보고 내용','유계춘의 역할','흰 수건(백건) 이야기의 출처','삼정(전정·군정·환곡)의 문란 내용','헌법 제13조 제3항 문구','백낙신의 경상우병사 부임 시기와 창고(환곡) 결손이 쌓인 때','김 대감·장부(박 현감·최 군수·이 부사)·겸인 아부·족보는 게임 속 가상. 백낙신에게는 기록된 수탈만 남김','묘호 ‘철종’은 세상을 떠난 뒤(1863) 붙음 — 족보의 시대 안 맞는 말'],
@@ -6532,27 +6637,27 @@ const MARI_ART=`<svg viewBox="0 0 400 240" style="width:min(380px,80vw);height:a
 const LOCS9=[
   {id:'unhyeon',name:'운현궁',time:'아침',rooms:[
     {id:'uh-sarang',name:'사랑채(노안당)',intro:'대원군이 나랏일을 보던 사랑채다.',miss:['방석이다.','먹 냄새가 난다.'],
-     spots:[{x:56,y:20,w:24,h:32,label:'책상 위 문서',ev:'U1',say:['서원을 [[47곳만]] 남기고 정리한 목록이다.']},
-      {x:8,y:56,w:22,h:24,label:'잠긴 서랍',only2:true,ev:'U6',say:['어제 잠겼던 서랍이 열려 있다.','1866년 초의 편지다. [[러시아를 막으려]] 프랑스 신부들을 통해 프랑스와 손잡을 길을 찾았다.']}]},
+     spots:[{x:54,y:56,w:20,h:11,label:'책상 위 문서',ev:'U1',say:['서원을 [[47곳만]] 남기고 정리한 목록이다.']},
+      {x:10,y:63,w:24,h:27,label:'잠긴 서랍',only2:true,ev:'U6',say:['어제 잠겼던 서랍이 열려 있다.','1866년 초의 기록이다. 신하들이 [[러시아를 막으려면]] 프랑스 신부들을 통해 프랑스와 손잡자고 건의했고, 피고도 관심을 보였다.']}]},
     {id:'uh-anchae',name:'안채(노락당)',intro:'운현궁의 안채다.',miss:['마루다.','아무것도 없다.'],
-     spots:[{x:30,y:24,w:30,h:30,label:'벽에 붙은 고지',ev:'U2',say:['양반에게도 군포를 걷는다는 [[호포제]] 알림이다.']}],
+     spots:[{x:21,y:17,w:28,h:44,label:'벽에 붙은 고지',ev:'U2',say:['양반에게도 군포를 걷는다는 [[호포제]] 알림이다.']},{x:3,y:64,w:17,h:26,label:'물레',say:['멈춰 있는 물레다. 실이 반쯤 감겨 있다.']}],
      npcs:[{who:'oldservant',expr:'base',place:{x:78},from:2,topics:[
       {id:'os-hi',t:'이 집에서 오래 일하셨나요?',lines:[['oldservant','base','대감마님 젊을 때부터지요.']]},
       {id:'os-pray',t:'마님의 기도',lock:'U1',must:true,gives:['U15'],lockSay:'(하인은 마당만 쓴다. 대감의 일을 보여 주면 말할지도 모른다.)',
        lines:[['oldservant','base','무엇을 믿었냐고요? …허허.'],['oldservant','base','마님께서는 [[천주교에 마음을 두셨다]]는 말이 있었지요. 대감께서도 처음엔 서양 신부를 미워하지 않으셨소.'],['ME','think','(“말이 있었다”… 직접 본 게 아니라 [[전해 들은 말]]이야.)']]}],
       present:{U1:{lines:[['oldservant','base','서원 일로 시끄러웠지요. …그건 왜 물으시오?']],unlock:'os-pray'}},def:[['oldservant','base','허허, 모르는 물건이오.']]}]},
     {id:'uh-yard',name:'마당',intro:'운현궁의 마당이다.',miss:['마당 흙이다.','아무것도 없다.'],
-     spots:[{x:30,y:10,w:40,h:20,label:'현판',ev:'UD2',say:['현판이다. 멋진 글씨지만 쟁점과 이어질까?']}]}]},
+     spots:[{x:43,y:27,w:18,h:12,label:'현판',ev:'UD2',say:['현판이다. 멋진 글씨지만 쟁점과 이어질까?']},{x:75,y:56,w:20,h:34,label:'가마',say:['문이 닫힌 가마다. 안에는 방석 하나뿐이다.']}]}]},
   {id:'gbgong',name:'경복궁 공사 현장',time:'낮',intro:'경복궁을 다시 짓는 공사 현장이다.',miss:['돌가루다.','나무 조각이다.'],
-   spots:[{x:56,y:16,w:26,h:30,label:'공사비 장부',ev:'U3',say:['공사비 장부다. ‘[[스스로 내는 돈]](원납전)’이라더니 뒤로 갈수록 억지로 걷었다.']},{x:8,y:64,w:20,h:20,label:'기와 더미',ev:'UD3',say:['새 기와 더미다. 쟁점과 이어질까?']}],
+   spots:[{x:58,y:60,w:22,h:14,label:'공사비 장부',ev:'U3',say:['공사비 장부다. ‘[[스스로 내는 돈]](원납전)’이라더니 뒤로 갈수록 억지로 걷었다.']},{x:1,y:70,w:28,h:22,label:'기와 더미',ev:'UD3',say:['새 기와 더미다. 쟁점과 이어질까?']}],
    npcs:[{who:'mason',expr:'base',place:{x:40},until:1,topics:[
     {id:'ms-hi',t:'공사는 어떠세요?',lines:[['mason','base','평생 이런 큰 공사는 처음이오.']]},
     {id:'ms-pay',t:'일당',lock:'U3',lockSay:'(석수는 돌만 깎는다. 공사비를 보여 주면 대답할지도 모른다.)',
      lines:[['mason','base','처음엔 다들 신이 났소. [[품삯]]도 받았지.'],['mason','base','돈이 모자라자 억지로 끌려오는 사람이 늘었소.']],gives:['U14']}],
     present:{U3:{lines:[['mason','base','원납전… 그 이야기라면.']],unlock:'ms-pay'}},def:[['mason','base','돌 말고는 모르오.']]}]},
   {id:'market9',name:'장터',time:'오후',intro:'한양의 장터다. 쌀가게 앞이 웅성거린다.',miss:['짚신이다.','엽전 한 닢이다.'],
-   spots:[{x:60,y:20,w:22,h:30,label:'쌓인 엽전 꾸러미',ev:'U4',say:['한 닢을 백 닢 값으로 쓰게 한 [[당백전]] 꾸러미다.']},{x:8,y:60,w:20,h:24,label:'빈 쌀자루',say:['빈 쌀자루다.']}],
-   npcs:[{who:'riceman',expr:'base',place:{x:40},topics:[
+   spots:[{x:52,y:46,w:20,h:19,label:'쌓인 엽전 꾸러미',ev:'U4',say:['한 닢을 백 닢 값으로 쓰게 한 [[당백전]] 꾸러미다.']},{x:8,y:74,w:24,h:18,label:'빈 쌀자루',say:['빈 쌀자루다.']},{x:47,y:28,w:11,h:17,label:'쌀 저울',say:['추가 가벼운 쪽으로 기울어 있다. 올라갈 쌀이 없다.']}],
+   npcs:[{who:'riceman',expr:'base',place:{x:40},until:1,topics:[
     {id:'rm-hi',t:'장사는 어떠세요?',lines:[['riceman','base','쌀은 있는데 사는 사람이 없소.']]},
     {id:'rm-price',t:'쌀값',lock:'U4',must:true,lockSay:'(주인은 한숨만 쉰다. 요즘 돈을 보여 주면 대답할지도 모른다.)',
      lines:[['riceman','base','당백전 나온 뒤로 [[쌀값이 몇 배로]] 뛰었소. …잠깐, 팻말부터 고치고.'],['guide','normal','(주인이 팻말의 숫자를 고쳐 쓴다.)'],['riceman','base','쌀 한 가마 사려면 돈을 지게로 져 와야 했지. 말하는 사이에 [[또 올랐소]]!']],gives:['U5']}],
@@ -6561,18 +6666,18 @@ const LOCS9=[
      {id:'ms9-ghost',t:'서양 배 이야기',lines:[['malsun','base','내가 다 봤다니까! 서양 배에 [[귀신]]이 타고 있었어!'],['ME','think','직접 보셨어요?'],['malsun','sweat','…아니, 강화도 사돈의 팔촌이… 눈이 파랗고 머리가 노랗더래. 그게 귀신이지 뭐야!'],['ME','think','(낯선 사람이 소문에서 귀신이 됐구나. 그 시대의 두려움이야.)']]}],
      def:[['malsun','base','그건 모르는 물건이네.']]}]},
   {id:'river9',name:'절두산 아래 강가',time:'흐린 날',from:2,intro:'한강 절두산 아래다. 바람만 분다.',miss:['젖은 모래다.','바람 소리뿐이다.'],
-   spots:[{x:30,y:30,w:30,h:30,label:'강가의 작은 비석',ev:'U7',say:['강가에 작은 비석이 서 있다.','1866년 봄, [[믿음 때문에]] 많은 사람이 목숨을 잃었다. 프랑스 신부 9명도.']},{x:70,y:60,w:24,h:24,label:'갈대',say:['갈대가 흔들린다.']}]},
+   spots:[{x:33,y:57,w:10,h:24,label:'강가의 작은 비석',ev:'U7',say:['강가에 작은 비석이 서 있다.','1866년 봄, [[믿음 때문에]] 많은 사람이 목숨을 잃었다. 프랑스 신부 9명도.']},{x:78,y:56,w:20,h:38,label:'갈대',say:['갈대가 흔들린다.']},{x:56,y:66,w:20,h:12,label:'매어 둔 배',say:['주인을 잃은 배다. 밧줄이 낡았다.']}]},
   {id:'gwangseong',name:'강화도 광성보',time:'바닷바람',from:3,rooms:[
     {id:'gs-wall',name:'성벽',intro:'광성보의 성벽이다.',miss:['돌 성벽이다.','아무것도 없다.'],
-     spots:[{x:30,y:24,w:30,h:30,label:'성벽에 박힌 포탄',ev:'U9',say:['포탄 자국이다. 1866년 가을, [[박해를 이유로]] 프랑스 군함이 쳐들어왔다(병인양요).']}]},
+     spots:[{x:27,y:38,w:13,h:22,label:'성벽에 박힌 포탄',ev:'U9',say:['포탄 자국이다. 1866년 가을, [[박해를 이유로]] 프랑스 군함이 쳐들어왔다(병인양요).']},{x:77,y:5,w:17,h:40,label:'깃발',say:['군데군데 찢어진 깃발이다. 바람에 펄럭인다.']},{x:9,y:74,w:22,h:22,label:'나무 방패',say:['화살을 막던 방패다. 대포 앞에서는 소용이 없었다.']}]},
     {id:'gs-cannon',name:'포대',intro:'대포를 놓던 포대다.',miss:['녹슨 쇠다.','아무것도 없다.'],
-     spots:[{x:40,y:30,w:24,h:30,label:'부서진 대포',ev:'U10',say:['부서진 대포다. 1871년 [[미국 군함]]과 싸운 흔적이다(신미양요).']},{x:8,y:60,w:20,h:24,label:'서양 망원경',ev:'UD1',say:['서양 망원경이다. 쟁점과 이어질까?']}]},
+     spots:[{x:29,y:42,w:30,h:40,label:'부서진 대포',ev:'U10',say:['부서진 대포다. 1871년 [[미국 군함]]과 싸운 흔적이다(신미양요).']},{x:4,y:72,w:15,h:12,label:'서양 망원경',ev:'UD1',say:['서양 망원경이다. 쟁점과 이어질까?']},{x:76,y:70,w:16,h:22,label:'화약통',say:['비어 있는 화약통이다. 바닥에 검은 가루만 남았다.']}]},
     {id:'gs-shore',name:'바닷가',intro:'광성보 아래 바닷가다.',miss:['갯벌이다.','아무것도 없다.'],
-     spots:[{x:40,y:50,w:30,h:30,label:'갯벌',say:['물이 빠진 갯벌이다.']}]}]},
+     spots:[{x:38,y:60,w:32,h:30,label:'갯벌',say:['물이 빠진 갯벌이다.']},{x:8,y:55,w:22,h:14,label:'조각배',say:['물이 빠져 갯벌에 얹힌 배다.']}]}]},
   {id:'namyeon',name:'남연군 묘',time:'밤',from:3,intro:'대원군의 아버지 남연군의 무덤이다.',miss:['풀이다.','아무것도 없다.'],
-   spots:[{x:30,y:40,w:30,h:30,label:'파헤친 흔적',ev:'U11',say:['1868년 독일 상인 오페르트가 이 무덤을 [[파헤치려다]] 실패한 흔적이다.']},{x:70,y:20,w:20,h:30,label:'석등',say:['돌로 만든 등이다.']}]},
+   spots:[{x:31,y:44,w:34,h:38,label:'파헤친 흔적',ev:'U11',say:['1868년 독일 상인 오페르트가 이 무덤을 [[파헤치려다]] 실패한 흔적이다.']},{x:75,y:20,w:18,h:58,label:'석등',say:['돌로 만든 등이다.']},{x:14,y:82,w:12,h:12,label:'꺼진 등불',say:['누군가 급히 버리고 간 등불이다. 이름은 적혀 있지 않다.']}]},
   {id:'cheokhwa',name:'척화비 앞',time:'낮',from:3,intro:'1871년 전국에 세운 척화비 앞이다.',miss:['길가 흙이다.','아무것도 없다.'],
-   spots:[{x:40,y:16,w:20,h:56,label:'척화비',ev:'U12',say:['비석에 글이 새겨져 있다.','“서양 오랑캐가 쳐들어오는데 싸우지 않고 [[화친하자는 것은 나라를 파는 것]]이다.”']}]}
+   spots:[{x:42,y:18,w:15,h:56,label:'척화비',ev:'U12',say:['비석에 글이 새겨져 있다.','“서양 오랑캐가 쳐들어오는데 싸우지 않고 [[화친하자는 것은 나라를 파는 것]]이다.”']},{x:64,y:10,w:32,h:58,label:'종각',say:['종을 매단 집이다. 아직 종이 울릴 때가 아니다.']},{x:14,y:76,w:10,h:20,label:'나무통',say:['물을 나르던 통이다.']}]}
 ];
 const TERMS9=[
   {w:'대원군',d:'왕의 아버지예요. 열두 살 고종 대신 흥선 대원군이 나라를 다스렸어요.',ic:'👑'},
@@ -6595,8 +6700,8 @@ const T9mason=()=>{ const me=ME(); return {key:'석수',who:'mason',lines:[
 ]}; };
 const T9dw2=()=>{ const me=ME(); return {key:'흥선 대원군',who:'daewon',allReveal:true,lines:[
   lie9({text:'나는 처음부터 서양 신부들을 나라의 적으로 보았소.',expr:'angry',lie:true,ev:'U6',press:[[me,'normal','처음부터요?'],['daewon','angry','그렇소!']],
-   hit:[[me,'present','1866년 초의 편지입니다. 피고는 러시아를 막으려 [[프랑스 신부들을 통해]] 프랑스와 손잡으려 했어요!'],[me,'confident','처음부터 적이었다는 말은 거짓입니다!'],['daewon','sweat','크…!']]}),
-  {text:'박해는 나라를 지키기 위한 일이었소.',expr:'base',reveal:2,press:[[me,'think','그것뿐인가요? 계획이 틀어진 뒤에 무슨 일이 있었죠?'],['daewon','sweat','……'],['judge','stern','피고, 숨기지 마시오.']]},
+   hit:[[me,'present','1866년 초의 기록입니다. 신하들이 [[프랑스 신부들을 통해]] 프랑스와 손잡고 러시아를 막자고 건의했고, 피고도 관심을 보였어요!'],[me,'confident','처음부터 적이었다는 말은 거짓입니다!'],['daewon','sweat','크…!']]}),
+  {text:'박해는 나라를 지키기 위한 일이었소.',expr:'base',reveal:2,press:[[me,'think',me==='rival'?'피고, 숨기면 참작도 받을 수 없어요. 계획이 틀어진 뒤에 무슨 일이 있었나요?':'그것뿐인가요? 계획이 틀어진 뒤에 무슨 일이 있었죠?'],['daewon','sweat','……'],['judge','stern','피고, 숨기지 마시오.']]},
   {text:'…궁 안에도 신부를 따르는 사람이 있다는 말이 돌았소. [[내가 먼저 치지 않으면 내가 당했을]] 것이오.',expr:'sweat',hidden:true,gives:['U8']}
 ]}; };
 
@@ -6667,7 +6772,7 @@ async function d1_9(){
     bgm('cross'); await titleCard('― 추궁 ―','하루 사이의 증거가 필요해요');
     if(!await runCross(T)) return false;
   } else if(R9()==='judge'){
-    if(!await sortClaims([{who:'daewon',expr:'angry',text:'당백전이 나온 뒤에도 하루아침에 값이 오르는 일은 없었소.',ans:'no',ev:['MUK'],after:MUKHIT}])) return false;
+    if(!await sortClaims([{who:'daewon',expr:'angry',text:'당백전이 나온 뒤에도 하루아침에 값이 오르는 일은 없었소.',ans:'no',ev:['MUK'],hint:'하루 사이에 값이 달라진 물건이 수첩에 있소. [[똘방이 아침에 무엇을 샀는지]] 떠올려 보시오.',after:MUKHIT}])) return false;
   } else {
     await say('rival','think','(의뢰인이 확정된 사실을 부정하네… 막을 수 없어.)');
     await shout('objection'); await say('player','present','이의 있습니다! …이걸 보시죠. [[메밀묵]]입니다.',{action:true});
@@ -6781,7 +6886,7 @@ async function d4_9(){
       {t:'책임 있음: 시대 상황은 참작하되, 배우는 길을 막은 결과가 있다.',ok:true,tag:'resp'},
       {t:'무죄(시대 상황): 침략 앞에서 나라를 지키려 했다.',ok:true,tag:'innocent'},
       {t:'판단 보류: 두 평가를 판결 이유에 함께 남긴다.',ok:true,tag:'held'}]);
-    concl=c.tag; track('verdict3',{v:concl}); S.verdicts.push({charge:'혐의 ③',kind:concl==='held'?'unproven':concl,first:true});
+    concl=c.tag; track('verdict3',{v:concl}); track('verdict_kind',{charge:'혐의 ③ 나라의 문을 닫아 근대화를 늦춘 죄',pick:concl==='held'?'unproven':concl,ans:'resp|innocent|unproven',ok:true,try:1}); S.verdicts.push({charge:'혐의 ③',kind:concl==='held'?'unproven':concl,first:true});
     const ids=concl==='resp'?['U12','U13']:concl==='innocent'?['U11','U10','U9']:['U13','U11','U12','U10'];
     if(!await presentFor(concl==='held'?'두 평가의 근거 하나를 고르세요. (문을 연 생각, 또는 침략의 기록)':'그 판결의 근거를 고르세요.',ids,{allowUsed:true})) return false;
   }
@@ -6796,7 +6901,7 @@ async function d4_9(){
   await say(reader,R9()==='judge'?'base':'normal',{resp:'혐의 ③, [[책임 있음]]. 시대 상황은 참작하되, 배우는 길을 막은 결과를 기록합니다.',innocent:'혐의 ③, [[무죄]]. 침략 앞에서 나라를 지키려 한 시대 상황을 인정합니다.',held:'혐의 ③, [[판단을 보류]]합니다. 지켰다는 평가와 늦췄다는 평가를 함께 남깁니다.'}[concl],rv);
   await say('judge','normal','닫힌 문은 나라를 지켰을 수도, 늦게 만들었을 수도 있소. 그러나 [[목숨을 잃은 사람들의 일]]은 지워지지 않소.');
   await say('guide','normal','방청석 맨 뒤의 기록관이 처음으로 고개를 들어 [[당신]]을 보았다.');
-  const pts=(S.trust>=3?1:0)+((S.log||[]).filter(x=>!x.ok).length<=1?1:0)+(S.observes>0||S.zoomed&&S.zoomed.size?1:0);
+  const pts=(S.trust>=3?1:0)+((S.log||[]).filter(x=>!x.ok).length<=1?1:0)+((S.verdicts||[]).length&&S.verdicts.every(v=>v.first)?1:0);
   const RG={pros:['공정한 검사','성실한 검사','견습 검사'],def:['공정한 변호인','노련한 변호인','견습 변호인'],judge:['공정한 판사','꼼꼼한 판사','견습 판사']}[R9()];
   caseResult({grade:RG[pts>=3?0:pts===2?1:2],lead:'공과 과를 나누고, 혐의 ③은 자기 자리에서 근거를 세웠습니다.',
     items:[`고른 역할: ${({pros:'검사',def:'변호인',judge:'판사'})[R9()]}`,`혐의 ③의 결론: ${({resp:'책임 있음',innocent:'무죄(시대 상황)',held:'판단 보류'})[concl]}`,`메밀묵 영수증: ${S.found&&S.found.has('U16')?'찾음 — 시리즈 최대의 반전!':'-'}`,'다른 역할로도 해 보세요.'],
@@ -6815,11 +6920,11 @@ regCase(9,{title:'닫힌 문',desc:'흥선 대원군 · 셋 중 고르기 · 난
   lesson:{opts:[{t:'잘한 일과 잘못한 일은 따로 판결한다.',r:'그렇소. 공이 과를 지우지도, 과가 공을 지우지도 않소.'},{t:'그 시대의 눈으로 보되, 목숨을 잃은 일은 지우지 않는다.',r:'그렇소. 이해하는 것과 지우는 것은 다르오.'},{t:'시간 순서를 지켜야 원인과 결과가 보인다.',r:'그렇소. 뒤의 일은 앞의 일의 이유가 될 수 없소.'}]},
   teaser:'1919년 3월, 독립문 앞. 시리즈의 마지막 재판. 그리고 방청석 맨 뒤의 [[그 사람]].',
   gag:{scene:'쌀가게 주인과 똘방 「메밀묵 영수증」',
-    inv:{1:[['ttolbang','bang','증거 나와라, 뚝딱!'],['guide','normal','(또 메밀묵이 나왔다.)'],['ttolbang','sad','…메밀묵만 쌓여요. 언젠가 쓸모가 있겠죠?'],['ttolbang','base','아, 장터 쌀가게 아저씨는 말하면서도 [[쌀값 팻말]]을 고쳐 쓴대요.']],
+    inv:{1:[['ttolbang','bang','증거 나와라, 뚝딱!'],['guide','normal','(또 메밀묵이 나왔다.)'],['ttolbang','sad','…메밀묵만 쌓여요. 언젠가 쓸모가 있겠죠?'],['ttolbang','base','그런데 이 메밀묵, 이번엔 모자라서 운현궁 앞 주막에서 더 샀거든요. [[어제는 한 냥]]이었는데 오늘은 [[두 냥]]을 달래요! 치사해요!'],['ttolbang','base','아, 장터 쌀가게 아저씨는 말하면서도 [[쌀값 팻말]]을 고쳐 쓴대요.']],
       2:[['ttolbang','base','메밀묵 덕에 이번 달 메밀묵을 안 깎였어요! 히히. 장터에 말순 할머니도 계세요.']],
       3:[['ttolbang','base','갈 곳이 많아요. 연도를 꼭 챙기세요!']]},
     fix:{2:{say:'어제 법정 요약! 당백전이 나온 뒤에도 물건값은 [[그대로]]였대요!',opts:[{t:'아니야. 쌀값이 뛰었고, 메밀묵은 하루 만에 두 배가 됐어.',ok:true},{t:'맞아. 그대로였어.'}]},
-      3:{say:'어제 법정 요약! 대원군은 [[처음부터]] 서양 신부들을 적으로 봤대요!',opts:[{t:'아니야. 처음엔 신부들을 통해 러시아를 막으려 했어.',ok:true},{t:'맞아. 처음부터 적으로 봤어.'}]}},
+      3:{say:'어제 법정 요약! 대원군도 처음엔 프랑스 신부들을 통해 [[러시아를 막는 데]] 관심이 있었대요!',same:true,opts:[{t:'맞아. 처음부터 적으로 본 것은 아니었어.',ok:true},{t:'아니야. 처음부터 신부들을 적으로 보았어.'}]}},
     pun:[['judge','normal','닫힌 문 사건이라… 오늘 재판은 [[문전성시]]구려. 문 앞에 사람이 많다는 뜻이오.'],['ttolbang','joy','하하하! 닫힌 문에 문전성시!'],['guide','normal','(방청석 몇 사람이 피식 웃었다. …처음 있는 일이다.)']],punDay:3},
   gojeung:['집권 기간(1863~1873), 서원 정리 규모(47곳), 호포제 시행 연도(1871)','경복궁 중건 기간(1865~1868), 원납전, 당백전 발행(1866)과 물가','병인박해 규모(학계 추정치), 프랑스 신부 수(9명)','1866년 초 러시아 견제를 위한 프랑스 접촉 시도','부대부인 민씨의 천주교 관련 이야기','병인양요(1866), 제너럴셔먼호(1866), 오페르트 도굴 사건(1868), 신미양요(1871), 척화비(1871)','석수·쌀가게 주인·마리·하인·장수·선비는 상상 인물, 메밀묵 값은 게임 속 이야기','‘러시아를 막을 계획’: 1866년 초 신하들의 건의와 대원군이 관심을 보인 기록의 내용'],
   roles:{pros:run9,def:run9,judge:run9}});
@@ -6872,10 +6977,10 @@ Object.entries({W1:1896,W2:1896,W3:1905,W4:1905,W5:1905,W6:1905,W7:1907,W8:1907,
 const PFS=['PF2','PF3','PF4','PF5','PF6','PF7','PF8'];
 const LOCS10=[
   {id:'dongnimmun',name:'독립문 앞',time:'1896년 · 맑은 날',intro:'새 돌이 하얗게 빛난다.',miss:['돌바닥이다.','아무것도 없다.','사람들 발자국이다.'],
-   spots:[{x:36,y:12,w:28,h:60,label:'독립문',ev:'W1',say:['[[독립협회]]가 세운 ‘독립문’이다.','그 위원장은… [[이완용]].']},{x:6,y:70,w:16,h:16,label:'돌 조각',ev:'WD1',say:['공사 때 남은 돌 조각이다.','쟁점과 이어질까?']}]},
+   spots:[{x:36,y:16,w:34,h:52,label:'독립문',ev:'W1',say:['[[독립협회]]가 세운 ‘독립문’이다.','그 위원장은… [[이완용]].']},{x:1,y:74,w:24,h:20,label:'돌 조각',ev:'WD1',say:['공사 때 남은 돌 조각이다.','쟁점과 이어질까?']},{x:79,y:73,w:18,h:20,label:'손수레',say:['돌을 나르던 손수레다.']}]},
   {id:'press',name:'신문사',time:'낮',intro:'잉크 냄새가 난다.',miss:['종이 더미다.','잉크 얼룩이다.','아무것도 없다.'],
-   spots:[{x:56,y:22,w:24,h:30,label:'벽에 걸린 신문',ev:'W2',say:['독립협회 사람들이 만든 한글 신문, [[독립신문]]이다.']},{x:8,y:60,w:20,h:20,label:'영어 사전',ev:'WD2',say:['오래된 영어 사전이다.','쟁점과 이어질까?']},
-    {x:30,y:66,w:16,h:16,label:'새로 찍은 신문',only2:true,ev:'W6',say:['어제는 없던 신문이다.','“[[이날을 목 놓아 크게 우노라]].” 「시일야방성대곡」이다.']}],
+   spots:[{x:47,y:7,w:28,h:43,label:'벽에 걸린 신문',ev:'W2',say:['독립협회 사람들이 만든 한글 신문, [[독립신문]]이다.']},{x:3,y:75,w:25,h:18,label:'영어 사전',ev:'WD2',say:['오래된 영어 사전이다.','쟁점과 이어질까?']},
+    {x:32,y:75,w:20,h:20,label:'새로 찍은 신문',only2:true,ev:'W6',say:['어제는 없던 신문이다.','“[[이날을 목 놓아 크게 우노라]].” 「시일야방성대곡」이다.']}],
    npcs:[{who:'printer',expr:'base',place:{x:84},until:2,topics:[
     {id:'pr-hi',t:'무엇을 찍으세요?',lines:[['printer','base','속보! 인쇄공, 오늘도 소식을 찍다! …나쁜 소식이 더 많지.']]},
     {id:'pr-speech',t:'그 사람의 연설',lock:'W1',must:true,lockSay:'(활자만 고르는 인쇄공. 독립협회 이야기라면?)',
@@ -6884,36 +6989,36 @@ const LOCS10=[
    {who:'malsun',expr:'base',place:{x:84},from:3,topics:[
     {id:'ms10-saw',t:'무엇을 보셨나요?',lock:'PF2',must:true,lockSay:'(할머니는 “이번엔 진짜 봤다니까!”만 되풀이한다.)',
      lines:[['malsun','angry','이번엔 [[내 눈으로]] 봤다니까!'],['malsun','base','그래, [[이 꽃]]! 바로 이 꽃이었어!'],['ME','think','(할머니가 처음으로 직접 본 증인이 됐어!)']],gives:['W14']},
-    {id:'ms10-hi',t:'이번엔 무슨 소문인가요?',lines:[['malsun','base','이번엔 진짜 봤다니까! 법정 서고에서 누가 [[종이를 끼워 넣는]] 걸!'],['ttolbang','base','…옆집 사람이 봤죠?'],['printer','base','속보! 할머니, 또 소문을 퍼뜨리다!'],['malsun','angry','내 눈으로 봤다니까!! 소매에 [[꽃 모양 얼룩]]이 있었어!'],['ME','think','(꽃 모양 얼룩… 수상한 종이의 그 얼룩?)']]}],
+    {id:'ms10-hi',t:'이번엔 무슨 소문인가요?',lines:[['malsun','base','이번엔 진짜 봤다니까! 법정 서고에서 누가 [[종이를 끼워 넣는]] 걸!'],['ttolbang','base','…옆집 사람이 봤죠?'],['ttolbang','joy','속보! 할머니, 또 소문을 퍼뜨리다! …인쇄공 아저씨 흉내예요.'],['malsun','angry','내 눈으로 봤다니까!! 소매에 [[꽃 모양 얼룩]]이 있었어!'],['ME','think','(꽃 모양 얼룩… 수상한 종이의 그 얼룩?)']]}],
     present:Object.fromEntries(PFS.map(k=>[k,{lines:[['malsun','shock','그, 그 얼룩…!']],unlock:'ms10-saw'}])),
     def:[['malsun','base','그건 꽃 모양이 아니잖아.']]}]},
   {id:'jungmyeong',name:'중명전',time:'1905년 11월 밤',from:2,rooms:[
     {id:'jm-room',name:'회의실',intro:'대신들이 모였던 회의실이다.',miss:['긴 탁자다.','아무것도 없다.'],
-     spots:[{x:30,y:30,w:40,h:24,label:'탁자 위 조약 초안',ev:'W3',say:['조약 초안. [[찬성한 다섯 사람]] 가운데 학부대신 이완용이 있다.']}]},
+     spots:[{x:38,y:56,w:22,h:12,label:'탁자 위 조약 초안',ev:'W3',say:['조약 초안. [[찬성한 다섯 사람]] 가운데 학부대신 이완용이 있다.']},{x:11,y:86,w:14,h:10,label:'만년필',say:['값비싼 만년필이다. 누구 것인지는 적혀 있지 않다.']},{x:91,y:18,w:9,h:42,label:'괘종시계',say:['바늘은 새벽 1시를 조금 넘긴 곳에 멈춰 있다.']}]},
     {id:'jm-wait',name:'대기실',intro:'대신들이 기다리던 방이다.',miss:['의자다.','아무것도 없다.'],
-     spots:[{x:30,y:30,w:30,h:30,label:'빈 의자들',say:['의자들이 흐트러져 있다.']}],
+     spots:[{x:27,y:46,w:34,h:40,label:'빈 의자들',say:['의자들이 흐트러져 있다.']},{x:7,y:57,w:18,h:12,label:'식은 커피잔',say:['입도 대지 않은 커피가 식어 있다.']},{x:3,y:25,w:12,h:14,label:'걸린 모자',say:['서두르다 두고 간 모자다.']}],
      npcs:[{who:'guard10',expr:'base',place:{x:76},topics:[
       {id:'gd-hi',t:'그날 여기 계셨나요?',lines:[['guard10','base','회의실 앞을 지켰소.']]},
       {id:'gd-against',t:'반대한 사람들',lock:'W3',must:true,lockSay:'(정면만 보는 호위병. 그날의 조약 이야기라면?)',
        lines:[['guard10','base','참정대신 [[한규설]]은 끝까지 반대하다 끌려 나갔소.'],['guard10','base','모두가 뜻을 모았다고? 내가 본 건 그게 아니오.']],gives:['W4']}],
       present:{W3:{lines:[['guard10','sweat','그 초안…!']],unlock:'gd-against'}},def:[['guard10','base','모르는 물건이오.']]}]},
     {id:'jm-hall',name:'복도',intro:'긴 복도다.',miss:['마룻바닥이다.','아무것도 없다.'],
-     spots:[{x:40,y:30,w:20,h:40,label:'긴 복도',say:['군홧발 자국이 남아 있다.']}]}]},
+     spots:[{x:38,y:38,w:10,h:22,label:'긴 복도',say:['군홧발 자국이 남아 있다.']}]}]},
   {id:'minhouse',name:'민영환의 집',time:'겨울',from:2,intro:'조용한 집이다.',miss:['마루다.','아무것도 없다.','바람 소리뿐이다.'],
-   spots:[{x:36,y:30,w:28,h:30,label:'남겨진 글',ev:'W5',say:['남겨진 글. “[[마음을 합하고 힘을 모아]] 우리의 자유와 독립을 되찾으라.”']}]},
+   spots:[{x:33,y:60,w:30,h:12,label:'남겨진 글',ev:'W5',say:['남겨진 글. “[[마음을 합하고 힘을 모아]] 우리의 자유와 독립을 되찾으라.”']},{x:67,y:61,w:20,h:13,label:'접힌 옷',say:['단정하게 접어 둔 옷이다. 옷깃을 바로 펴 주었다.']}]},
   {id:'deoksu',name:'경운궁(덕수궁) 앞',time:'1907년 여름',from:3,intro:'황제가 물러난 경운궁 앞이다.',miss:['돌담이다.','아무것도 없다.'],
-   spots:[{x:30,y:20,w:40,h:40,label:'대한문 앞 게시',ev:'W8',say:['문 앞의 알림. 헤이그 특사를 빌미로 [[황제가 물러났다]]. 이완용이 앞장섰다.']}]},
+   spots:[{x:11,y:26,w:24,h:58,label:'대한문 앞 게시',ev:'W8',say:['문 앞의 알림. 헤이그 특사를 빌미로 [[황제가 물러났다]]. 이완용이 앞장섰다.']},{x:72,y:55,w:16,h:28,label:'인력거',say:['손님이 없는 인력거다.']},{x:5,y:87,w:26,h:12,label:'떨어진 전단',say:['빗물에 번져 글씨를 읽을 수 없다.']}]},
   {id:'barracks',name:'해산된 군대의 병영',time:'1907년 8월',from:3,intro:'텅 빈 병영이다.',miss:['빈 막사다.','아무것도 없다.'],
-   spots:[{x:56,y:24,w:26,h:30,label:'벗어 놓은 군복',ev:'W9',say:['벗어 놓은 군복. 1907년 8월, [[군대가 해산]]되었다.']}],
+   spots:[{x:57,y:17,w:20,h:45,label:'벗어 놓은 군복',ev:'W9',say:['벗어 놓은 군복. 1907년 8월, [[군대가 해산]]되었다.']}],
    npcs:[{who:'soldier10',expr:'base',place:{x:30},topics:[
     {id:'sl-hi',t:'여기 계셨나요?',lines:[['soldier10','base','이 병영의 군인이었소.']]},
     {id:'sl-gun',t:'그날의 총소리',lock:'W9',must:true,lockSay:'(군복만 바라보는 군인. 그날의 기록이라면?)',
      lines:[['soldier10','base','해산식 날, 우리 대대장님이… 스스로 목숨을 끊으셨소.'],['soldier10','base','우리는 [[총을 들고 맞섰소]]. 그 뒤 많은 이가 의병이 되었지.']],gives:['W10']}],
     present:{W9:{lines:[['soldier10','base','…그날 일이구려.']],unlock:'sl-gun'}},def:[['soldier10','base','모르는 물건이오.']]}]},
   {id:'pmoffice',name:'총리대신 집무실',time:'1910년 8월',from:3,intro:'넓은 집무실이다.',miss:['큰 책상이다.','아무것도 없다.'],
-   spots:[{x:36,y:28,w:28,h:28,label:'책상 위 조약문',ev:'W11',say:['1910년 8월, 나라를 [[일본에 넘기는 조약]]. 서명은 총리대신 이완용.']},{x:76,y:20,w:16,h:24,label:'서양식 모자',ev:'WD3',say:['서양식 모자다. 무엇을 증명할까?']}]},
+   spots:[{x:40,y:53,w:24,h:13,label:'책상 위 조약문',ev:'W11',say:['1910년 8월, 나라를 [[일본에 넘기는 조약]]. 서명은 총리대신 이완용.']},{x:86,y:14,w:11,h:17,label:'서양식 모자',ev:'WD3',say:['서양식 모자다. 무엇을 증명할까?']},{x:0,y:52,w:15,h:40,label:'지구본',say:['큰 지구본이다. 대한 제국 자리에 손때가 묻었다.']}]},
   {id:'museum10',name:'박물관 근대실',time:'오늘',from:4,intro:'오늘날의 박물관이다.',miss:['유리 진열장이다.','아무것도 없다.'],
-   spots:[{x:8,y:24,w:24,h:40,label:'작위 증서 진열장',ev:'W12',say:['일본이 준 작위 증서. 이완용은 [[백작 작위]]와 은사금을 받았다.']},{x:40,y:24,w:24,h:40,label:'옛 신문 진열장',ev:'W13',say:['1919년 신문. 이완용이 실은 [[만세를 그만두라는 경고문]]이다.']},{x:72,y:40,w:20,h:30,label:'훈장 진열장',ev:'WD4',say:['대한제국 훈장이다.','쟁점과 이어질까?']}]}
+   spots:[{x:21,y:28,w:22,h:36,label:'작위 증서 진열장',ev:'W12',say:['일본이 준 작위 증서. 이완용은 [[백작 작위]]와 은사금을 받았다.']},{x:47,y:30,w:24,h:36,label:'옛 신문 진열장',ev:'W13',say:['1919년 신문. 이완용이 실은 [[만세를 그만두라는 경고문]]이다.']},{x:77,y:30,w:16,h:36,label:'훈장 진열장',ev:'WD4',say:['대한제국 훈장이다.','쟁점과 이어질까?']}]}
 ];
 const TERMS10=[
   {w:'독립협회',d:'1896년 자주독립을 위해 만든 모임이에요. 독립문을 세웠어요.',ic:'🏛️'},
@@ -6943,7 +7048,7 @@ async function prologue10(){
 }
 async function run10(from){
   if(from<=0){ await prologue10(); bgm('investigate');
-    await say('judge','normal',J10()?'다온 판사, 마지막이오. 피고는 [[이완용]]. 변호인 자리는 잠갔소.':'하람 검사, 마지막이오. 피고는 [[이완용]]. 변호인 자리는 잠갔소.',{view:'lobby'});
+    await say('judge','normal',J10()?`${judgeName()} 판사, 마지막이오. 피고는 [[이완용]]. 변호인 자리는 잠갔소.`:'하람 검사, 마지막이오. 피고는 [[이완용]]. 변호인 자리는 잠갔소.',{view:'lobby'});
     await say('rival','normal','나는 피고의 변명만 전할게. 그것도 법정의 일이니까.',{view:'lobby'});
     await say('player','confident','변명마다 반박할 증거가 있을 거야. 끝까지 맞대 보자.',{view:'lobby'}); }
   await playDays([
@@ -6969,7 +7074,7 @@ async function d1_10(){
   bgm('testimony'); await titleCard('― 증언 ―','나는 처음부터 나라의 독립을 위했다');
   await say('wanyong','base','1896년, 나는 독립협회의 위원장으로 독립문을 세웠소.',{testimony:true,tag:'증언 1/2'});
   await say('wanyong','base','그래서 그 뒤의 일도 모두 [[나라를 지키려는 것]]이었소.',{testimony:true,tag:'증언 2/2'});
-  if(J10()){ if(!await sortClaims([{who:'wanyong',expr:'base',text:'1896년, 나는 독립협회의 위원장으로 독립문을 세웠소.',ans:'ok',ev:['W1']},{who:'wanyong',expr:'base',text:'그래서 그 뒤의 일도 모두 나라를 지키려는 것이었소.',ans:'no',after:[['judge','normal','그 말은 오늘 확인할 수 없소.']]}])) return false; }
+  if(J10()){ if(!await sortClaims([{who:'wanyong',expr:'base',text:'1896년, 나는 독립협회의 위원장으로 독립문을 세웠소.',ans:'ok',ev:['W1']},{who:'wanyong',expr:'base',text:'그래서 그 뒤의 일도 모두 나라를 지키려는 것이었소.',ans:'no',alt:{op:'속마음을 말하니 의견이라 볼 수도 있소. 다만 그 뒤에 [[무엇을 했는지]]는 기록으로 따질 수 있소. 오늘은 확인 안 된 말로 두겠소.'},after:[['judge','normal','그 말은 오늘 확인할 수 없소.']]}])) return false; }
   else {
     if(!await choose('피고의 첫째 말(1896년)을 어떻게 할까요?',[{t:'사실로 인정한다. 기록과 맞다.',ok:true},{t:'거짓이라고 다툰다.',ok:false,fb:'사실을 부정하면 검사의 말도 힘을 잃소.'}])) return false;
     await say('player','think','(둘째 말은… 지금은 깰 증거가 없어.)');
@@ -7019,8 +7124,9 @@ async function d3_10(){
   await victim('soldier10',[['base','나라가 넘어간 날, 우리는 [[이미 총을 빼앗긴 뒤]]였소.'],['base','…싸울 수 있는 사람은 산으로 갔지.']]);
   await say('rival','normal','(피고의 변명) 피고는 [[아무것도 얻지 않았습니다]].');
   bgm('crisis');
-  await say('rival','confident','피고 쪽에서 받은 [[편지]]도 있어요. 피고가 [[몰래 독립운동가에게 돈을 보냈다]]고요.');
+  await say('rival','normal','피고 쪽에서 [[편지]]도 한 장 받았어요. 피고가 [[몰래 독립운동가에게 돈을 보냈다]]고 적혀 있어요.');
   S.found.add('WF'); showEvidence('WF'); Music.sting('murmur'); await wait(900); hideEvidence();
+  await say('rival','think','…저는 아직 이 편지를 [[확인하지 못했어요]]. 그래서 법정에서 함께 따져 달라고 내는 거예요.');
   await say('player','shock','…그럴 리가. 그런데 정말이라면?');
   await say('judge','normal','그 편지는 내일 따지겠소.');
   await gavel(); await titleCard('― 3일차 끝 ―','몰래 독립운동을 도왔다?');
@@ -7050,7 +7156,7 @@ async function d4_10(){
   await say('guide','normal','피고는 끝내 잘못을 말하지 않았다.');
   // 붓을 든 자: 최종 퍼즐 3단계
   bgm('crisis');
-  await say('rival','confident','어제 낸 [[편지]]를 봐 주세요. 피고는 몰래 독립운동을 도왔습니다.');
+  await say('rival','normal','어제 낸 [[편지]]를 함께 따져 주세요. 진짜라면 피고를 다시 봐야 하고, 가짜라면 밝혀야 하니까요.');
   const z=await choiceSheet(`${J10()?'판사':'검사'}는 이 편지를 어떻게 할까요?`,[{t:'증거 확대로 살펴본다.',ok:true,tag:'zoom'},{t:'변호인이 낸 것이니 받아들인다.',ok:false,tag:'accept'}]);
   S.flags.letter=z.tag; track('letter',{v:z.tag});
   if(z.tag!=='zoom'){ await say('judge','stern','누가 냈든, 기록은 의심하고 맞대 보아야 하오.'); await loseTrust(); if(S.trust<=0){ await loseTrial(); return false; } }
@@ -7068,7 +7174,7 @@ async function d4_10(){
     showEvidence('WF'); await wait(300); showEvidence(R.id);
     await say('judge','normal',`편지와 「${R.q}」를 맞대 보시오. 둘 다 매화 얼룩이오.`); hideEvidence();
     for(let k=0;;k++){
-      const c=await choiceSheet(`「${R.q}」에서 시대가 안 맞는 말은?`,R.w.map(x=>({t:x,ok:x===R.a})));
+      const c=await choiceSheet(`「${R.q}」 ${plain(EV_BY_ID[R.id].body).replace(' 매화 얼룩.','')} 여기에서 시대가 안 맞는 말은?`,R.w.map(x=>({t:x,ok:x===R.a})));
       track('puzzle_word',{id:R.id,pick:c.t,ok:c.ok});
       if(c.ok){ if(k===0) right++; Music.sting('get'); await say(ME(),'confident',`‘${R.a}’! ${R.why}`); break; }
       await say('judge','normal','그 말은 그때도 쓰던 말이오. 그 [[해]]에 아직 없던 이름을 찾으시오.');
@@ -7082,10 +7188,13 @@ async function d4_10(){
   Music.stop(0.02); Music.sting('thud'); shake('quake'); await wait(400);
   bgm('crisis');
   await say('guide','normal','방청석 맨 뒤에서 한 사람이 일어섰다. 사건 1의 [[기록관]]. 소매에 매화 얼룩.');
+  Music.sting('get'); await say('ttolbang','shock','앗, 재판장님! 첫날 제 방망이에서 나온 [[서고 열쇠]]요! 서고지기 한 사람만 가진 열쇠예요!');
+  await say('judge','normal','열쇠를 가졌다는 것만으로는 모자라오. 종이를 끼워 넣는 것을 [[직접 본 증거]]가 있소?');
+  if(!await presentFor('종이를 끼워 넣는 사람을 본 증거를 고르세요.',['W14'],{allowUsed:true,hint:'신문사 앞에서 “이번엔 내 눈으로 봤다”고 한 사람이 있었소.',say:()=>'말순 할머니가 [[직접 본 일]]입니다. 소매에 꽃 모양 얼룩이 있는 사람이 서고에서 종이를 끼워 넣었어요!'})) return false;
   if(S.found.has('W14')) await say('malsun','base','(방청석에서) 저 사람이야! 내가 [[내 눈으로]] 봤다니까!',{view:'witness'});
   await say('scribe2','base','…사건 1의 법정에서 내 붓은 무너졌소. 그 뒤 서고를 맡았지.',{view:'witness'});
   await say('scribe2','base','기록을 의심하라던 법정에, [[의심할 기록을 잔뜩 안겨 주고 싶었소]]. 사건마다 한 장씩.',{view:'witness'});
-  await say('rival','sweat','…나는 그 편지를 믿고 냈어. 미안해.');
+  await say('rival','sweat','…역시 가짜였구나. 그래서 확인해 달라고 한 거야.');
   await say('player','confident','그러니까 우리가 맞대 보는 거야. [[처음부터 지금까지]].');
   await say('player','normal','우리는 그날 기록을 따졌지, [[당신을 비웃지 않았어]].');
   await say('judge','normal','…그대를 서고에 들인 것은 [[나였소]]. 나 또한 확인하지 않았소. 재판관도 틀릴 수 있소.');
@@ -7098,13 +7207,13 @@ async function d4_10(){
   bgm('investigate');
   await say('judge','normal',`${J10()?'판사':'검사'}, 혐의마다 판결의 이유와 근거를 대시오.`);
   if(!await verdictKind('혐의 ① 을사늑약에 찬성해 외교권을 넘긴 죄','guilty',{q:'찬성과 서명은 정책 판단이 아니라, 백성의 동의 없이 나라를 내준 행위예요.',idx:0,fb:{resp:'나라를 넘기는 데 찬성한 것은 정책이 아니오. 법과 도리를 어긴 [[행위]]요.'}})) return false;
-  if(!await reasonEv('혐의 ①을 유죄로 보는 이유는?',[{t:'반대한 대신도 있었는데, 피고는 그 조약에 찬성했다.',ok:true,ev:['W3','W4']},{t:'일본의 힘이 컸으니 어쩔 수 없었다.',ok:false,fb:'그것이 바로 깨야 할 변명이오.'}])) return false;
+  if(!await reasonEv('혐의 ①을 유죄로 보는 이유는?',[{t:'반대한 대신도 있었는데, 피고는 그 조약에 찬성했다.',ok:true,ev:['W3','W4']},{t:'일본의 힘이 컸으니 어쩔 수 없었다.',ok:false,fb:'그것이 바로 깨야 할 변명이오.'},{t:'피고가 한때 독립협회의 위원장이었다.',ok:false,fb:'앞의 일은 뒤의 잘못을 증명하지 않소. 1905년에 [[한 일]]을 보시오.'}])) return false;
   if(!await verdictKind('혐의 ② 고종을 물러나게 하고 군대를 해산하게 한 죄','guilty',{q:'황제를 몰아내는 데 앞장섰어요.',idx:1})) return false;
-  if(!await reasonEv('혐의 ②를 유죄로 보는 이유는?',[{t:'고종을 물러나게 하는 데 앞장섰고, 이어 군대가 해산되었다.',ok:true,ev:['W8','W9']},{t:'황제가 원했다.',ok:false,fb:'황제는 조약이 잘못되었다고 세계에 알리려 했소.'}])) return false;
+  if(!await reasonEv('혐의 ②를 유죄로 보는 이유는?',[{t:'고종을 물러나게 하는 데 앞장섰고, 이어 군대가 해산되었다.',ok:true,ev:['W8','W9']},{t:'황제가 원했다.',ok:false,fb:'황제는 조약이 잘못되었다고 세계에 알리려 했소.'},{t:'군대가 약했으므로 없애는 편이 나았다.',ok:false,fb:'그것은 피고 쪽의 변명이지, 유죄의 이유가 아니오.'}])) return false;
   if(!await verdictKind('혐의 ③ 나라를 넘기는 조약에 서명한 죄','guilty',{q:'나라를 넘기는 서명은 정책이 아니에요.',idx:2,fb:{resp:'나라를 넘기는 서명은 정책이 아니오. 백성의 동의 없이 나라를 내준 [[행위]]요.'}})) return false;
-  if(!await reasonEv('혐의 ③을 유죄로 보는 이유는?',[{t:'1910년 8월 총리대신으로 병합 조약에 서명했다.',ok:true,ev:['W11']},{t:'피가 흐르지 않게 하려고 서명했으니 무죄다.',ok:false,fb:'군인들은 총을 들고 맞섰고, 의병 전쟁이 이어졌소.'}])) return false;
+  if(!await reasonEv('혐의 ③을 유죄로 보는 이유는?',[{t:'1910년 8월 총리대신으로 병합 조약에 서명했다.',ok:true,ev:['W11']},{t:'피가 흐르지 않게 하려고 서명했으니 무죄다.',ok:false,fb:'군인들은 총을 들고 맞섰고, 의병 전쟁이 이어졌소.'},{t:'일본이 만든 조약이니 서명한 사람은 중요하지 않다.',ok:false,fb:'그 조약에 [[이름을 적은 사람]]이 피고요.'}])) return false;
   if(!await verdictKind('혐의 ④ 작위와 돈을 받고 독립운동을 막은 죄','guilty',{q:'대가를 받았고, 만세를 막는 글을 실었어요.',idx:3})) return false;
-  if(!await reasonEv('혐의 ④를 유죄로 보는 이유는?',[{t:'작위와 돈을 받았고, 3·1 운동 때 만세를 그만두라는 경고문을 실었다.',ok:true,ev:['W12','W13']},{t:'몰래 독립운동가에게 돈을 보냈다.',ok:false,fb:'그 편지는 가짜로 밝혀졌소.'}])) return false;
+  if(!await reasonEv('혐의 ④를 유죄로 보는 이유는?',[{t:'작위와 돈을 받았고, 3·1 운동 때 만세를 그만두라는 경고문을 실었다.',ok:true,ev:['W12','W13']},{t:'몰래 독립운동가에게 돈을 보냈다.',ok:false,fb:'그 편지는 가짜로 밝혀졌소.'},{t:'독립문을 세웠으니 상을 받을 만했다.',ok:false,fb:'그 작위와 돈은 [[일본이]] 준 것이오. 무엇의 대가였는지 보시오.'}])) return false;
   if(!await reasonEv('‘어차피 그렇게 될 일이었다(시대 탓)’는 변명을 배척하는 이유는? (가장 중요한 이유요)',[
     {t:'같은 시대에도 끝까지 반대하고, 세계에 알리고, 힘을 모으라고 당부한 사람들이 있었다.',ok:true,ev:['W5','W7','W4']},
     {t:'피고는 나쁜 사람이기 때문이다.',ok:false,fb:'그것은 의견이오. 같은 시대의 다른 선택으로 답하시오.'},

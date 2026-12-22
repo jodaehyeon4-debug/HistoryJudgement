@@ -35,7 +35,9 @@ const VIEWS={
 };
 const ACTION_COL={player:'#2b4478',rival:'#2f6b6e',defendant:'#5a3480',judge:'#7a5a1e',heungsu:'#4a5a70',scribe:'#2f5a3c',citizen:'#6a5038',wiman:'#7a3e2c',jun:'#2b3d6b',merchant:'#8a6a2a'};
 const plain=t=>String(t).replace(/\[\[|\]\]/g,'');
-const evArt=e=>(ASSETS.ev&&ASSETS.ev[e.id])?`<img class="evimg" src="${ASSETS.ev[e.id]}" alt="">`:evIcon(e.icon);
+/* 사건 10에 다시 나오는 수상한 종이는 그 사건의 그림을 그대로 씀 */
+const EV_SAME={PF2:'C10',PF3:'J10',PF4:'H12',PF5:'QF',PF6:'GF',PF7:'IF',PF8:'SF'};
+const evArt=e=>{ const A=ASSETS.ev||{}, u=A[e.id]||A[EV_SAME[e.id]]; return u?`<img class="evimg" src="${u}" alt="">`:evIcon(e.icon); };
 /* 스프라이트 팩: 그림 파일이 있으면 그 그림을, 없으면 코드 그림을 씀. 예) SPRITES.defendant={normal:'assets/sprites/uija/normal.png', normal_talk:'assets/sprites/uija/normal_talk.png'} */
 const SPRITES={};
 /* 표정 그림이 없으면 가장 가까운 표정으로 대신 */
@@ -751,7 +753,7 @@ function openRecord(presentMode){
     ${presentMode&&L?`<p class="lead">지금 따지는 증언: <span class="q">“${esc(plain(L.text))}”</span></p>`:`<p class="lead">카드를 눌러 자세히 보세요. 누가, 언제 쓴 기록인지가 중요해요.</p>`}
     ${yearBar(LIST)}<div class="rec"><div class="rec-grid">${LIST.map(e=>`<button class="tile ev${isUsed(e.id)?' used':''}" type="button" data-id="${e.id}" aria-pressed="false"><span class="ic">${evArt(e)}</span>${esc(e.title)}${isUsed(e.id)?'<span class="usedx" aria-label="이미 쓴 증거">✕</span>':''}</button>`).join('')}</div><div class="rec-d" id="recD"></div></div>
     <div class="sheet-foot">
-      ${presentMode?'<span class="risk-note">틀리면 해치 방울 하나가 깨져요</span>':''}
+      ${presentMode?(S.mode==='inv'?'<span class="risk-note safe">조사 중에는 틀려도 방울이 깨지지 않아요</span>':'<span class="risk-note">틀리면 해치 방울 하나가 깨져요</span>'):''}
       <button class="abtn" data-act="hist" type="button">대화 다시 보기 <span class="ckey">L</span></button>
       ${S.terms&&S.terms.size?'<button class="abtn" data-act="terms" type="button">용어 카드</button>':''}
       <button class="abtn" data-act="close" type="button">닫기</button>
@@ -1019,13 +1021,20 @@ function startFresh(b,fn){
   b.dataset.armed='1'; b.classList.add('armed'); b.innerHTML='한 번 더 누르면 처음부터<small>저장한 곳이 지워져요</small>'; Music.sting('click');
   setTimeout(()=>{ if(b.isConnected) renderRoles(); },6000);
 }
+/* 사건 카드: 그 사건의 배경과 피고 그림. 사건 4는 피고가 숨어 있어 그림자로만 */
+const CASE_FACE={1:'defendant',2:'wiman',3:'jinheung',4:'envoy',5:'choewoo',6:'gwanghae',7:'injo',8:'daegam',9:'daewon',10:'wanyong'};
+function caseTile(c,on,done){
+  const B=ASSETS.bg||{}, A=(ASSETS.sprites||{})[CASE_FACE[c.n]], bg=B[c.n===1?'prologue':'prologue'+c.n], face=A&&pickExpr(A,'normal',CASE_FACE[c.n]);
+  return `<button class="case-tab${on?' on':''}${bg?' pic':''}" type="button" role="tab" aria-selected="${on}" data-case="${c.n}">${bg?`<span class="ct-bg" style="background-image:url('${bg}')" aria-hidden="true"></span>`:''}${face?`<img class="ct-face${c.n===4?' hid':''}" src="${face}" alt="" aria-hidden="true">`:''}<span class="ct-tx"><b>사건 ${c.n}</b><strong>${c.t}</strong><small>${c.d.replace(/\s·\s.*(난이도 \d+).*$/,' · <span style="white-space:nowrap">$1</span>')}</small><i class="yr">${c.n===1?'첫 재판 · ':''}${CASE_YEAR[c.n]||''}</i>${TEXTBOOK[c.n]?`<i class="tbp">${ICO_BOOK} 교과서 ${TEXTBOOK[c.n].pages}</i>`:''}</span>${done?'<span class="ct-done" aria-label="끝낸 사건">판결<br>완료</span>':''}</button>`;
+}
 function renderRoles(){
+  const DONE=new Set(loadEvents().filter(e=>e.kind==='case_end').map(e=>e.case));
   const C=CASES.find(c=>c.n===CASE_SEL)||CASES[0];
   rolesEl.innerHTML=`<h2 class="roles-h">사건과 역할을 고르세요</h2>
     <label class="sid-row">신참 법관 이름표 (번호나 별명) <input id="sidIn" type="text" maxlength="12" autocomplete="off" placeholder="예) 5반 12번" value="${esc(store.get('yj-sid')||'')}"> <small>이름은 쓰지 마세요. 선생님이 기록을 모을 때만 써요.</small></label>
-    <div class="case-tabs" role="tablist">${CASES.map(c=>`<button class="case-tab${c.n===C.n?' on':''}" type="button" role="tab" aria-selected="${c.n===C.n}" data-case="${c.n}"><b>사건 ${c.n}</b>${c.t}<small>${c.d}</small><i class="yr">${c.n===1?'첫 재판 · ':''}${CASE_YEAR[c.n]||''}</i>${TEXTBOOK[c.n]?`<i class="tbp">${ICO_BOOK} 교과서 ${TEXTBOOK[c.n].pages}</i>`:''}</button>`).join('')}</div>
+    <div class="case-tabs" role="tablist">${CASES.map(c=>caseTile(c,c.n===C.n,DONE.has(c.n))).join('')}</div>
     <p class="roles-lead">${C.n===1?'사건 1은 검사 자리에서 해 볼 수 있어요.':C.lead||'사건 2부터는 변호인 자리도 열립니다. 같은 사건을 다른 자리에서 다시 해 보세요.'}</p>
-    <div class="role-grid">${ROLES.map(r=>{ const ok=C.ready.includes(r.id), lockTxt=(C.locked&&C.locked[r.id])||'준비 중'; return `<div class="role${ok?' ready':''}${C.main===r.id?' main':''}">${ok?(C.main===r.id?'<span class="lock main">기본</span>':''):`<span class="lock">${esc(lockTxt)}</span>`}<div class="role-pic" style="--glow:${r.glow}">${rolePic(r)}</div><h3>${r.name}<span>${r.who}</span></h3><p class="goal">${r.goal}</p><p class="how">${r.how}</p>${ok?storyButtons(r):`<button class="go" type="button" disabled>${C.locked&&C.locked[r.id]?esc(C.locked[r.id])+'이에요':'기획 확인 뒤 제작'}</button>`}</div>`; }).join('')}</div>`;
+    <div class="role-grid">${ROLES.map(r=>{ const ok=C.ready.includes(r.id), lockTxt=(C.locked&&C.locked[r.id])||'없는 자리'; return `<div class="role${ok?' ready':''}${C.main===r.id?' main':''}">${ok?(C.main===r.id?'<span class="lock main">기본</span>':''):`<span class="lock">${esc(lockTxt)}</span>`}<div class="role-pic" style="--glow:${r.glow}">${rolePic(r)}</div><h3>${r.name}<span>${r.who}</span></h3><p class="goal">${r.goal}</p><p class="how">${r.how}</p>${ok?storyButtons(r):`<button class="go" type="button" disabled>${C.locked&&C.locked[r.id]?esc(C.locked[r.id])+'이에요':'이 사건에는 없어요'}</button>`}</div>`; }).join('')}</div>`;
   { const si=$('#sidIn'); if(si) si.addEventListener('change',()=>store.set('yj-sid',si.value.trim().slice(0,12))); }
   rolesEl.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{ CASE_SEL=+b.dataset.case; store.set('yj-case',CASE_SEL); Music.sting('click'); renderRoles(); }));
   const one=(sel,fn)=>{ const b=rolesEl.querySelector(sel); if(b) b.addEventListener('click',fn); };
