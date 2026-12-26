@@ -2676,9 +2676,9 @@ function wsRow(sp,ex,sub){ return `<div class="ws-row"><div class="ws-name">${es
 function openWorkshop(){
   const A=ASSETS.sprites||{}, NM={judge:'재판장 해치',player:'하람 검사',rival:'누리 변호인',daon:'다온 판사',defendant:'피고 의자왕'};
   const order=['judge','player','rival','daon','defendant'].filter(k=>A[k]);
-  const rows=order.map(k=>{ const set=typeof A[k]==='string'?{base:A[k]}:A[k]; return `<div class="gal-row"><div class="ws-name">${NM[k]}<small>${Object.keys(set).length}장</small></div><div class="gal">${Object.entries(set).map(([e,src])=>`<figure><img src="${src}" alt="${NM[k]} ${EXPR_LABEL[e]||e}" loading="lazy"><figcaption>${EXPR_LABEL[e]||({base:'기본',present:'증거 제시'}[e]||e)}</figcaption></figure>`).join('')}</div></div>`; }).join('');
+  const rows=order.map(k=>{ const set=typeof A[k]==='string'?{base:A[k]}:A[k]; return `<div class="gal-row"><div class="ws-name">${NM[k]}<small>${Object.keys(set).length}장</small></div><div class="gal">${Object.entries(set).map(([e,src])=>`<figure><img src="${src}" alt="${NM[k]} ${EXPR_LABEL[e]||e}" loading="lazy"><figcaption>${EXPR_LABEL[e]||({base:'기본',stand:'지목',upset:'속상함',hesitate:'망설임',sad:'슬픔',serious:'진지함',cold:'차가움',fear:'두려움',old:'나이 듦',gallery:'다른 모습'}[e]||'다른 모습')}</figcaption></figure>`).join('')}</div></div>`; }).join('');
   openSheet(`<h2>인물 갤러리</h2>
-    <p class="lead">게임에 들어간 인물 그림입니다. 모두 같은 그림체 기준 그림에서 표정만 바꿔 만들었습니다. 없는 표정은 게임이 가장 가까운 표정으로 대신합니다.</p>
+    <p class="lead">법정에서 자주 만나는 다섯 인물의 표정이에요. 재판에서 언제 이 표정이 나오는지 떠올려 보세요.</p>
     ${rows||'<p>아직 넣은 그림이 없습니다.</p>'}
     <div class="sheet-foot"><button class="abtn primary" id="wsClose" type="button">닫기</button></div>`,true);
   $('#wsClose').addEventListener('click',closeSheet);
