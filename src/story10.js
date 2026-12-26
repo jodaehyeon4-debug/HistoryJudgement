@@ -90,20 +90,20 @@ const LOCS10=[
    spots:[{x:21,y:28,w:22,h:36,label:'작위 증서 진열장',ev:'W12',say:['일본이 준 작위 증서. 이완용은 [[백작 작위]]와 은사금을 받았다.']},{x:47,y:30,w:24,h:36,label:'옛 신문 진열장',ev:'W13',say:['1919년 신문. 이완용이 실은 [[만세를 그만두라는 경고문]]이다.']},{x:77,y:30,w:16,h:36,label:'훈장 진열장',ev:'WD4',say:['대한제국 훈장이다.','쟁점과 이어질까?']}]}
 ];
 const TERMS10=[
-  {w:'독립협회',d:'1896년 자주독립을 위해 만든 모임이에요. 독립문을 세웠어요.',ic:'🏛️'},
-  {w:'외교권',d:'다른 나라와 약속하고 사귈 권리예요. 나라의 ‘열쇠’예요.',ic:'🔑'},
-  {w:'을사늑약',d:'1905년 일본이 억지로(‘늑’) 맺어 외교권을 빼앗은 조약이에요.',ic:'📜'},
-  {w:'병합',d:'나라를 통째로 합쳐 버리는 것이에요.',ic:'⛓️'},
-  {w:'작위',d:'귀족의 칭호예요. 일본은 나라를 넘긴 사람들에게 주었어요.',ic:'🎖️'},
-  {w:'은사금',d:'일본이 작위와 함께 준 상금이에요.',ic:'💰'},
-  {w:'의병',d:'나라를 지키려고 스스로 일어난 백성의 군대예요.',ic:'⚔️'}
+  {w:'독립협회',d:'1896년 자주독립을 위해 만든 모임이에요. 독립문을 세웠어요.'},
+  {w:'외교권',d:'다른 나라와 약속하고 사귈 권리예요. 나라의 ‘열쇠’예요.'},
+  {w:'을사늑약',d:'1905년 일본이 억지로(‘늑’) 맺어 외교권을 빼앗은 조약이에요.'},
+  {w:'병합',d:'나라를 통째로 합쳐 버리는 것이에요.'},
+  {w:'작위',d:'귀족의 칭호예요. 일본은 나라를 넘긴 사람들에게 주었어요.'},
+  {w:'은사금',d:'일본이 작위와 함께 준 상금이에요.'},
+  {w:'의병',d:'나라를 지키려고 스스로 일어난 백성의 군대예요.'}
 ];
 const C10CH=()=>[{t:'① 을사늑약에 찬성해 외교권을 넘긴 죄'},{t:'② 고종을 물러나게 하고 군대를 해산하게 한 죄'},{t:'③ 나라를 넘기는 조약에 서명한 죄'},{t:'④ 작위와 돈을 받고 독립운동을 막은 죄'}];
 const J10=()=>S.role==='judge';
 /* 피고 증언: 검사는 증거로 깨고, 판사는 주장 가르기로 가린다 */
 async function wTestimony(title,lines,claims){
   if(!J10()){ const T={key:'이완용',who:'wanyong',lines:lines}; return await testimony(T,title); }
-  bgm('testimony'); await titleCard('― 증언 ―',title);
+  bgm('testimony'); await titleCard('증언',title);
   for(const L of lines) await say('wanyong',L.expr||'base',L.text,{testimony:true,tag:'증언'});
   await say('player','confident','재판장님, 피고의 말을 가려 주십시오.');
   return await sortClaims(claims);
@@ -140,7 +140,7 @@ async function d1_10(){
   Music.sting('murmur'); await wait(900);
   await say('guide','normal','방청석이 술렁였다. “뭐? 이완용이 독립협회?”');
   await say('judge','normal','피고, 증언하시오.');
-  bgm('testimony'); await titleCard('― 증언 ―','나는 처음부터 나라의 독립을 위했다');
+  bgm('testimony'); await titleCard('증언','나는 처음부터 나라의 독립을 위했다');
   await say('wanyong','base','1896년, 나는 독립협회의 위원장으로 독립문을 세웠소.',{testimony:true,tag:'증언 1/2'});
   await say('wanyong','base','그래서 그 뒤의 일도 모두 [[나라를 지키려는 것]]이었소.',{testimony:true,tag:'증언 2/2'});
   if(J10()){ if(!await sortClaims([{who:'wanyong',expr:'base',text:'1896년, 나는 독립협회의 위원장으로 독립문을 세웠소.',ans:'ok',ev:['W1']},{who:'wanyong',expr:'base',text:'그래서 그 뒤의 일도 모두 나라를 지키려는 것이었소.',ans:'no',alt:{op:'속마음을 말하니 의견이라 볼 수도 있소. 다만 그 뒤에 [[무엇을 했는지]]는 기록으로 따질 수 있소. 오늘은 확인 안 된 말로 두겠소.'},after:[['judge','normal','그 말은 오늘 확인할 수 없소.']]}])) return false; }
@@ -154,7 +154,7 @@ async function d1_10(){
   await say('judge','normal','그리고 지난 재판들의 [[수상한 종이]]를 모두 증거 수첩에 넣어 두겠소.');
   { const had=new Set(loadPapers().map(x=>x.case)); PFS.forEach(id=>S.found.add(id)); track('papers_held',{played:[...had]}); toast(`수상한 종이 ${PFS.length}장이 증거 수첩에 들어왔다`); }
   await timeline('이완용의 길',[{y:'1896',t:'독립협회 위원장, 독립문'},{y:'1905',t:'을사늑약'},{y:'1907',t:'고종 퇴위, 군대 해산'},{y:'1910',t:'병합 조약'},{y:'1919',t:'3·1 운동'}],'하루씩 따라갑니다.');
-  await gavel(); await titleCard('― 1일차 끝 ―','독립을 외친 사람');
+  await gavel(); await titleCard('1일차 끝','독립을 외친 사람');
   return true;
 }
 async function d2_10(){
@@ -177,7 +177,7 @@ async function d2_10(){
   await gotEv('W7');
   await say('rival','normal','(피고의 변명) …그래도 [[피를 흘리지 않게]] 하려고…');
   await say('judge','normal','그 말은 내일 확인하겠소.');
-  await gavel(); await titleCard('― 2일차 끝 ―','피할 수 없었는가');
+  await gavel(); await titleCard('2일차 끝','피할 수 없었는가');
   return true;
 }
 async function d3_10(){
@@ -198,7 +198,7 @@ async function d3_10(){
   await say('rival','think','…저는 아직 이 편지를 [[확인하지 못했어요]]. 그래서 법정에서 함께 따져 달라고 내는 거예요.');
   await say('player','shock','…그럴 리가. 그런데 정말이라면?');
   await say('judge','normal','그 편지는 내일 따지겠소.');
-  await gavel(); await titleCard('― 3일차 끝 ―','몰래 독립운동을 도왔다?');
+  await gavel(); await titleCard('3일차 끝','몰래 독립운동을 도왔다?');
   return true;
 }
 async function d4_10(){
@@ -320,7 +320,7 @@ regCase(10,{title:'독립문 앞의 남자',desc:'이완용 · 검사·판사 ·
   views:{prologue10:prologueView('#2c2f3a','#0d0e14')},storyMode:true,
   goal:{pros:'피고의 변명을 증거로 깨고, ‘시대 탓’에는 같은 시대의 다른 선택으로 답해요.',judge:'피고의 변명을 가르고, ‘시대 탓’에는 같은 시대의 다른 선택으로 답해요.'},
   recall:{q:'1868년 도굴 사건을 1866년 박해의 이유로 쓸 수 없었던 까닭은?',opts:[{t:'뒤의 일은 앞의 일의 이유가 될 수 없어서',ok:true},{t:'도굴이 실패했기 때문에'},{t:'다른 나라 사람이 한 일이라서'}],yes:'잘 기억하는구려. 이번엔 1896년부터 1919년까지 따라가 보시오.',no:'…뒤의 일은 앞의 일의 이유가 될 수 없소. 이번에도 연도를 보시오.'},
-  bgCards:{1:{ic:'🏛️',t:'1896년 독립협회가 생기고, 이듬해 독립문을 세웠어요.'},2:{ic:'📜',t:'1905년 일본이 외교권을 빼앗는 조약(을사늑약)을 억지로 맺었어요.'},3:{ic:'⛓️',t:'1907년 고종이 물러나고 군대가 해산되었고, 1910년 나라가 일본에 넘어갔어요.'},4:{ic:'🇰🇷',t:'1919년 3월, 사람들이 독립 만세를 불렀어요(3·1 운동). 마지막 판결의 날이에요.'}},
+  bgCards:{1:{t:'1896년 독립협회가 생기고, 이듬해 독립문을 세웠어요.'},2:{t:'1905년 일본이 외교권을 빼앗는 조약(을사늑약)을 억지로 맺었어요.'},3:{t:'1907년 고종이 물러나고 군대가 해산되었고, 1910년 나라가 일본에 넘어갔어요.'},4:{t:'1919년 3월, 사람들이 독립 만세를 불렀어요(3·1 운동). 마지막 판결의 날이에요.'}},
   lesson:{opts:[{t:'시대는 핑계가 될 수 없다.',r:'그렇소. 같은 시대에 다른 길을 고른 사람들이 있었소.'},{t:'대부분의 기록은 진짜다. 맞대면 가짜가 드러난다.',r:'그렇소. 의심은 믿기 위해 하는 것이오.'},{t:'다른 길을 고른 사람들을 기억한다.',r:'그렇소. 그 문을 지킨 것은 그들이었소.'}]},
   paper:{id:'WF',anach:'광복절',say:'이 편지도 [[수상한 종이]] 묶음에 넣겠소. 마지막 장이오.'},
   gag:{scene:'말순 할머니 「이번엔 진짜 봤다니까!」',

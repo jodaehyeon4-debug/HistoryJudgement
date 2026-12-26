@@ -649,14 +649,14 @@ async function startTrial(){
   }
   played=true;
   bgm('testimony');
-  await titleCard('― 증언 ―','백제가 망한 것은 내 탓이 아니다');
+  await titleCard('증언','백제가 망한 것은 내 탓이 아니다');
   for(let i=0;i<S.lines.length;i++){
     const L=S.lines[i];
     await say('witness','defendant',L.expr,L.cur.text,{testimony:true, tag:`증언 ${i+1}/${S.lines.length}`});
   }
   await say('judge','judge','normal','이 증언 가운데 사료와 맞지 않는 말이 있는지 따져 보시오.');
   bgm('cross');
-  await titleCard('― 추궁 ―','더 묻고, 틀린 말에는 증거를 내세요');
+  await titleCard('추궁','더 묻고, 틀린 말에는 증거를 내세요');
   enterCross(0);
 }
 function enterCross(i){
@@ -713,7 +713,7 @@ async function doPresent(id){
 }
 async function deliverVerdict(){
   closeSheet(); bgm('open');
-  await titleCard('― 판결 ―','');
+  await titleCard('판결','');
   await say('judge','judge','normal',`재판부는 ${S.A.t}을, 피고가 어쩔 수 없었던 시대 상황으로 인정합니다.`);
   await say('judge','judge','stern',`그러나 ${S.B.t}은 피고 자신의 선택이었습니다.`);
   await say('judge','judge','normal','따라서 백제가 무너진 책임의 일부는 피고에게 있습니다.');

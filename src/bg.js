@@ -66,12 +66,17 @@ BG.side=(()=>{ const p='bs';
   s+=`<circle cx="400" cy="170" r="150" fill="url(#${p}lamp)"/><circle cx="1200" cy="170" r="150" fill="url(#${p}lamp)"/></g>`;
   return s+`</svg>`;
 })();
-BG.action=(color)=>{ // 결정적인 순간의 집중선: 중심은 밝게, 가장자리는 어둡게, 굵고 가는 선을 섞음
-  let s=SV+`<defs><radialGradient id="ac" cx=".5" cy=".46" r=".62"><stop offset="0" stop-color="#fffbe8"/><stop offset=".22" stop-color="${color}"/><stop offset=".75" stop-color="#0b0d18"/><stop offset="1" stop-color="#020308"/></radialGradient></defs><rect width="1600" height="900" fill="url(#ac)"/>`;
-  for(let i=0;i<90;i++){ const a=i*4*Math.PI/180+((i*37)%7)*0.004, wdt=0.012+((i*53)%5)*0.008, r1=150+((i*29)%9)*28;
-    s+=`<polygon points="${(800+Math.cos(a)*r1).toFixed(0)},${(414+Math.sin(a)*r1).toFixed(0)} ${(800+Math.cos(a-wdt)*1400).toFixed(0)},${(414+Math.sin(a-wdt)*1400).toFixed(0)} ${(800+Math.cos(a+wdt)*1400).toFixed(0)},${(414+Math.sin(a+wdt)*1400).toFixed(0)}" fill="#ffffff" opacity="${(0.16+((i*13)%6)*0.05).toFixed(2)}"/>`; }
-  s+=`<ellipse cx="800" cy="414" rx="330" ry="250" fill="#fffbe8" opacity=".22"/>`;
-  return s+`</svg>`;
+BG.action=(color)=>{ // 결정적인 순간: 한지에 먹 붓을 바깥에서 안으로 그은 자국. 굵기와 길이가 고르지 않게
+  let s=7; const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  const cx=400,cy=230; let ink='',tint='';
+  for(let a=0;a<360;a+=3+r()*9){
+    const t=a*Math.PI/180, x=Math.cos(t), y=Math.sin(t)*.72, near=215+r()*150, far=640, w=3+r()*r()*34;
+    const px=-Math.sin(t), py=Math.cos(t), pt=(d,o)=>`${(cx+x*d+px*o).toFixed(0)},${(cy+y*d+py*o).toFixed(0)}`;
+    const mid=near+(far-near)*(.3+r()*.3), k=r()*8-4;
+    const d=`M${pt(near,0)} Q${pt(mid,w*.35+k)} ${pt(far,w)} L${pt(far,-w)} Q${pt(mid,-w*.3+k)} ${pt(near,0)}Z`;
+    if(r()<.24) tint+=d; else ink+=d;
+  }
+  return `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice"><path d="${tint}" fill="${color}"/><path d="${ink}" fill="#1b1410"/></svg>`;
 };
 /* 책상: 원근이 보이는 윗면 + 조각된 앞판 */
 function plate(x,t){ return `<g><rect x="${x-120}" y="782" width="240" height="72" rx="6" fill="url(#dkG)" stroke="#2a160c" stroke-width="5"/><rect x="${x-108}" y="792" width="216" height="52" rx="3" fill="none" stroke="#6b4a12" stroke-width="2"/><text x="${x}" y="834" text-anchor="middle" font-size="44" font-family="Black Han Sans,Noto Sans KR,sans-serif" fill="#2a160c">${t}</text></g>`; }
@@ -106,8 +111,4 @@ function evIcon(k){
   }
   return svg('');
 }
-function logoSVG(){
-  return `<svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="역사재판"><defs>${lg('lgG',[[0,'#fff1b8'],[.45,'#f0c75e'],[1,'#a8761f']])}<filter id="lgR" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs>`+
-    `<path d="M40,170 C180,130 420,150 860,120" stroke="#26395f" stroke-width="34" stroke-linecap="round" opacity=".9" filter="url(#lgR)"/>`+
-    `<text x="450" y="176" text-anchor="middle" font-size="168" font-family="Black Han Sans,Noto Sans KR,sans-serif" fill="url(#lgG)" stroke="#1a110b" stroke-width="12" paint-order="stroke" filter="url(#lgR)" letter-spacing="8">역사재판</text></svg>`;
-}
+

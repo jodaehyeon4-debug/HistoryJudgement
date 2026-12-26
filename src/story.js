@@ -179,14 +179,14 @@ async function storyDay1(){
 
   // 증언 1 (거짓 위치는 판마다 바뀜)
   bgm('testimony');
-  await titleCard('― 증언 ―','백제가 망한 것은 내 탓이 아니다');
+  await titleCard('증언','백제가 망한 것은 내 탓이 아니다');
   for(let i=0;i<S.lines.length;i++){ const L=S.lines[i]; await say('defendant',L.expr,L.cur.text,{testimony:true, tag:`증언 ${i+1}/${S.lines.length}`}); }
   await say('judge','normal','이 증언 가운데 [[사료와 맞지 않는 말]]이 있는지 따져 보시오.');
-  bgm('cross'); await titleCard('― 추궁 ―','더 묻고, 틀린 말에는 증거를 내세요');
+  bgm('cross'); await titleCard('추궁','더 묻고, 틀린 말에는 증거를 내세요');
   const T1=quickT(); T1.onHit=async()=>{ await say('defendant','shock','으윽…!'); await say('rival','shock','그, 그럴 수가…!'); bgm('open'); await say('judge','shock','피고의 증언 하나가 사료와 맞지 않는군요.'); };
   if(!await runCross(T1)) return false;
   await say('defendant','angry','흥, 그 정도로 나를 몰아세울 수는 없소. 다시 말하겠소!');
-  bgm('testimony'); await titleCard('― 수정 증언 ―','적은 육지로만 왔다');
+  bgm('testimony'); await titleCard('수정 증언','적은 육지로만 왔다');
   const T1b={key:'수정 증언',who:'defendant',lines:[
     {text:'당나라 군대는 육지로만 쳐들어왔소.',expr:'smug',lie:true,ev:'E8',press:[['player','normal','육지로만요?'],['defendant','smug','그렇소. 바다는 걱정할 필요가 없었지.']],
      hit:[['player','present','성문에 박힌 화살은 [[바다 쪽에서]] 날아왔습니다!'],['player','confident','적은 바다 쪽 [[기벌포]]로도 들어왔습니다. 바다를 걱정할 필요가 없었다는 말은 틀렸습니다!'],['defendant','sweat','으윽…!']]},
@@ -197,7 +197,7 @@ async function storyDay1(){
   await say('player','think','(신하들의 의견이라… 그때 다른 의견을 낸 신하는 없었을까?)');
   await say('player','confident','재판장님, 그 무렵 다른 의견을 낸 신하를 찾아 [[증인으로 세우겠습니다]].');
   await say('judge','normal','좋소. 오늘은 여기까지 하겠소. 검사는 내일까지 증인을 데려오시오.');
-  await gavel(); await titleCard('― 1일차 끝 ―','다른 의견을 낸 신하를 찾아라');
+  await gavel(); await titleCard('1일차 끝','다른 의견을 낸 신하를 찾아라');
   return true;
 }
 
@@ -211,7 +211,7 @@ async function storyDay2c(){
   await say('judge','normal','증인, 증언대로 나오시오.');
   bgm('testimony');
   await say('heungsu','base','흥수라 하오. 오래 귀양살이를 한 늙은이요.');
-  await titleCard('― 증언 ―','귀양 간 늙은이가 무엇을 알겠소');
+  await titleCard('증언','귀양 간 늙은이가 무엇을 알겠소');
   const T2={key:'흥수',who:'heungsu',solve:'reveal',lines:[
     {text:'나는 오래 귀양살이를 했소. 서울 일은 잘 모르오.',expr:'base',press:[['player','normal','그럼 전쟁 소식도 못 들으셨나요?'],['heungsu','base','…소문은 들었지.']]},
     {text:'왕께서 사람을 보내 물으셨지만, 나는 대답만 했을 뿐이오.',expr:'hesitate',press:[['player','normal','무엇이라고 대답하셨죠?'],['heungsu','hesitate','그, 그건…'],['player','confident','재판장님, 증인에게 그 대답을 증언하게 해 주십시오!'],['judge','stern','증인, 대답한 내용을 증언에 더하시오.']],reveal:2},
@@ -231,7 +231,7 @@ async function storyDay2c(){
   // 증언 2: 피고
   bgm('testimony');
   await say('judge','normal','피고, 다시 증언하시오.');
-  await titleCard('― 증언 ―','경고는 늦게 왔다');
+  await titleCard('증언','경고는 늦게 왔다');
   const T3={key:'증언2',who:'defendant',lines:[
     {text:'성충의 말은 너무 일찍 들었고, 흥수의 말은 너무 늦게 들었소.',expr:'smug',press:[['player','normal','너무 일찍이라니요?'],['defendant','smug','4년이나 전 일이었소. 그때는 적이 오지도 않았지.']]},
     {text:'적이 이미 문 앞에 와 있었으니 어쩔 수 없었소.',expr:'sweat',press:[['player','normal','정말 손쓸 틈이 없었나요?'],['defendant','sweat','그, 그렇소…'],['rival','confident','대군이 몰려온 것은 사실입니다.']]},
@@ -271,7 +271,7 @@ async function storyDay2c(){
   if(S.trust>1) await loseTrust();
   await say('judge','normal','혐의 ②는 내일 다시 다룹니다. 검사는 근거를 다시 세우시오.');
   await gavel();
-  await titleCard('― 2일차 끝 ―','혐의 ②의 근거를 다시 세워라');
+  await titleCard('2일차 끝','혐의 ②의 근거를 다시 세워라');
   return true;
 }
 function runCross(T){ return Promise.race([crossExam(T).then(()=>true), new Promise(r=>{ S.onLose=()=>r(false); })]); }
@@ -302,7 +302,7 @@ async function storyDay3(){
   await say('rival','confident','변호인은 증인을 신청합니다. 「삼국사기」를 엮을 때 일을 도운 [[기록관]]입니다.');
   bgm('testimony');
   await say('scribe','smug','고려 조정의 기록관이오. 우리가 엮은 기록에는 한 치의 틀림도 없소.');
-  await titleCard('― 증언 ―','기록은 모두 정확하다');
+  await titleCard('증언','기록은 모두 정확하다');
   const T4={key:'기록관',who:'scribe',lines:[
     {text:'우리는 옛 기록을 하나도 빼지 않고 옮겼소.',expr:'smug',press:[['player','normal','하나도요?'],['scribe','smug','물론이오. 붓 끝이 떨린 적도 없소.'],['scribe','sweat','기록은… 쓰인 그대로요. [[쓰인 그대로]].'],['player','think','(방금 붓을 쥔 손에 힘이 들어갔어…)']]},
     {text:'백제의 기록도 신라의 기록만큼 [[많이 남아 있었소]].',expr:'smug',lie:true,ev:'E11',
@@ -361,7 +361,7 @@ async function storyDay3(){
 
   await say('rival','normal','…하지만 혐의 ①도 아직 끝나지 않았어요. 나라가 무너진 것이 [[피고 혼자의 책임]]인지, 내일 따지겠어요.');
   await say('judge','normal','내일은 피해자의 이야기와 피고의 최후 증언을 듣고 판결하겠소.');
-  await gavel(); await titleCard('― 3일차 끝 ―','책임의 무게를 달아라');
+  await gavel(); await titleCard('3일차 끝','책임의 무게를 달아라');
   return true;
 }
 
@@ -379,7 +379,7 @@ async function storyDay4(){
   await say('judge','normal','증언, 잘 들었습니다. 이 말은 판결에 반영하겠습니다.');
 
   await say('judge','normal','피고, 최후 증언을 하시오.');
-  bgm('testimony'); await titleCard('― 최후 증언 ―','나는 왕으로서 할 일을 다 했다');
+  bgm('testimony'); await titleCard('최후 증언','나는 왕으로서 할 일을 다 했다');
   const T5={key:'최후 증언',who:'defendant',lines:[
     {text:'나는 왕으로서 할 일을 다 했소.',expr:'smug',press:[['player','normal','할 일을 다 했다면, 왜 경고를 듣지 않았죠?'],['defendant','angry','결과만 보고 함부로 말하지 마시오!']]},
     {text:'적이 성을 에워쌌을 때도 나는 끝까지 백성 곁에 있었소.',expr:'smug',lie:true,ev:'E13',press:[['player','think','끝까지 백성 곁에…?'],['defendant','smug','그렇소.']],
@@ -391,7 +391,7 @@ async function storyDay4(){
   bgm('cross'); if(!await runCross(T5)) return false;
   await say('judge','normal','이제 판결합니다. 그 전에 신참 법관에게 줄 것이 있소.');
   Music.sting('realize');
-  await say('judge','normal','모든 잘못이 [[죄]]는 아니오. 그러나 죄가 아니라고 [[책임]]까지 사라지는 것도 아니오.');
+  await say('judge','normal','죄로 묻기 어려운 잘못도 있소. 그래도 [[책임]]은 남소.');
   await infoCard('원칙 카드 「죄와 책임은 다르다」',`${principleHTML()}<p>판결은 네 갈래예요. <b>유죄</b>(사람에게 직접 해를 끼친 행위) · <b>책임 있음</b>(나라를 위한 판단이 낳은 큰 고통, 벌하지 않고 역사에 기록) · <b>무죄</b> · <b>증명 부족·판단 보류</b>.</p><p>이 카드는 앞으로 모든 판결 화면에 늘 나와요.</p>`);
   store.set('yj-principle','1'); track('principle',{});
   await say('judge','normal','검사, 혐의마다 [[판결의 종류]]를 먼저 고르고, 그 [[이유]]와 [[근거가 되는 증거]]를 대시오.');
@@ -420,7 +420,7 @@ async function storyDay4(){
 function choiceSheet(q,opts){
   return new Promise(res=>{
     const o=shuffle(opts); window.__yjOpts=o;
-    openSheet(`<h2>답하기</h2><p class="lead">${esc(q)}</p><div class="choices">${o.map((x,i)=>`<button class="choice" type="button" data-i="${i}"><span class="ck">${i+1}</span>${esc(x.t)}</button>`).join('')}</div>`,false);
+    openSheet(`<h2 class="lead qh">${esc(q)}</h2><div class="choices">${o.map((x,i)=>`<button class="choice" type="button" data-i="${i}"><span class="ck">${i+1}</span>${esc(x.t)}</button>`).join('')}</div>`,false);
     const fin=x=>{ track('choice',{q:q,a:x.t,ok:x.ok===undefined?'':!!x.ok,tag:x.tag||''}); res(x); };
     sheetCard.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>{ Music.sting('click'); closeSheet(); fin(o[+b.dataset.i]); }));
     recNav=k=>{ const n=parseInt(k,10); if(n>=1&&n<=o.length){ closeSheet(); fin(o[n-1]); } };
@@ -458,7 +458,7 @@ function openVerdictStory(){
 }
 async function deliverVerdictStory(){
   closeSheet(); bgm('open');
-  await titleCard('― 판결 ―','혐의마다 따로 판결합니다');
+  await titleCard('판결','혐의마다 따로 판결합니다');
   await say('judge','normal',`혐의 ①. 재판부는 ${S.A.t}을, 피고가 어쩔 수 없었던 시대 상황으로 인정합니다.`);
   await say('judge','stern',`그러나 ${S.B.t}은 피고 자신의 선택이었습니다. 혐의 ①은 [[책임 있음]]입니다. 벌하지는 않지만, 역사에 [[영원히 기록]]합니다.`);
   await say('judge','normal','사비성 백성의 진술처럼, 그 선택의 무게는 백성이 짊어졌습니다.');

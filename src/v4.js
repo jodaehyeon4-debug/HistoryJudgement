@@ -41,7 +41,7 @@ Object.assign(CH_ST,{resp:'책임 있음',unproven:'증명 부족',guilty:'유�
 function principleHTML(){ return `<div class="principle"><b>원칙 카드 「죄와 책임은 다르다」</b><p>죄는 ‘한 일’로, 책임은 ‘그 결과’로 따진다.</p><small>친구 물건을 몰래 가져간 것은 죄, 반장이 반을 잘못 이끌어 모두 힘들어진 것은 책임이에요. 책임을 따질 때는 “경고를 알고도 무시했는가”도 봐요.</small></div>`; }
 function kindFb(p,a){
   if(p==='guilty'&&a==='resp') return '이것은 나라를 위한 [[판단]]이 낳은 결과요. 죄는 사람에게 직접 해를 끼친 [[행위]]를 따지는 것이오.';
-  if(p==='resp'&&a==='guilty') return '이것은 판단의 결과가 아니라, 사람에게 [[직접 해를 끼친 행위]]요. 책임이 아니라 죄로 따져야 하오.';
+  if(p==='resp'&&a==='guilty') return '이것은 사람에게 [[직접 해를 끼친 행위]]요. 죄로 따져야 하오.';
   if(p==='innocent'&&(a==='guilty'||a==='resp')) return '증거로 보아 피고가 한 일, 또는 그 결과의 [[무게]]가 남아 있소. 없던 일로 할 수는 없소.';
   if(p==='unproven'&&(a==='guilty'||a==='resp')) return '증거는 이미 갖추어져 있소. 판단을 미룰 까닭이 없소.';
   if((p==='guilty'||p==='resp')&&a==='unproven') return '그것을 증명할 증거가 모자라오. 의심만으로 벌하거나 기록할 수는 없소.';
@@ -270,7 +270,7 @@ function textbookCompare(){
   const T=TEXTBOOK[S.case]; if(!T) return Promise.resolve();
   track('textbook',{pages:T.pages});
   return new Promise(res=>{
-    openSheet(`<h2>교과서와 맞대 보기</h2><div class="tbcmp"><section><h3>${ICO_BOOK} 교과서 ${esc(T.pages)}</h3><p>${esc(T.book)}</p></section><section><h3>⚖️ 재판에서 더 따진 것</h3><ul>${T.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></section></div><p class="lead">교과서를 다시 펴서, 재판에서 알게 된 것을 그 쪽 여백에 한 줄 적어 보세요.</p><div class="sheet-foot"><button class="abtn primary" type="button" id="sheetGo">다음</button></div>`,false);
+    openSheet(`<h2>교과서와 맞대 보기</h2><div class="tbcmp"><section><h3>${ICO_BOOK} 교과서 ${esc(T.pages)}</h3><p>${esc(T.book)}</p></section><section><h3>재판에서 더 따진 것</h3><ul>${T.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></section></div><p class="lead">교과서를 다시 펴서, 재판에서 알게 된 것을 그 쪽 여백에 한 줄 적어 보세요.</p><div class="sheet-foot"><button class="abtn primary" type="button" id="sheetGo">다음</button></div>`,false);
     $('#sheetGo').addEventListener('click',()=>{ closeSheet(); res(); });
   });
 }
@@ -332,7 +332,7 @@ const MUK={id:'MUK',type:'물건',icon:'censer',gag:true,title:'메밀묵 한 �
 function gagEv(){ if(!EVIDENCE.find(e=>e.id==='MUK')) EVIDENCE.push(MUK); EV_BY_ID.MUK=MUK; S.found=S.found||new Set(); S.found.add('MUK'); }
 const realEv=id=>EV_BY_ID[id]&&!EV_BY_ID[id].gag;
 function mukCount(){ const v=parseInt(store.get('yj-muk')||'',10); return isNaN(v)?12:v; }
-function paintMuk(){ const n=mukCount(); NAMES.ttolbang=`도깨비 경위 똘방 (메밀묵 ${n}그릇)`; const m=$('#muk'); if(m){ m.hidden=!S.inTrial; m.querySelector('b').textContent=n; } }
+function paintMuk(){ { const i=$('#mukPic'), u=(ASSETS.ev||{}).MUK; if(i&&u&&!i.src) i.src=u; } const n=mukCount(); NAMES.ttolbang=`도깨비 경위 똘방 (메밀묵 ${n}그릇)`; const m=$('#muk'); if(m){ m.hidden=!S.inTrial; m.querySelector('b').textContent=n; } }
 async function mukCut(){ store.set('yj-muk',String(Math.max(0,mukCount()-1))); paintMuk(); track('muk',{n:mukCount()}); await say('judge','stern','똘방, 이번 달 [[메밀묵 한 그릇]] 깎겠소.'); await say('ttolbang','sad','흐엉… 왜 또 저예요…!'); }
 function mukReturn(){ store.set('yj-muk','12'); paintMuk(); }
 /* 조사하는 동안 똘방을 화면에 세운다 */
@@ -384,7 +384,7 @@ async function wrongReact(card,who){
 function scaleViz(title,out){
   return new Promise(res=>{
     const rows=Object.entries(out||{});
-    openSheet(`<h2>판결 저울 · ${esc(title)}</h2><div class="scalev"><svg viewBox="0 0 400 220" aria-hidden="true"><rect x="194" y="40" width="12" height="150" fill="#8a6a2a"/><rect x="140" y="188" width="120" height="16" rx="6" fill="#5a3d1a"/><g class="beam"><rect x="60" y="34" width="280" height="10" rx="5" fill="#c9a24e"/><path d="M80,44 L56,110 H104 Z M320,44 L296,110 H344 Z" fill="none" stroke="#c9a24e" stroke-width="3"/><ellipse cx="80" cy="112" rx="34" ry="8" fill="#d9b860"/><ellipse cx="320" cy="112" rx="34" ry="8" fill="#d9b860"/></g><circle cx="200" cy="38" r="9" fill="#d9a93f"/></svg></div>
+    openSheet(`<h2>판결 저울 · ${esc(title)}</h2><div class="scalev"><svg viewBox="0 0 400 200" aria-hidden="true" fill="#1b1410"><path d="M197,34 L203,34 L206,176 L194,176Z"/><path d="M150,186 Q200,166 250,186 L254,192 H146Z"/><g class="beam"><path d="M54,35 Q200,25 346,35 L346,39 Q200,35 54,39Z"/><g fill="none" stroke="#1b1410" stroke-width="1.6"><path d="M60,38 L30,112 M60,38 L90,112 M340,38 L310,112 M340,38 L370,112"/></g><path d="M22,111 H98 Q88,132 60,132 Q32,132 22,111Z M302,111 H378 Q368,132 340,132 Q312,132 302,111Z"/></g><circle cx="200" cy="32" r="8" fill="#a52a20"/></svg></div>
       <ol class="learned">${rows.map(([k,v])=>`<li><b>${esc(k)}</b> · ${esc(v)}</li>`).join('')}</ol>
       <div class="sheet-foot"><button class="abtn primary" type="button" id="sheetGo">망치 두드리기</button></div>`,false);
     Music.sting('zoom');
@@ -410,10 +410,10 @@ if(ASSETS.sprites&&!ASSETS.sprites.scribe2&&ASSETS.sprites.scribe) ASSETS.sprite
 /* ---------- 사건 1·2 덧붙임 자료 ---------- */
 CASE_EXTRA[1]={
   goal:{pros:'의자왕의 두 혐의를 증거로 따져요. 증명된 것과 증명되지 않은 것을 나눠요.'},
-  bgCards:{1:{ic:'🗺️',t:'660년, 당나라와 신라의 군대가 백제로 쳐들어왔어요. 적은 바다 쪽 기벌포와 산길 탄현으로 들어왔어요.'},
-    2:{ic:'📜',t:'성충과 흥수, 두 신하는 같은 길목을 막으라고 했어요. 왕은 누구의 말을 따랐을까요?'},
-    3:{ic:'📚',t:'「삼국사기」는 백제가 무너지고 480여 년 뒤, 고려에서 엮은 책이에요.'},
-    4:{ic:'⚖️',t:'오늘은 판결하는 날이에요. 혐의마다 판결의 종류, 이유, 근거를 함께 대요.'}},
+  bgCards:{1:{t:'660년, 당나라와 신라의 군대가 백제로 쳐들어왔어요. 적은 바다 쪽 기벌포와 산길 탄현으로 들어왔어요.'},
+    2:{t:'성충과 흥수, 두 신하는 같은 길목을 막으라고 했어요. 왕은 누구의 말을 따랐을까요?'},
+    3:{t:'「삼국사기」는 백제가 무너지고 480여 년 뒤, 고려에서 엮은 책이에요.'},
+    4:{t:'오늘은 판결하는 날이에요. 혐의마다 판결의 종류, 이유, 근거를 함께 대요.'}},
   terms:[
     {w:'사료',d:'옛날 일을 알려 주는 글, 그림, 물건이에요. 이 법정에서는 사료가 증거가 돼요.'},
     {w:'혐의',d:'죄를 지었을지도 모른다고 의심받는 일이에요. 아직 증명된 것은 아니에요.'},
@@ -452,10 +452,10 @@ CASE_EXTRA[2]={
   goal:{pros:'위만의 두 혐의를 증거로 따져요. 증명되지 않은 혐의는 스스로 거둘 줄도 알아야 해요.',def:'의뢰인 위만을 지켜요. 의뢰인의 거짓도, 가짜 증거도 그냥 넘기지 않아요.'},
   recall:{q:'지난 사건에서 ‘3천 궁녀’ 이야기는 왜 판결의 근거가 될 수 없었나요?',opts:[{t:'옛 기록에 없고, 직접 본 사람 없이 전해 들은 말이었기 때문',ok:true},{t:'의자왕이 착한 왕이었기 때문'},{t:'궁녀가 3천 명보다 훨씬 많았기 때문'}],
     yes:'잘 기억하고 있구려. 이번에는 [[훨씬 더 먼 옛날]]로 가겠소.',no:'…‘3천’이라는 숫자는 옛 기록 어디에도 없었고, 직접 본 사람도 없었소. 자, 이번에는 [[훨씬 더 먼 옛날]]로 가겠소.'},
-  bgCards:{1:{ic:'🏯',t:'기원전 2세기 초, 고조선. 난리를 피해 온 위만을 준왕이 믿고 서쪽 땅을 맡겼어요.'},
-    2:{ic:'🌙',t:'그날 밤 위만은 “한나라 군대가 온다”며 군사를 이끌고 왕검성에 들어갔어요.'},
-    3:{ic:'📜',t:'한나라가 고조선을 실제로 친 것은 그로부터 80여 년 뒤, 기원전 109년이에요.'},
-    4:{ic:'⚖️',t:'오늘은 판결하는 날이에요. 혐의마다 판결의 종류와 이유, 근거를 대요.'}},
+  bgCards:{1:{t:'기원전 2세기 초, 고조선. 난리를 피해 온 위만을 준왕이 믿고 서쪽 땅을 맡겼어요.'},
+    2:{t:'그날 밤 위만은 “한나라 군대가 온다”며 군사를 이끌고 왕검성에 들어갔어요.'},
+    3:{t:'한나라가 고조선을 실제로 친 것은 그로부터 80여 년 뒤, 기원전 109년이에요.'},
+    4:{t:'오늘은 판결하는 날이에요. 혐의마다 판결의 종류와 이유, 근거를 대요.'}},
   lesson:{opts:[{t:'믿음을 저버리고 거짓으로 왕위를 빼앗은 것은 죄다.',r:'그렇소. 나라를 키운 공이 있어도 그 죄는 사라지지 않소.'},{t:'증명되지 않은 혐의는 거둘 줄 알아야 한다.',r:'그렇소. 검사든 변호인이든 증거를 따르는 사람이오.'},{t:'낱말 하나로도 가짜 문서를 가려낼 수 있다.',r:'그렇소. ‘낙랑’이라는 이름 하나가 밀서를 무너뜨렸소.'}]},
   gag:{scene:'연나라 상인 「이의는 두 냥이오」',
     inv:{1:[['ttolbang','bang','도깨비 경위 똘방, 오늘도 출동! 증거 나와라, 뚝딱!'],['guide','normal','(방망이에서 나온 것은… 역시 메밀묵.)'],['ttolbang','sad','…고조선에도 메밀묵이 있었을까요?']],

@@ -84,14 +84,14 @@ const LOCS9=[
    spots:[{x:42,y:18,w:15,h:56,label:'척화비',ev:'U12',say:['비석에 글이 새겨져 있다.','“서양 오랑캐가 쳐들어오는데 싸우지 않고 [[화친하자는 것은 나라를 파는 것]]이다.”']},{x:64,y:10,w:32,h:58,label:'종각',say:['종을 매단 집이다. 아직 종이 울릴 때가 아니다.']},{x:14,y:76,w:10,h:20,label:'나무통',say:['물을 나르던 통이다.']}]}
 ];
 const TERMS9=[
-  {w:'대원군',d:'왕의 아버지예요. 열두 살 고종 대신 흥선 대원군이 나라를 다스렸어요.',ic:'👑'},
-  {w:'서원',d:'선비들이 공부하고 제사를 지내던 곳이에요. 세금을 피하는 곳이 되기도 했어요.',ic:'🏫'},
-  {w:'호포제',d:'양반에게도 군포(군대 대신 내는 베)를 걷게 한 제도예요.',ic:'🧵'},
-  {w:'당백전',d:'한 닢을 백 닢 값으로 쓰게 한 돈이에요. 물건값이 크게 올랐어요.',ic:'🪙'},
-  {w:'박해',d:'믿는다는 이유로 괴롭히고 목숨을 빼앗는 일이에요.',ic:'⚠️'},
-  {w:'양요',d:'서양 군함이 쳐들어와 벌어진 싸움이에요. 병인양요(프랑스), 신미양요(미국).',ic:'⚓'},
-  {w:'닫힌 문',d:'다른 나라와 장사하고 사귀기를 거부한 정책(통상 수교 거부)이에요.',ic:'🚪'},
-  {w:'판단 보류',d:'한쪽으로 정하지 않고 두 평가를 함께 남기는 판결이에요. 이 사건에서만 써요.',ic:'⚖️'}
+  {w:'대원군',d:'왕의 아버지예요. 열두 살 고종 대신 흥선 대원군이 나라를 다스렸어요.'},
+  {w:'서원',d:'선비들이 공부하고 제사를 지내던 곳이에요. 세금을 피하는 곳이 되기도 했어요.'},
+  {w:'호포제',d:'양반에게도 군포(군대 대신 내는 베)를 걷게 한 제도예요.'},
+  {w:'당백전',d:'한 닢을 백 닢 값으로 쓰게 한 돈이에요. 물건값이 크게 올랐어요.'},
+  {w:'박해',d:'믿는다는 이유로 괴롭히고 목숨을 빼앗는 일이에요.'},
+  {w:'양요',d:'서양 군함이 쳐들어와 벌어진 싸움이에요. 병인양요(프랑스), 신미양요(미국).'},
+  {w:'닫힌 문',d:'다른 나라와 장사하고 사귀기를 거부한 정책(통상 수교 거부)이에요.'},
+  {w:'판단 보류',d:'한쪽으로 정하지 않고 두 평가를 함께 남기는 판결이에요. 이 사건에서만 써요.'}
 ];
 const C9CH=()=>[{t:'① 무리한 경복궁 공사로 백성을 괴롭힌 죄'},{t:'② 천주교 신자를 박해한 죄'},{t:'③ 나라의 문을 닫아 근대화를 늦춘 죄'}];
 const R9=()=>S.role, OPP9=()=>S.role==='def'?'player':'rival';
@@ -171,9 +171,9 @@ async function d1_9(){
       {text:'당백전은 텅 빈 나라 곳간을 채웠소. 공사도 그 덕에 했지.',expr:'base',press:[['player','normal','곳간을 채웠다고요?'],['daewon','base','그렇소.']]},
       {text:'그 돈이 나온 뒤에도 [[하루아침에]] 값이 오르는 일은 없었소.',expr:'angry',lie:true,ev:'MUK',press:[['player','think','하루아침에는 아니라고…? 하루 사이를 보여 줄 게 있을까?'],['daewon','angry','증거가 있으면 내 보시오!']],
        hit:[['player','present','이의 있습니다! …이걸 보시죠. [[메밀묵]]입니다.']].concat(MUKHIT)}],onHit:async()=>{ bgm('open'); }};
-    bgm('testimony'); await titleCard('― 증언 ―','물건값은 그대로였다');
+    bgm('testimony'); await titleCard('증언','물건값은 그대로였다');
     for(const L of T.lines) await say('daewon',L.expr,L.text,{testimony:true,tag:'증언'});
-    bgm('cross'); await titleCard('― 추궁 ―','하루 사이의 증거가 필요해요');
+    bgm('cross'); await titleCard('추궁','하루 사이의 증거가 필요해요');
     if(!await runCross(T)) return false;
   } else if(R9()==='judge'){
     if(!await sortClaims([{who:'daewon',expr:'angry',text:'당백전이 나온 뒤에도 하루아침에 값이 오르는 일은 없었소.',ans:'no',ev:['MUK'],hint:'하루 사이에 값이 달라진 물건이 수첩에 있소. [[똘방이 아침에 무엇을 샀는지]] 떠올려 보시오.',after:MUKHIT}])) return false;
@@ -187,7 +187,7 @@ async function d1_9(){
   Music.stop(0.4);
   await say(R9()==='def'?'player':'rival',R9()==='def'?'confident':'normal',R9()==='def'?'개혁가라고요? 그가 [[같은 해]]에 한 일을 보시죠.':'…검사, 피고가 [[같은 해]]에 한 일도 보게 될 거예요.');
   Music.sting('thud'); flash(); await titleCard('1866','같은 해');
-  await gavel(); await titleCard('― 1일차 끝 ―','개혁가의 1866년');
+  await gavel(); await titleCard('1일차 끝','개혁가의 1866년');
   return true;
 }
 async function d2_9(){
@@ -202,9 +202,9 @@ async function d2_9(){
   await say('judge','normal','잘 들었소. 피고, 증언하시오.');
   if(R9()==='judge'){
     const T=T9dw2();
-    bgm('testimony'); await titleCard('― 증언 ―','나는 처음부터 서양 종교를 막았다');
+    bgm('testimony'); await titleCard('증언','나는 처음부터 서양 종교를 막았다');
     for(const L of T.lines.filter(l=>!l.hidden)) await say('daewon',L.expr,L.text,{testimony:true,tag:'증언'});
-    bgm('cross'); await titleCard('― 추궁 ―','판사는 더 묻기로 숨은 말을 끌어내요');
+    bgm('cross'); await titleCard('추궁','판사는 더 묻기로 숨은 말을 끌어내요');
     if(!await runCross(T)) return false;
     if(!await sortClaims([{who:'daewon',expr:'angry',text:'나는 처음부터 서양 신부들을 나라의 적으로 보았소.',ans:'no',ev:['U6'],after:[['judge','normal','처음엔 신부들을 통해 프랑스와 손잡으려 했소.']]}])) return false;
   } else { const T=T9dw2(); if(!await testimony(T,'나는 처음부터 서양 종교를 막았다')) return false; }
@@ -222,7 +222,7 @@ async function d2_9(){
   } else {
     if(!await sortClaims([{who:'rival',expr:'confident',text:'피고에게는 정치적 압박과 두려움이 있었다.',ans:'ok',ev:['U8']},{who:'rival',expr:'confident',text:'그러므로 혐의 ②는 무죄다.',ans:'op',after:[['judge','normal','두려움은 참작의 재료요. 무죄는 변호인의 생각일 뿐이오.']]}])) return false;
   }
-  await gavel(); await titleCard('― 2일차 끝 ―','처음부터의 신념이 아니었다');
+  await gavel(); await titleCard('2일차 끝','처음부터의 신념이 아니었다');
   return true;
 }
 async function d3_9(){
@@ -246,7 +246,7 @@ async function d3_9(){
   if(!await presentPair('박해와 침입을 잇는 두 증거를 고르세요.','U9','U7',{say:'봄의 박해가 가을의 침입을 불렀고, 침입은 문을 더 굳게 닫게 했어요.',hint:'같은 해, 봄과 가을에 무슨 일이 있었는지 보시오.'})) return false;
   bgm('crisis');
   await say(R9()==='pros'?'player':'judge',R9()==='pros'?'confident':'normal','그러나 같은 시대에도 [[문을 열고 배워야 한다]]고 생각한 사람들이 있었소.'.replace('있었소',R9()==='pros'?'있었어요':'있었소'));
-  await gavel(); await titleCard('― 3일차 끝 ―','그 시대의 눈');
+  await gavel(); await titleCard('3일차 끝','그 시대의 눈');
   return true;
 }
 async function d4_9(){
@@ -260,7 +260,7 @@ async function d4_9(){
   await say('daewon','sweat','…강가의 일은, 할 말이 없다.');
   const who=R9()==='judge'?'판사':R9()==='def'?'변호인':'검사';
   await say('judge','normal',`${who}, 혐의마다 판결의 이유와 근거를 대시오.`);
-  if(!await verdictKind('혐의 ① 무리한 경복궁 공사로 백성을 괴롭힌 죄','resp',{q:'공사와 당백전은 정책 판단이었지만, 백성이 크게 고통받았어요.',idx:0,fb:{guilty:'사람을 직접 해친 일이 아니라 [[정책 판단]]이었소. 다만 결과가 무겁소.'}})) return false;
+  if(!await verdictKind('혐의 ① 무리한 경복궁 공사로 백성을 괴롭힌 죄','resp',{q:'공사와 당백전은 정책 판단이었지만, 백성이 크게 고통받았어요.',idx:0,fb:{guilty:'[[정책 판단]]이었소. 사람을 직접 해친 일과는 다르지만 결과가 무겁소.'}})) return false;
   if(!await reasonEv('혐의 ①을 ‘책임 있음’으로 보는 가장 알맞은 이유는?',[
     {t:'공사비 때문에 원납전을 걷고 당백전을 만들어 쌀값이 뛰었다.',ok:true,ev:['U4','U5','U3','U16']},
     {t:'궁궐을 다시 지은 것 자체가 죄다.',ok:false,fb:'궁궐을 지은 것보다, 그 돈 때문에 백성이 겪은 일이 문제요.'},
@@ -319,7 +319,7 @@ regCase(9,{title:'닫힌 문',desc:'흥선 대원군 · 셋 중 고르기 · 난
   views:{prologue9:prologueView('#2a2622','#0c0a09')},
   goal:{pros:'공과 과를 나누고, 혐의 ③은 ‘책임 있음’으로 이끌어요.',def:'박해의 책임은 지우지 않되, 혐의 ③은 시대 상황으로 다퉈요.',judge:'혐의 ③은 근거만 맞으면 판단 보류까지 어느 판결이든 돼요.'},
   recall:{q:'지난 사건에서 ‘가문 전체를 벌하라’는 요구를 물리친 원칙은?',opts:[{t:'남의 죄로 벌받지 않는다(연좌제 금지)',ok:true},{t:'양반은 벌하지 않는다'},{t:'증거가 너무 많아서 고를 수 없다'}],yes:'잘 기억하는구려.',no:'…남의 죄로 벌받지 않는다, 헌법 카드였소.'},
-  bgCards:{1:{ic:'👑',t:'1863년 열두 살 고종이 왕이 되자, 아버지 흥선 대원군이 약 10년 동안 나라를 다스렸어요.'},2:{ic:'📅',t:'1866년에는 많은 일이 한꺼번에 일어났어요. 증거의 연도를 잘 보세요.'},3:{ic:'⚓',t:'서양의 배가 강화도에 두 번 쳐들어왔어요(1866년 프랑스, 1871년 미국).'},4:{ic:'⚖️',t:'판결하는 날이에요. 혐의 ③은 자리마다 결론이 달라요.'}},
+  bgCards:{1:{t:'1863년 열두 살 고종이 왕이 되자, 아버지 흥선 대원군이 약 10년 동안 나라를 다스렸어요.'},2:{t:'1866년에는 많은 일이 한꺼번에 일어났어요. 증거의 연도를 잘 보세요.'},3:{t:'서양의 배가 강화도에 두 번 쳐들어왔어요(1866년 프랑스, 1871년 미국).'},4:{t:'판결하는 날이에요. 혐의 ③은 자리마다 결론이 달라요.'}},
   record:['당백전이 나온 뒤 쌀을 살 수 없었던 한양의 백성들','원납전을 억지로 내고 공사에 끌려간 사람들'],
   lesson:{opts:[{t:'잘한 일과 잘못한 일은 따로 판결한다.',r:'그렇소. 공이 과를 지우지도, 과가 공을 지우지도 않소.'},{t:'그 시대의 눈으로 보되, 목숨을 잃은 일은 지우지 않는다.',r:'그렇소. 이해하는 것과 지우는 것은 다르오.'},{t:'시간 순서를 지켜야 원인과 결과가 보인다.',r:'그렇소. 뒤의 일은 앞의 일의 이유가 될 수 없소.'}]},
   teaser:'1919년 3월, 독립문 앞. 시리즈의 마지막 재판. 그리고 방청석 맨 뒤의 [[그 사람]].',

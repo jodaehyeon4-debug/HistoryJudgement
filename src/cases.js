@@ -208,10 +208,10 @@ const invDay=(d,intro)=>investigate(d,intro);
 
 /* ---------- 법정 도구 ---------- */
 async function testimony(T,title,sub){
-  bgm('testimony'); await titleCard('― 증언 ―',title);
+  bgm('testimony'); await titleCard('증언',title);
   const vis=T.lines.filter(l=>!l.hidden);
   for(let i=0;i<vis.length;i++) await say(T.who,vis[i].expr||'base',vis[i].text,{testimony:true,tag:`증언 ${i+1}/${vis.length}`});
-  bgm('cross'); await titleCard('― 추궁 ―',sub||'더 묻고, 틀린 말에는 증거를 내세요');
+  bgm('cross'); await titleCard('추궁',sub||'더 묻고, 틀린 말에는 증거를 내세요');
   return runCross(T);
 }
 /* 고르기: 틀린 답(ok:false)은 방울 −1 후 다시. 정답이 하나가 아닌 갈림길은 모든 답에 ok:true */
@@ -260,7 +260,7 @@ async function victim(who,lines,intro){
 }
 /* 판사 모드: 주장 가르기 (확인됨 / 확인 안 됨 / 의견일 뿐 / 받아들일 수 없음) */
 const CLAIM_OPTS={ok:'증거로 확인됨',no:'확인 안 됨',op:'의견일 뿐',bad:'받아들일 수 없는 주장 (원칙에 어긋남)'};
-const CLAIM_FB={ok:'증거가 있는 주장을 확인 안 된 것으로 보았소.',no:'그 주장을 뒷받침하는 증거는 아직 없소. 오히려 반대되는 증거가 있지 않소?',op:'그것은 사실이 아니라 말하는 사람의 생각이오. 확인할 수 있는 일이 아니오.',bad:'이 주장은 증거 문제가 아니라, 법의 원칙에 어긋나오.'};
+const CLAIM_FB={ok:'증거가 있는 주장을 확인 안 된 것으로 보았소.',no:'그 주장을 뒷받침하는 증거는 아직 없소. 오히려 반대되는 증거가 있지 않소?',op:'그것은 말하는 사람의 생각이오. 증거로 확인할 수가 없소.',bad:'이 주장은 증거를 따지기 전에, 법의 원칙에 어긋나오.'};
 async function sortClaims(list,o){
   o=o||{}; const stage=o.stage||3;
   for(const C of list){
@@ -280,8 +280,8 @@ async function sortClaims(list,o){
       await loseTrust(); if(S.trust<=0){ await loseTrial(); return false; }
     }
     if(C.ev){ const id=await presentFor(C.ans==='ok'?'이 주장을 확인해 주는 증거를 고르세요.':C.ans==='bad'?'이 주장을 막는 원칙 카드를 고르세요.':'이 주장이 확인되지 않는 까닭을 보여 줄 증거를 고르세요.',C.ev,{noGain:true,allowUsed:true,hint:C.hint}); if(!id) return false; }
-    else if(stage>=2&&C.why==='counter'){ const w=await choose('왜 ‘확인 안 됨’인가요?',[{t:'이것을 증명할 기록이 아직 없다.',ok:false,fb:C.whyFb||'기록이 없는 것이 아니라, 방금 [[반대되는 말과 증거]]가 나왔소. 무엇이 서로 부딪치는지 보시오.'},{t:'반대되는 증언이나 증거가 이미 있다.',ok:true}],{noGain:true}); if(!w) return false; }
-    else if(stage>=3&&C.ans==='no'&&!altOk){ const w=await choose('왜 ‘확인 안 됨’인가요?',[{t:'이것을 증명할 기록이 아직 없다.',ok:true},{t:'반대되는 증거가 이미 있다.',ok:false,fb:'반대 증거가 있는 것이 아니라, 증명할 기록이 아직 없는 것이오. 빠진 것이 무엇인지 보시오.'}],{noGain:true}); if(!w) return false; }
+    else if(stage>=2&&C.why==='counter'){ const w=await choose('왜 ‘확인 안 됨’인가요?',[{t:'이것을 증명할 기록이 아직 없다.',ok:false,fb:C.whyFb||'기록이 있소. 방금 [[반대되는 말과 증거]]가 나왔소. 무엇이 서로 부딪치는지 보시오.'},{t:'반대되는 증언이나 증거가 이미 있다.',ok:true}],{noGain:true}); if(!w) return false; }
+    else if(stage>=3&&C.ans==='no'&&!altOk){ const w=await choose('왜 ‘확인 안 됨’인가요?',[{t:'이것을 증명할 기록이 아직 없다.',ok:true},{t:'반대되는 증거가 이미 있다.',ok:false,fb:'반대 증거가 나온 건 아니오. 증명할 기록이 아직 없는 것이오. 빠진 것이 무엇인지 보시오.'}],{noGain:true}); if(!w) return false; }
     if(stage>=3&&C.ans==='op'&&C.opPhrase&&!altOk){ const parts=plain(C.text).split(C.opPhrase); const opts=[{t:C.opPhrase,ok:true}].concat(parts.map(x=>x.trim()).filter(x=>x.length>1).map(x=>({t:x,ok:false,fb:'그 부분은 확인할 수 있는 일이오. 말하는 사람의 생각이 담긴 말을 찾으시오.'}))); const w=await choose('이 주장에서 ‘생각(의견)’이 담긴 말은 어디인가요?',opts,{noGain:true}); if(!w) return false; }
     if(C.after) await line(C.after);
     await gainTrust();

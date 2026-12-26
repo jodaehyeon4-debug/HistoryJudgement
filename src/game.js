@@ -174,11 +174,9 @@ async function slam(){ bangEl.classList.remove('show'); void bangEl.offsetWidth;
 function showEvidence(id){ const e=EV_BY_ID[id]; if(!e) return; $('#evIc').innerHTML=evArt(e); $('#evT').textContent=e.title; $('#evwin').classList.add('show'); }
 function hideEvidence(){ $('#evwin').classList.remove('show'); }
 function shoutSVG(text,kind){
-  const P={objection:['#fbf1da','#120d0a','#d9a93f',880],hold:['#1f3358','#fbf1da','#8fd3ff',600],evidence:['#24524f','#fbf1da','#f6d77a',700],retest:['#3a2f55','#fbf1da','#c9b6ff',860]}[kind];
-  let sp=''; [[90,70,14],[930,80,10],[60,300,9],[950,286,16],[150,40,6],[880,320,7],[520,30,8]].forEach(c=>{ sp+=`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${P[0]}"/>`; });
-  return `<svg viewBox="0 0 1000 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${text}"><defs><filter id="shTorn" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="30"/></filter><filter id="shInk" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></defs>`+
-    `<g filter="url(#shTorn)"><path d="M70,96 L930,58 L952,294 L48,310 Z" fill="${P[2]}"/><path d="M84,108 L916,72 L936,282 L62,296 Z" fill="${P[0]}"/></g>${sp}`+
-    `<text x="500" y="236" text-anchor="middle" font-size="138" font-family="Black Han Sans,Noto Sans KR,sans-serif" textLength="${P[3]}" lengthAdjust="spacingAndGlyphs" fill="${P[1]}" stroke="${P[2]}" stroke-width="9" paint-order="stroke" filter="url(#shInk)">${text}</text></svg>`;
+  const w={objection:940,hold:700,evidence:820,retest:900}[kind];
+  return `<svg viewBox="0 0 1000 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${text}"><defs><filter id="shInk" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09 .2" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></defs>`+
+    `<g filter="url(#shInk)" fill="currentColor"><text x="500" y="262" text-anchor="middle" font-size="290" font-family="East Sea Dokdo,Nanum Brush Script,cursive" textLength="${w}" lengthAdjust="spacingAndGlyphs" stroke="currentColor" stroke-width="7">${text}</text></g></svg>`;
 }
 function overlay(el,ms,setup,cls){
   return new Promise(res=>{
@@ -273,11 +271,11 @@ async function startTrial(fromInv){
   }
   played=true;
   bgm('testimony');
-  await titleCard('― 증언 ―','백제가 망한 것은 내 탓이 아니다');
+  await titleCard('증언','백제가 망한 것은 내 탓이 아니다');
   for(let i=0;i<S.lines.length;i++){ const L=S.lines[i]; await say('defendant',L.expr,L.cur.text,{testimony:true, tag:`증언 ${i+1}/${S.lines.length}`}); }
   await say('judge','normal','이 증언 가운데 [[사료와 맞지 않는 말]]이 있는지 따져 보시오.');
   bgm('cross');
-  await titleCard('― 추궁 ―','더 묻고, 틀린 말에는 증거를 내세요');
+  await titleCard('추궁','더 묻고, 틀린 말에는 증거를 내세요');
   await crossExam(quickT());
 }
 /* 추궁: 증언 묶음 T를 받아 풀릴 때까지 진행. 숨은 증언(reveal), 확정 사실 안내(fact), 거짓(lie+ev)을 처리 */
@@ -420,7 +418,7 @@ async function quickHit(L,id){
 }
 async function deliverVerdict(){
   closeSheet(); bgm('open');
-  await titleCard('― 판결 ―','');
+  await titleCard('판결','');
   await say('judge','normal',`재판부는 ${S.A.t}을, 피고가 어쩔 수 없었던 시대 상황으로 인정합니다.`);
   await say('judge','stern',`그러나 ${S.B.t}은 피고 자신의 선택이었습니다.`);
   await say('judge','normal','따라서 백제가 무너진 책임의 일부는 피고에게 있습니다.');
@@ -993,16 +991,15 @@ function rolePic(r){
 }
 let CASE_SEL=+(store.get('yj-case')||1)||1;
 function storyButtons(r){
+  const go=(attr,main,sub)=>`<button class="go" type="button" ${attr}>${main}<small>${sub}</small></button>`, lk=(attr,t)=>`<button class="lk" type="button" ${attr}>${t}</button>`;
+  const set=(pre,v,from,time,extra)=>`${v?go(`data-act="${pre}resume"`,'이어 하기',from+'부터'):''}${v?lk(`data-saved="1" data-act="${pre}new"`,'처음부터'):go(`data-saved="0" data-act="${pre}new"`,'재판 시작',time)}${extra||''}`;
   if(CASE_DATA[CASE_SEL]){
-    const D=CASE_DATA[CASE_SEL], v=hasSaveX(CASE_SEL,r.id);
-    return `${v?`<button class="go" type="button" data-act="cx-${CASE_SEL}-${r.id}-resume">이어 하기<small>${phaseNameX(v.phase)}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-saved="${v?1:0}" data-act="cx-${CASE_SEL}-${r.id}-new">본편 ${v?'처음부터':'시작'}<small>사건 ${CASE_SEL} · ${D.time||'90~110분'} · 자동 저장</small></button>${D.storyMode?`<button class="go alt" type="button" data-saved="${v?1:0}" data-act="cx-${CASE_SEL}-${r.id}-story">이야기 모드<small>힌트 자동 · 방울 없음 · 판결은 같아요</small></button>`:''}`;
+    const D=CASE_DATA[CASE_SEL], v=hasSaveX(CASE_SEL,r.id), pre=`cx-${CASE_SEL}-${r.id}-`;
+    return set(pre,v,v&&phaseNameX(v.phase),D.time||'90~110분',D.storyMode?lk(`data-saved="${v?1:0}" data-act="${pre}story"`,'이야기 모드'):'');
   }
-  if(CASE_SEL===2){
-    const v=hasSave2(r.id);
-    return `${v?`<button class="go" type="button" data-act="c2-${r.id}-resume">이어 하기<small>${PHASE2[v.phase]||''}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-saved="${v?1:0}" data-act="c2-${r.id}-new">본편 ${v?'처음부터':'시작'}<small>사건 2 · 90~110분 · 자동 저장</small></button>`;
-  }
+  if(CASE_SEL===2){ const v=hasSave2(r.id); return set(`c2-${r.id}-`,v,v&&(PHASE2[v.phase]||''),'90~110분'); }
   const v=hasSave();
-  return `${v?`<button class="go" type="button" data-role="resume">이어 하기<small>${PHASE_NAME[v.phase]||''}부터</small></button>`:''}<button class="go${v?' alt':''}" type="button" data-saved="${v?1:0}" data-role="story">본편 ${v?'처음부터':'시작'}<small>사건 1 · 75~100분 · 자동 저장</small></button><button class="go alt" type="button" data-role="pros">맛보기 재판<small>증언 하나만, 10분</small></button>`;
+  return `${v?go('data-role="resume"','이어 하기',(PHASE_NAME[v.phase]||'')+'부터'):''}${v?lk('data-saved="1" data-role="story"','처음부터'):go('data-saved="0" data-role="story"','재판 시작','75~100분')}${lk('data-role="pros"','10분 맛보기')}`;
 }
 /* 우리 반 사회 5-2 교과서(2022 개정)와 잇기: 찾아보기와 본문 쪽 번호. 교과서 문장은 옮기지 않고 줄여 씀 */
 const TEXTBOOK={
@@ -1042,31 +1039,42 @@ function startFresh(b,fn){
 }
 /* 사건 카드: 그 사건의 배경과 피고 그림. 사건 4는 피고가 숨어 있어 그림자로만 */
 const CASE_FACE={1:'defendant',2:'wiman',3:'jinheung',4:'envoy',5:'choewoo',6:'gwanghae',7:'injo',8:'daegam',9:'daewon',10:'wanyong'};
+/* 사건 책: 비단 표지에 제목 쪽지를 붙이고 실로 꿰맨 옛 책 */
+const CASE_BOOK={1:'#5b3a63',2:'#7a4a2c',3:'#8c2f2b',4:'#3b4046',5:'#2f4a45',6:'#2d4468',7:'#75262c',8:'#4a4a2a',9:'#7d3a22',10:'#262a33'};
+const CASE_HOOK={1:'백제가 무너진 까닭은 정말 왕의 잔치 때문이었을까?',2:'준왕이 믿고 땅을 맡긴 사람이, 밤에 군사를 이끌고 왕검성으로 들어왔다.',3:'함께 한강을 되찾은 두 나라. 2년 뒤, 한 나라가 등을 돌렸다.',4:'신라의 왕이 목숨을 잃었다. 그런데 피고석이 비어 있다.',5:'몽골군이 몰려오는데 궁궐이 텅 비었다. 다들 어디로 갔을까?',6:'어머니를 가둔 왕, 전쟁을 막으려 한 왕. 둘은 같은 사람이다.',7:'47일을 버틴 산성. 8년 만에 돌아온 세자. 그리고 두 달 뒤.',8:'장부에서 이름 하나가 빠져 있다.',9:'나라의 문을 닫은 사람. 지킨 것일까, 막은 것일까?',10:'독립문을 세운 모임에 있던 사람이, 나라를 넘기는 문서에 서명했다.'};
 function caseTile(c,on,done){
-  const B=ASSETS.bg||{}, A=(ASSETS.sprites||{})[CASE_FACE[c.n]], bg=B[c.n===1?'prologue':'prologue'+c.n], face=A&&pickExpr(A,'normal',CASE_FACE[c.n]);
-  return `<button class="case-tab${on?' on':''}${bg?' pic':''}" type="button" role="tab" aria-selected="${on}" data-case="${c.n}">${bg?`<span class="ct-bg" style="background-image:url('${bg}')" aria-hidden="true"></span>`:''}${face?`<img class="ct-face${c.n===4?' hid':''}" src="${face}" alt="" aria-hidden="true">`:''}<span class="ct-tx"><b>사건 ${c.n}</b><strong>${c.t}</strong><small>${c.d.replace(/\s·\s.*(난이도 \d+).*$/,' · <span style="white-space:nowrap">$1</span>')}</small><i class="yr">${c.n===1?'첫 재판 · ':''}${CASE_YEAR[c.n]||''}</i>${TEXTBOOK[c.n]?`<i class="tbp">${ICO_BOOK} 교과서 ${TEXTBOOK[c.n].pages}</i>`:''}</span>${done?'<span class="ct-done" aria-label="끝낸 사건">판결<br>완료</span>':''}</button>`;
+  return `<button class="bk${on?' on':''}" type="button" role="tab" aria-selected="${on}" data-case="${c.n}" style="--bk:${CASE_BOOK[c.n]}" aria-label="사건 ${c.n} ${esc(c.t)}${done?', 판결 완료':''}"><span class="bk-t">${esc(c.t)}</span><i class="bk-n">${c.n}</i>${done?'<span class="ct-done">판결<br>완료</span>':''}</button>`;
 }
 function renderRoles(){
   const DONE=new Set(loadEvents().filter(e=>e.kind==='case_end').map(e=>e.case));
-  const C=CASES.find(c=>c.n===CASE_SEL)||CASES[0];
-  rolesEl.innerHTML=`<div class="roles-top"><h2 class="roles-h">사건과 역할을 고르세요</h2>
-    <label class="sid-row">신참 법관 이름표 (번호나 별명) <input id="sidIn" type="text" maxlength="12" autocomplete="off" placeholder="예) 5반 12번" value="${esc(store.get('yj-sid')||'')}"> <small>이름은 쓰지 마세요. 선생님이 기록을 모을 때만 써요.</small></label></div>
-    <div class="case-tabs" role="tablist">${CASES.map(c=>caseTile(c,c.n===C.n,DONE.has(c.n))).join('')}</div>
-    <p class="roles-lead">${C.n===1?'사건 1은 검사 자리에서 해 볼 수 있어요.':C.lead||'사건 2부터는 변호인 자리도 열립니다. 같은 사건을 다른 자리에서 다시 해 보세요.'}</p>
-    <div class="role-grid">${ROLES.map(r=>{ const ok=C.ready.includes(r.id), lockTxt=(C.locked&&C.locked[r.id])||'없는 자리'; return `<div class="role${ok?' ready':''}${C.main===r.id?' main':''}">${ok?(C.main===r.id?'<span class="lock main">기본</span>':''):`<span class="lock">${esc(lockTxt)}</span>`}<div class="role-pic" style="--glow:${r.glow}">${rolePic(r)}</div><h3>${r.name}<span>${r.who}</span></h3><p class="goal">${r.goal}</p><p class="how">${r.how}</p>${ok?storyButtons(r):`<button class="go" type="button" disabled>${C.locked&&C.locked[r.id]?esc(C.locked[r.id])+'이에요':'이 사건에는 없어요'}</button>`}</div>`; }).join('')}</div>`;
+  const C=CASES.find(c=>c.n===CASE_SEL)||CASES[0], n=C.n;
+  const B=ASSETS.bg||{}, fk=CASE_FACE[n], A=(ASSETS.sprites||{})[fk], face=A&&pickExpr(A,'normal',fk), bg=B[n===1?'prologue':'prologue'+n];
+  const who=C.d.split(' · ')[0], hard=(C.d.match(/난이도 (\d+)/)||[])[1], ready=ROLES.filter(r=>C.ready.includes(r.id)), lock=C.locked&&/잠금/.test(C.locked.def||'')?'변호인 자리는 열리지 않아요. 나라를 넘긴 일은 확정된 사실이라 변호하지 않아요.':'';
+  document.body.style.setProperty('--case',bg?`url("${bg}")`:'none');
+  rolesEl.innerHTML=`<div class="cs-art" aria-hidden="true">${face?`<img class="cs-face${n===4?' hid':''}" src="${face}" alt="">`:''}</div>
+    <div class="cs-in" style="--bk:${CASE_BOOK[n]}">
+      <p class="cs-no">사건 ${n}<span>${CASE_YEAR[n]||''}</span></p>
+      <h2 class="cs-t">${esc(C.t)}</h2>
+      <p class="cs-hook">${CASE_HOOK[n]||''}</p>
+      <p class="cs-meta">${n===4?'피고 ?':'피고 '+esc(who)}<span>${n===1?'처음 하는 사람은 여기부터':'난이도 '+hard}</span>${TEXTBOOK[n]?`<span>교과서 ${TEXTBOOK[n].pages}</span>`:''}</p>
+      <div class="role-grid">${ready.map(r=>`<div class="role ready r-${r.id}"><div class="role-pic">${rolePic(r)}</div><div class="role-tx"><h3>${r.name}<span>${r.who}</span></h3><p class="goal">${r.goal}</p>${storyButtons(r)}</div></div>`).join('')}</div>
+      ${lock?`<p class="cs-lock">${esc(lock)}</p>`:''}
+    </div>
+    <div class="case-tabs" role="tablist" aria-label="사건 고르기">${CASES.map(c=>caseTile(c,c.n===n,DONE.has(c.n))).join('')}</div>
+    <label class="sid-row">내 번호나 별명 <input id="sidIn" type="text" maxlength="12" autocomplete="off" placeholder="5반 12번" value="${esc(store.get('yj-sid')||'')}"><small>이름은 쓰지 마세요.</small></label>`;
   { const si=$('#sidIn'); if(si) si.addEventListener('change',()=>store.set('yj-sid',si.value.trim().slice(0,12))); }
-  rolesEl.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{ CASE_SEL=+b.dataset.case; store.set('yj-case',CASE_SEL); Music.sting('click'); renderRoles(); }));
+  rolesEl.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{ CASE_SEL=+b.dataset.case; store.set('yj-case',CASE_SEL); Music.sting('click'); renderRoles(); const nb=rolesEl.querySelector('.bk.on'); if(nb) nb.focus({preventScroll:true}); }));
   const one=(sel,fn)=>{ const b=rolesEl.querySelector(sel); if(b) b.addEventListener('click',fn); };
   one('[data-role=pros]',()=>{ setCase(1); S.me='player'; S.case=1; startTrial(); });
   one('[data-role=story]',function(){ startFresh(this,()=>{ setCase(1); S.me='player'; S.case=1; startStory(); }); });
   one('[data-role=resume]',()=>{ setCase(1); S.me='player'; S.case=1; resumeStory(); });
   rolesEl.querySelectorAll('[data-act^=c2-]').forEach(b=>b.addEventListener('click',()=>{ const [,role,kind]=b.dataset.act.split('-'); if(kind==='resume') startCase2(role,true); else startFresh(b,()=>startCase2(role,false)); }));
-  rolesEl.querySelectorAll('[data-act^=cx-]').forEach(b=>b.addEventListener('click',()=>{ const [,n,role,kind]=b.dataset.act.split('-'); if(kind==='resume') startCaseX(+n,role,true); else startFresh(b,()=>startCaseX(+n,role,false,{story:kind==='story'})); }));
+  rolesEl.querySelectorAll('[data-act^=cx-]').forEach(b=>b.addEventListener('click',()=>{ const [,cn,role,kind]=b.dataset.act.split('-'); if(kind==='resume') startCaseX(+cn,role,true); else startFresh(b,()=>startCaseX(+cn,role,false,{story:kind==='story'})); }));
 }
 
 function showTitle(){
   titleEl.hidden=false;
-  $('#titleIn').innerHTML=logoSVG()+`<p>사료로 묻고, 증거로 판결한다</p><small>아래에서 역할을 고르면 재판이 시작됩니다</small>`;
+  $('#titleIn').innerHTML='<h1 class="logo">역사재판<i aria-hidden="true">判</i></h1>';
 }
 function backToRoles(){
   S.storyMode=false; S.done=false; closeSheet(); Music.stop(0.6); S.inTrial=false; S.bgm=null; setMood('open'); setCharges(null); stageEl.classList.remove('meet'); document.body.classList.remove('judge-mode');
@@ -1110,7 +1118,7 @@ function renderSound(){ soundBtn.textContent=Music.on?'소리 켬':'소리 끔';
 volEl.value=String(Math.round(Music.volume*100));
 volEl.addEventListener('input',()=>Music.setVolume(+volEl.value/100));
 soundBtn.addEventListener('click',()=>{ Music.setEnabled(!Music.on); Music.resume(); renderSound(); });
-Music.onChange(id=>{ $('#np').textContent=id?'♪ '+TRACKS[id].title:''; });
+Music.onChange(id=>{ $('#np').textContent=id?TRACKS[id].title:''; });
 document.addEventListener('keydown',e=>{
   if(e.target instanceof HTMLInputElement) return;
   const k=e.key;

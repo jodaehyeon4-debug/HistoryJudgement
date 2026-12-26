@@ -24,6 +24,8 @@ assets=open('assets.js',encoding='utf-8').read() if os.path.exists('assets.js') 
 later=sorted(glob.glob('story[0-9]*.js'),key=lambda p:int(re.search(r'(\d+)',p).group(1)))
 later=[p for p in later if int(re.search(r'(\d+)',p).group(1))>=3]
 script=utils+assets+open('music.js',encoding='utf-8').read()+'\n'+open('art.js',encoding='utf-8').read()+'\n'+open('bg.js',encoding='utf-8').read()+'\n'+game+'\n'+open('story.js',encoding='utf-8').read()+'\n'+open('story2.js',encoding='utf-8').read()+'\n'+open('cases.js',encoding='utf-8').read()+'\n'+open('v4.js',encoding='utf-8').read()+'\n'+''.join(open(p,encoding='utf-8').read()+'\n' for p in later)+'renderRoles();\n})();'
-html=open('shell.html',encoding='utf-8').read().replace('/*THEATER*/',open('theater.css',encoding='utf-8').read()).replace('/*SCRIPT*/',script)
+import base64
+paper=re.sub(r"TEX\((\w+)\)",lambda m:'url(data:image/webp;base64,'+base64.b64encode(open('paper/'+m.group(1)+'.webp','rb').read()).decode()+')',open('paper.css',encoding='utf-8').read())
+html=open('shell.html',encoding='utf-8').read().replace('/*PAPER*/',paper).replace('/*THEATER*/',open('theater.css',encoding='utf-8').read()).replace('/*SCRIPT*/',script)
 open('v03.html','w',encoding='utf-8').write(html)
 print('ok', len(html), 'bytes', html.count('\n'),'lines', 'cases:', [os.path.basename(p) for p in later])

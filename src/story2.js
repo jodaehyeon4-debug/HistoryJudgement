@@ -178,12 +178,12 @@ async function prosD1(){
   await say('player','confident','혐의는 두 가지입니다. 첫째, 믿고 맡긴 왕을 속이고 [[왕위를 빼앗은 죄]]. 둘째, 고조선을 [[다른 나라 사람의 나라로 바꾼 죄]]입니다.');
   await say('wiman','smug','허, 거창하군.');
   await say('judge','stern','사건 2까지는 [[연습]]이오. 방울 일곱 개, 첫 실수부터 힌트를 주겠소. 그래도 엉뚱한 증거를 내면 방울이 깨지오.');
-  bgm('testimony'); await titleCard('― 증언 ―','나는 왕을 지키러 들어갔을 뿐이다');
+  bgm('testimony'); await titleCard('증언','나는 왕을 지키러 들어갔을 뿐이다');
   const A=W1(1); for(let i=0;i<A.lines.length;i++) await say('wiman',A.lines[i].expr,A.lines[i].text,{testimony:true,tag:`증언 ${i+1}/${A.lines.length}`});
-  bgm('cross'); await titleCard('― 추궁 ―','더 묻고, 틀린 말에는 증거를 내세요');
+  bgm('cross'); await titleCard('추궁','더 묻고, 틀린 말에는 증거를 내세요');
   if(!await runCross(A)) return false;
   await say('judge','normal','증인 준왕은 내일 부르겠소. 오늘은 여기까지.');
-  await gavel(); await titleCard('― 1일차 끝 ―','그날 밤, 준왕은 무엇을 들었나');
+  await gavel(); await titleCard('1일차 끝','그날 밤, 준왕은 무엇을 들었나');
   return true;
 }
 async function prosD2(){
@@ -192,7 +192,7 @@ async function prosD2(){
   await say('player','confident','재판장님, 증인을 부르겠습니다. 쫓겨난 고조선의 왕, [[준왕]]입니다.');
   Music.sting('murmur'); await wait(1000); await gavel();
   bgm('testimony'); await say('jun','base','준이라 하오. …위만을 믿었던 어리석은 왕이지.');
-  await titleCard('― 증언 ―','나는 위만을 믿었다');
+  await titleCard('증언','나는 위만을 믿었다');
   const T2={key:'준왕',who:'jun',solve:'reveal',lines:[
     {text:'나는 위만을 믿고 높은 자리와 땅을 주었소.',expr:'base',press:[['player','normal','얼마나 믿으셨나요?'],['jun','base','서쪽을 통째로 맡길 만큼.']]},
     {text:'위만은 서쪽을 잘 지켰소.',expr:'base',press:[['player','normal','그 뒤에는요?'],['jun','hesitate','…']]},
@@ -203,7 +203,7 @@ async function prosD2(){
   // 증언 1 다시: 두 증거 맞대기
   await say('judge','normal','피고, 다시 증언하시오.');
   const B=W1(2); B.onHit=async()=>{ bgm('open'); await say('rival','shock','그런…!'); };
-  bgm('cross'); await titleCard('― 추궁 ―','이번엔 증거 두 개가 필요할지도 몰라');
+  bgm('cross'); await titleCard('추궁','이번엔 증거 두 개가 필요할지도 몰라');
   if(!await runCross(B)) return false;
   // 반전: 밀서
   Music.stop(0.05); await say('wiman','angry','잠깐! 내게도 증거가 있소!',{action:true}); flash(); shake();
@@ -212,7 +212,7 @@ async function prosD2(){
   hideEvidence(); bgm('crisis');
   await say('rival','smug','흥미롭네요. 검사, 이 문서를 반박하지 못한다면 변호인은 정당방위를 주장하겠습니다.');
   await say('judge','stern','피고가 내민 밀서는 내일 따지겠소. 검사는 반박할 준비를 하시오.');
-  await gavel(); await titleCard('― 2일차 끝 ―','준왕의 밀서는 진짜인가');
+  await gavel(); await titleCard('2일차 끝','준왕의 밀서는 진짜인가');
   return true;
 }
 async function prosD3(){
@@ -233,7 +233,7 @@ async function prosD3(){
   await say('rival','confident','피고는 [[상투를 틀고 조선 옷]]을 입고 왔습니다. 나라 이름도 [[조선]] 그대로였고요.');
   await say('rival','confident','고조선을 다른 나라 사람의 나라로 바꿨다는 혐의, 근거가 있나요? 내일 검사의 답을 듣겠어요.');
   await say('judge','normal','검사는 내일, 혐의 ②를 어떻게 할지 답하시오.');
-  await gavel(); await titleCard('― 3일차 끝 ―','검사는 무엇을 따라야 하는가');
+  await gavel(); await titleCard('3일차 끝','검사는 무엇을 따라야 하는가');
   return true;
 }
 async function prosD4(){
@@ -288,7 +288,7 @@ async function defD1(){
   const hit=S.tone==='polite'
     ?[['rival','present','증인의 기억을 탓하려는 게 아니에요. 다만 기록에는 위만이 [[상투를 틀고 조선 옷]]을 입고 왔다고 되어 있어요.'],['jun','hesitate','…그랬던가. 오래된 일이라 내 기억이 틀렸구려.'],['judge','normal','변호인, 정중하게 잘 바로잡았소.']]
     :[['rival','present','증인은 거짓말을 하고 있습니다! 기록에는 위만이 [[상투를 틀고 조선 옷]]을 입고 왔다고 되어 있어요!'],['jun','sweat','거, 거짓말이라니…! 나는 기억대로 말했을 뿐이오.'],['judge','stern','변호인, 증인은 이 사건의 피해자요. 틀린 기억과 거짓말은 다르오.']];
-  await titleCard('― 증언 ―','나는 위만을 믿었다');
+  await titleCard('증언','나는 위만을 믿었다');
   const T={key:'준왕',who:'jun',allReveal:true,lines:[
     {text:'나는 위만을 믿고 높은 자리와 서쪽 땅을 주었소.',expr:'base',press:[['rival','normal','그만큼 믿으셨군요.'],['jun','base','서쪽을 통째로 맡길 만큼.']]},
     {text:'위만은 처음부터 [[연나라 옷차림]]으로 왔소. 우리와는 달랐지.',expr:'base',lie:true,ev:'C4',press:[['rival','think','연나라 옷차림이요?'],['jun','base','그렇게 기억하오.']],hit:hit},
@@ -296,10 +296,10 @@ async function defD1(){
     {text:'…그 전에 위만이 사람을 보내 왔소. “한나라 군대가 여러 길로 쳐들어오니, 들어가 왕을 지키겠다”고.',expr:'hesitate',hidden:true,gives:['C2']}
   ],onHit:async()=>{ bgm('open'); await say('rival','think','(거짓 경보… 피고는 나에게도 “한나라 군대가 정말 왔다”고 했는데.)'); }};
   for(let i=0;i<3;i++) await say('jun',T.lines[i].expr,T.lines[i].text,{testimony:true,tag:`증언 ${i+1}/3`});
-  bgm('cross'); await titleCard('― 추궁 ―','기억이 틀린 말은 정중하게 바로잡고, 숨은 말을 끌어내요');
+  bgm('cross'); await titleCard('추궁','기억이 틀린 말은 정중하게 바로잡고, 숨은 말을 끌어내요');
   if(!await runCross(T)) return false;
   await say('judge','normal','오늘은 여기까지. 변호인은 피고가 군사를 이끌고 들어간 [[까닭]]을 다시 확인하시오.');
-  await gavel(); await titleCard('― 1일차 끝 ―','의뢰인은 변호인에게도 거짓말을 했나');
+  await gavel(); await titleCard('1일차 끝','의뢰인은 변호인에게도 거짓말을 했나');
   return true;
 }
 async function defD2(){
@@ -340,7 +340,7 @@ async function defD2(){
     await say('judge','normal','…변호인에게도 진실을 지킬 의무가 있소. 그 의무를 지켰구려.'); S.ethics=true;
   }
   await say('judge','normal','혐의 ②는 내일, 검사의 증인을 들은 뒤에 따지겠소.');
-  await gavel(); await titleCard('― 2일차 끝 ―','가짜로 이기는 변호인은 없다');
+  await gavel(); await titleCard('2일차 끝','가짜로 이기는 변호인은 없다');
   return true;
 }
 async function defD3(){
@@ -348,7 +348,7 @@ async function defD3(){
   await say('player','confident','혐의 ②의 증인입니다. 위만을 잘 아는 [[연나라 상인]]!');
   Music.sting('murmur'); await wait(800); await gavel();
   bgm('testimony'); await say('merchant','base','연나라에서 물건을 팔러 다니는 장사꾼이오. 이 말은 [[한 냥]]. 법정이니 공짜로 해 주지.');
-  await titleCard('― 증언 ―','위만은 연나라 사람이었다');
+  await titleCard('증언','위만은 연나라 사람이었다');
   const T={key:'상인',who:'merchant',allReveal:true,wrongR:[[['merchant','smug','그 증거는 얼마요? 내 보기엔 반 냥도 안 되겠는데.']],[['merchant','base','엉뚱한 걸 내면 손해 보는 건 변호인이오. 흐흐.']],[['merchant','smug','그 물건, 내가 사 줄까? 싸게 쳐 주지.']]],lines:[
     {text:'위만은 연나라에서 온 사람이오. 이건 다들 아는 사실이지.',expr:'base',press:[['rival','normal','이의 있… 아니, 잠깐만요!'],['merchant','smug','이의는 [[두 냥]]이오.'],['judge','stern','법정에서 값을 매기지 마시오.'],['merchant','base','그 말씀은 공짜로 해 드리지.'],['rival','sweat','(…정말 못 말리겠네.)']]},
     {text:'위만은 연나라 옷을 입고 연나라 말만 썼소. 이 말은 [[석 냥]]짜리요.',expr:'base',lie:true,ev:'C4',press:[['rival','think','연나라 옷이라…'],['merchant','base','내 눈으로 봤다니까!']],
@@ -359,7 +359,7 @@ async function defD3(){
      hit:[['rival','present','성문 현판을 보세요. 위만이 왕이 된 뒤에도 나라 이름은 [[조선 그대로]]였어요!'],['rival','confident','증인의 말은 사실과 다릅니다!'],['merchant','sweat','아, 아니 그게…!']]}
   ],onHit:async()=>{ Music.sting('coins'); flash(); shake('quake'); await say('merchant','breakdown','내, 내 엽전이이이…!',{action:true}); await say('guide','normal','(상인의 주머니에서 엽전이 우수수 쏟아졌다. 똘방이 엽전을 주우러 뛰어든다.)'); await mukCut(); bgm('open'); }};
   for(const L of T.lines.filter(l=>!l.hidden)) await say('merchant',L.expr,L.text,{testimony:true});
-  bgm('cross'); await titleCard('― 추궁 ―','상인의 거짓을 깨고, 숨은 말을 끌어내요');
+  bgm('cross'); await titleCard('추궁','상인의 거짓을 깨고, 숨은 말을 끌어내요');
   if(!await runCross(T)) return false;
   Music.stop(0.02); await shout('objection');
   await say('player','confident','변호인! 상투와 옷차림은 [[꾸밀 수 있습니다]]. 위만이 데려온 무리는 연나라 사람들이었습니다. 이 나라는 결국 연나라 사람의 나라가 된 겁니다!',{action:true});
@@ -368,7 +368,7 @@ async function defD3(){
   Music.sting('realize'); bgm('turnabout');
   await say('player','sweat','크윽…! …좋아. 혐의 ②의 근거는 [[더 대지 못하겠어]].');
   await say('judge','normal','내일은 판결이오. 변호인은 피고가 받아야 할 [[몫]]을 따져 오시오.');
-  await gavel(); await titleCard('― 3일차 끝 ―','피고가 받아야 할 몫은 얼마인가');
+  await gavel(); await titleCard('3일차 끝','피고가 받아야 할 몫은 얼마인가');
   return true;
 }
 async function defD4(){
@@ -418,7 +418,7 @@ async function verdict2(role){
   await say('judge','normal',`혐의 ①. 피고는 믿고 맡긴 왕에게 [[있지도 않은 침략]]을 핑계로 군사를 이끌고 들어가 왕위를 빼앗았소. [[유죄]]. ${role==='def'?mtxt+'.':'다만 그 뒤 나라를 키운 일은 참작하오.'}`);
   await say('judge','normal',role==='pros'?'혐의 ②. 검사가 공소를 거두었으므로 [[더 판단하지 않소]].':'혐의 ②. 피고가 고조선을 이었다는 근거가 있고, 혐의는 증명되지 않았소. [[무죄]].');
   await say('judge','normal','같은 시대, 쫓겨난 준왕은 남쪽으로 가서 [[새로 자리를 잡았소]]. 사람마다 다른 선택이 있었소.');
-  if(role==='def') await say('judge','normal','변호인은 피고의 죄를 없애는 사람이 아니라, [[받아야 할 몫만큼만]] 받게 하는 사람이오.');
+  if(role==='def') await say('judge','normal','변호인은 피고가 [[받아야 할 몫만큼만]] 받게 하는 사람이오. 죄를 지워 주지는 않소.');
   await filePaper({id:'C10',anach:'낙랑',say:'그리고 이 밀서는 [[따로 보관하시오]]. 법정 서고에서 흘러나온 종이 같소. ‘수상한 종이’ 묶음의 첫 장이오. 준왕 때에는 비단이나 나무 조각에 글을 썼으니, [[종이]]라는 것부터 수상하오.'});
   await textbookCompare(); await lessonPick(XD(2).lesson); await teaserCard(XD(2).teaser);
   Music.stop(1); clearSave2(role);

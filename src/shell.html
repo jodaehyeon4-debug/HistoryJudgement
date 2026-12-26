@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>역사재판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Hahmlet:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Song+Myung&display=swap" rel="stylesheet">
 <style>
 :root{
   --sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
@@ -75,7 +75,7 @@ button{font-family:inherit}
 .char .spr.e-breakdown img{animation:breakShake .12s linear 8}
 .scene.is-action .char{animation:actIn .32s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes actIn{0%{transform:translateX(-50%) translateX(22%) scale(1.12);opacity:.2}100%{transform:translateX(-50%);opacity:1}}
-.scene.is-action .spr img{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(10px 12px 0 rgba(0,0,0,.4))}
+.scene.is-action .spr img{filter:none}
 .stage:has(.scene.is-action) .grade,.stage:has(.scene.is-action) .vig{opacity:.35}
 .stage:has(.scene.is-action) .glow{opacity:.15 !important}
 @keyframes jolt{0%{transform:translateY(-3%)}100%{transform:none}}
@@ -113,8 +113,8 @@ button{font-family:inherit}
 .scene.cut{animation:cut .2s ease-out}
 @keyframes cut{0%{opacity:.25;transform:scale(1.03)}100%{opacity:1;transform:none}}
 .scene.is-action .char svg{animation:none}
-.scene.is-action #bg{animation:rush 2.4s linear infinite}
-@keyframes rush{0%{transform:scale(1) rotate(0)}100%{transform:scale(1.06) rotate(1.5deg)}}
+.scene.is-action #bg{animation:rush .45s cubic-bezier(.1,.8,.3,1) both}
+@keyframes rush{0%{transform:scale(1.5)}100%{transform:scale(1.04)}}
 
 .layer{position:absolute;inset:0;pointer-events:none}
 .grade{z-index:2;transition:background 1s ease,opacity 1s ease;mix-blend-mode:multiply}
@@ -181,9 +181,7 @@ button{font-family:inherit}
 .tc-sub{position:relative;color:var(--lac-ink);font-weight:700;font-size:clamp(13px,2.3vw,22px);margin-top:4px}
 @keyframes band{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
 
-.shout{position:absolute;inset:0;z-index:8;display:none;place-items:center;cursor:pointer;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(14,20,40,.96) 0deg 5deg,rgba(38,57,95,.96) 5deg 10deg)}
-.shout.hold{background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(10,26,40,.96) 0deg 5deg,rgba(31,51,88,.96) 5deg 10deg)}
-.shout.evidence{background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(10,32,30,.96) 0deg 5deg,rgba(40,90,86,.96) 5deg 10deg)}
+.shout{position:absolute;inset:0;z-index:8;display:none;place-items:center;cursor:pointer;}
 .shout.show{display:grid}
 .shout .bub{width:min(92%,980px);animation:pop .42s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
 .shout .bub svg{display:block;width:100%;height:auto}
@@ -192,7 +190,6 @@ button{font-family:inherit}
 
 .title{position:absolute;inset:0;z-index:9;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 42%,rgba(20,24,46,.55),rgba(6,6,12,.88));overflow:hidden}
 .title[hidden]{display:none}
-.title::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(246,215,122,.07) 0deg 6deg,transparent 6deg 18deg);}
 @keyframes spin{to{transform:rotate(360deg)}}
 .title-in{position:relative;width:min(80%,720px)}
 .title-in svg{width:100%;height:auto;display:block}
@@ -442,7 +439,6 @@ pre.code{background:var(--surface2);color:var(--ink);border:2px solid var(--line
 .jb-t.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .jb-art{position:relative;aspect-ratio:16/10;border-radius:8px;background:#1a1520 center/cover;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
 .jb-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.55))}
-.jb-art.act::before{content:"";position:absolute;inset:-40%;z-index:1;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.28) 0deg 3deg,transparent 3deg 12deg)}
 .jb-art.red::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse,transparent 30%,rgba(140,10,30,.65))}
 .jb-no{position:absolute;left:6px;top:4px;z-index:2;font-family:var(--display);font-size:20px;color:#fff;text-shadow:0 2px 3px #000}
 .jb-pl{position:absolute;right:6px;bottom:4px;z-index:2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(10,8,14,.75);color:var(--gilt2);font-size:12px;border:1px solid var(--gilt)}
@@ -768,6 +764,7 @@ pre.code{background:var(--surface2);color:var(--ink);border:2px solid var(--line
 @media (max-width:640px){.cb-tl,.cb-big .cb-tl{grid-template-columns:1fr 1fr}.cb-big h2{font-size:28px}}
 @media (max-width:420px){.cb-tl,.cb-big .cb-tl{grid-template-columns:1fr}}
 /*THEATER*/
+/*PAPER*/
 </style>
 </head>
 <body>
@@ -786,6 +783,7 @@ pre.code{background:var(--surface2);color:var(--ink);border:2px solid var(--line
       <button class="tbtn" id="tPapers" type="button" hidden>수상한 종이</button>
       <button class="tbtn" id="tTeacher" type="button">교사용</button>
       <button class="tbtn only-play" id="tHome" type="button">첫 화면으로</button>
+      <p class="credit">법정에서 하는 말은 상상해서 만들었고, 증거는 실제 사료를 바탕으로 했어요. 그림은 인공지능 도구로 그렸어요.</p>
     </div>
   </header>
 
@@ -795,7 +793,7 @@ pre.code{background:var(--surface2);color:var(--ink);border:2px solid var(--line
     <div class="layer grade"></div>
     <div class="layer glow"></div>
     <div class="layer vig"></div>
-    <div class="hud" id="hud"><span class="hud-l">재판부 신뢰 <span id="gaugeNum">5/5</span></span><div class="bells" id="bells"></div><span class="muk" id="muk" hidden title="똘방의 남은 메밀묵">🥣 <b>12</b></span></div>
+    <div class="hud" id="hud"><span class="hud-l">재판부 신뢰 <span id="gaugeNum">5/5</span></span><div class="bells" id="bells"></div><span class="muk" id="muk" hidden title="똘방의 남은 메밀묵"><img alt="메밀묵" id="mukPic"> <b>12</b></span></div>
     <div class="cards" id="cards" hidden></div>
     <div class="shadow" id="shadow" hidden></div>
     <div class="toast" id="toast" hidden></div>
@@ -808,7 +806,7 @@ pre.code{background:var(--surface2);color:var(--ink);border:2px solid var(--line
     <div class="flash" id="flash"></div>
     <div class="bang" id="bang">쾅!</div>
     <div class="gavel" id="gavel"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="10" y="30" width="62" height="34" rx="10" fill="#7a4a2a" stroke="#1a110b" stroke-width="5"/><rect x="18" y="30" width="8" height="34" fill="#d9a93f"/><rect x="56" y="30" width="8" height="34" fill="#d9a93f"/><rect x="38" y="60" width="12" height="54" rx="5" fill="#5a3720" stroke="#1a110b" stroke-width="4" transform="rotate(-40 44 60)"/></svg><span>땅! 땅! 땅!</span></div>
-    <div class="tc" id="tc"><div class="tc-band"><div class="tc-mainwrap"><svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14,56 C110,46 290,44 386,52" stroke="#2c4a86" stroke-width="58" stroke-linecap="round" fill="none"/><path d="M30,74 C140,68 260,70 360,72" stroke="#1d3466" stroke-width="10" stroke-linecap="round" fill="none" opacity=".7"/></svg><div class="tc-main" id="tcMain"></div></div><div class="tc-sub" id="tcSub"></div></div><button class="skip" id="tcSkip" type="button">건너뛰기</button></div>
+    <div class="tc" id="tc"><div class="tc-band"><div class="tc-mainwrap"><div class="tc-main" id="tcMain"></div></div><div class="tc-sub" id="tcSub"></div></div><button class="skip" id="tcSkip" type="button">건너뛰기</button></div>
     <div class="shout" id="shout"><div class="bub" id="shoutBub"></div><button class="skip" id="shoutSkip" type="button">건너뛰기</button></div>
     <div class="title" id="title"><div class="title-in" id="titleIn"></div></div>
   </div>
@@ -832,7 +830,6 @@ pre.code{background:var(--surface2);color:var(--ink);border:2px solid var(--line
 
   <section class="roles" id="roles" aria-label="역할 고르기"></section>
 
-  <p class="foot">※ 재판장, 검사, 변호인, 피고의 대사는 상상으로 만든 것입니다. 증거 카드는 실제 사료를 바탕으로 했고, 아직 고증 확인 전입니다. 인물·배경·증거 그림은 인공지능 그림 도구로 새로 그렸고, 음악과 효과음은 모두 이 페이지가 코드로 연주하는 창작물입니다.</p>
 </div>
 
 <div class="sheet" id="sheet" hidden><div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true"></div></div>
