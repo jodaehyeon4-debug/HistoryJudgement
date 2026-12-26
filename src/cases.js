@@ -231,7 +231,7 @@ async function presentFor(lead,ids,o){
   for(;;){
     S.expect=ids; if(o.allowUsed) S.allowUsed=true; const id=await pickEvidence(lead); S.expect=null; if(o.allowUsed) S.allowUsed=false;
     const ok=ids.includes(id); track('pick',{lead:lead,ev:id,ok:ok});
-    if(ok){ if(!o.quiet){ showEvidence(id); await say(ME(),'present',o.say?o.say(EV_BY_ID[id]):`‘${EV_BY_ID[id].title}’입니다!`); hideEvidence(); } if(!o.noGain) await gainTrust(); return id; }
+    if(ok){ if(!o.quiet){ showEvidence(id); await say(ME(),'present',o.say?o.say(EV_BY_ID[id]):`‘${EV_BY_ID[id].title}’입니다!`,{action:true}); hideEvidence(); } if(!o.noGain) await gainTrust(); return id; }
     const bad=EV_BY_ID[id]; miss++;
     if(bad&&bad.fake) await say('judge','stern','그 종이는 누가 썼는지 알 수 없소. 증거 수첩에서 [[확대해]] 보시오.');
     else if(bad&&bad.trap) await say('judge','stern',bad.trap);
@@ -248,7 +248,7 @@ async function presentPair(lead,a,b,o){
   const other=first===a?b:a;
   const second=await presentFor(`‘${EV_BY_ID[first].title}’${josa(EV_BY_ID[first].title,'과와')} 맞댈 두 번째 증거를 고르세요.`,[other],{quiet:true,noGain:true,allowUsed:true,hint:o.hint}); if(!second) return null;
   Music.sting('realize'); showEvidence(first); await wait(500); showEvidence(second);
-  await say(ME(),'present',o.say||`‘${EV_BY_ID[first].title}’${josa(EV_BY_ID[first].title,'과와')} ‘${EV_BY_ID[second].title}’${josa(EV_BY_ID[second].title,'을를')} 맞대 보면…!`); hideEvidence();
+  await say(ME(),'present',o.say||`‘${EV_BY_ID[first].title}’${josa(EV_BY_ID[first].title,'과와')} ‘${EV_BY_ID[second].title}’${josa(EV_BY_ID[second].title,'을를')} 맞대 보면…!`,{action:true}); hideEvidence();
   await gainTrust(); track('pair',{a:first,b:second}); return [first,second];
 }
 async function victim(who,lines,intro){

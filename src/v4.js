@@ -246,7 +246,7 @@ function judgeName(){ const s=(store.get('yj-sid')||'').trim(); return (s&&/[^\d
 function roleCard(){
   return new Promise(res=>{
     const X=XD(S.case), r=S.role||'pros', rn=ROLE_KO[r]||'검사';
-    openSheet(`<h2>오늘의 역할</h2><div class="rolecard r-${r}"><span class="rc-role">${rn}</span><p>너는 역사 법정의 <b>신참 법관</b>이에요. ${SEAT[r]}</p>${X.goal&&X.goal[r]?`<p class="rc-goal">${esc(X.goal[r])}</p>`:''}<small>${RULE_LINE[r]}</small></div>
+    openSheet(`<h2>오늘의 역할</h2><div class="rolecard r-${r}"><span class="rc-role">${rn}</span><p>너는 역사 법정의 <b>신참 법관</b>이에요. ${SEAT[r]}</p>${X.goal&&X.goal[r]?`<p class="rc-goal">${esc(X.goal[r])}</p>`:''}<small>${RULE_LINE[r]}</small><small>역사 인물이 법정에서 하는 말은 사료를 바탕으로 상상해서 만든 말이에요.</small></div>
       <div class="sheet-foot"><button class="abtn primary" type="button" id="sheetGo">재판 시작</button></div>`,false);
     $('#sheetGo').addEventListener('click',()=>{ closeSheet(); res(); });
   });

@@ -68,22 +68,34 @@ const dialogEl=$('#dialog'), nameEl=$('#name'), dtagEl=$('#dtag'), textEl=$('#te
 const controlsEl=$('#controls'), rolesEl=$('#roles'), sheetEl=$('#sheet'), sheetCard=$('#sheetCard');
 
 let curView=null;
+/* 법정 카메라: 검사석(왼쪽) · 증인석(가운데) · 변호인석(오른쪽) · 재판장석(위) 사이를 휙 돌려 보여 준다 */
+const COURT_AT={pros:[0,0],witness:[1,0],def:[2,0],judge:[1,-1]};
+const calm=()=>window.__yjFast||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function whipPan(from,to){
+  const a=COURT_AT[from], b=COURT_AT[to]; if(!a||!b||from===to||calm()||!sceneEl.animate) return null;
+  const old=stageEl.querySelector('.scene.ghost'); if(old) old.remove();
+  const dx=Math.sign(b[0]-a[0]), dy=dx?0:Math.sign(b[1]-a[1]), g=sceneEl.cloneNode(true); g.classList.add('ghost'); g.classList.remove('cut');
+  return ()=>{ sceneEl.after(g); const t={duration:300,easing:'cubic-bezier(.55,0,.2,1)'};
+    g.animate([{transform:'none',filter:'blur(0)'},{transform:`translate(${-dx*100}%,${-dy*100}%)`,filter:`blur(${dx?7:4}px)`}],Object.assign({fill:'forwards'},t)).onfinish=()=>g.remove();
+    sceneEl.animate([{transform:`translate(${dx*100}%,${dy*100}%)`,filter:`blur(${dx?7:4}px)`},{transform:'none',filter:'blur(0)'}],t); setTimeout(()=>g.remove(),500); };
+}
 function setPos(p){ charEl.style.left=p[0]; charEl.style.bottom=p[1]; charEl.style.height=p[2]; }
 function setView(_v,...rest){ if(_v!=='inv'){ const L=$('#npcl'); if(L) L.hidden=true; } return setView0(_v,...rest); }
 function setView0(view,who,expr,action){
   const key=action?'action:'+who:view;
   if(key!==curView){
+    const pan=action?null:whipPan(curView,key);
     curView=key; if(action) Music.sting('zoom');
     if(action){ bgEl.innerHTML=BG.action(ACTION_COL[who]||'#2b4478'); deskEl.innerHTML=''; setPos((ASSETS.sprites&&ASSETS.sprites[who])?['50%','-16%','108%']:['50%','-10%','116%']); sceneEl.classList.add('is-action'); }
     else { const V=VIEWS[view], AB=ASSETS.bg||{}, AD=ASSETS.desk||{}, bk=view==='def'?'pros':view;
       bgEl.innerHTML=AB[bk]?`<img class="bgimg${view==='def'?' flip':''}" src="${AB[bk]}" alt="">`:V.bg;
       deskEl.innerHTML=AD[bk]?`<div class="deskwrap d-${view}"><img class="deskimg${view==='pros'?' flip':''}" src="${AD[bk]}" alt=""></div>${view==='pros'||view==='def'?`<span class="dplate p-${view}">${view==='pros'?'검사':'변호인'}</span>`:''}`:V.desk;
       setPos((ASSETS.sprites&&ASSETS.sprites[who]&&V.posImg)||V.pos); sceneEl.classList.remove('is-action'); }
-    if(VIEWS[view]&&VIEWS[view].nochar){ charEl.innerHTML=''; charEl.dataset.key='none'; }
-    sceneEl.classList.remove('cut'); void sceneEl.offsetWidth; sceneEl.classList.add('cut');
+    if(!action&&VIEWS[view]&&VIEWS[view].nochar){ charEl.innerHTML=''; charEl.dataset.key='none'; }
+    if(pan){ sceneEl.classList.remove('cut'); pan(); } else { sceneEl.classList.remove('cut'); void sceneEl.offsetWidth; sceneEl.classList.add('cut'); }
   }
   const k=who+':'+expr;
-  if(VIEWS[view]&&VIEWS[view].nochar) return;
+  if(!action&&VIEWS[view]&&VIEWS[view].nochar) return;
   if(charEl.dataset.key!==k){ charEl.innerHTML=charView(who,CAST[who],expr); charEl.dataset.key=k; charEl.classList.toggle('break',expr==='breakdown'); }
 }
 function setName(who,tag){
@@ -95,7 +107,12 @@ function setName(who,tag){
 function segs(t){ const out=[]; String(t).split(/(\[\[.*?\]\])/).forEach(p=>{ if(!p) return; if(p.startsWith('[[')) out.push({t:Array.from(p.slice(2,-2)),kw:true}); else out.push({t:Array.from(p),kw:false}); }); return out; }
 function partial(sg,n){ let html='', left=n; for(const s of sg){ if(left<=0) break; const take=s.t.slice(0,left).join(''); left-=s.t.length; html+=s.kw?`<span class="kw">${esc(take)}</span>`:esc(take); } return html; }
 let typing=null, advanceResolver=null, skipCurrent=null;
+/* 극장 화면의 조사 장면: 할 말이 끝나면 대화창을 치워 그림 아래쪽도 살필 수 있게 한다 */
+let restTimer=null;
+function dlgWake(){ clearTimeout(restTimer); dialogEl.classList.remove('rest'); }
+function dlgRest(ms){ clearTimeout(restTimer); restTimer=setTimeout(()=>{ if(S.mode==='inv' && !typing && !advanceResolver) dialogEl.classList.add('rest'); },ms); }
 function typeText(text,who){
+  dlgWake();
   textEl.classList.toggle('thought',/^\s*[(（]/.test(String(text)));
   if(typing){ clearTimeout(typing.timer); const old=typing; typing=null; old.resolve(); }
   return new Promise(resolve=>{
@@ -118,7 +135,8 @@ function typeText(text,who){
 function onAdvance(){
   if(skipCurrent){ skipCurrent(); return; }
   if(typing){ typing.finish(); return; }
-  if(advanceResolver){ const r=advanceResolver; advanceResolver=null; r(); }
+  if(advanceResolver){ const r=advanceResolver; advanceResolver=null; r(); return; }
+  if(S.mode==='inv') dlgRest(0);
 }
 function logLine(who,text,o){
   S.hist=S.hist||[]; const t=plain(text); const e={n:NAMES[who]||'',t:t,c:(o&&o.testimony)?'testi':(/^\s*[(（]/.test(t)?'thought':'')};
@@ -138,13 +156,13 @@ function openHistory(back){
 }
 async function say(who,expr,text,opts){
   opts=opts||{}; logLine(who,text,opts); noteTerms(text);
-  if(opts.view!=='inv' && (opts.view||VIEW_OF[who])) setView(opts.view||VIEW_OF[who],who,expr,opts.action); setName(who,opts.tag);
+  if(opts.view!=='inv' && (opts.view||VIEW_OF[who])) setView(opts.view||((who==='daon'&&!/^\s*[(（]/.test(String(text)))?'judge':VIEW_OF[who]),who,expr,opts.action); setName(who,opts.tag);
   textEl.className='text'+(opts.testimony?' testimony':'');
   nextEl.hidden=true;
   await typeText(text,who);
   nextEl.hidden=false;
   await new Promise(r=>{ advanceResolver=r; });
-  nextEl.hidden=true;
+  nextEl.hidden=true; if(S.mode==='inv') dlgRest(60);
 }
 async function line(arr){ for(const x of arr) await say(x[0],x[1],x[2],x[3]); }
 
@@ -530,6 +548,7 @@ function goRoom(room,silent,how){
   invLoc=room; if(!room.miss&&invParent.miss) room.miss=invParent.miss;
   track('move',{to:id});
   stageEl.classList.toggle('meet',room.kind==='meet');
+  { const src=(ASSETS.bg||{})[room.bg||id]; if(src) document.body.style.setProperty('--side',`url("${src}")`); }
   curView='loc:'+id; deskEl.innerHTML=''; charEl.innerHTML=''; charEl.dataset.key='';
   preloadBG();
   if(silent||!from){ putBG(bgEl,room.bg||id); sceneEl.classList.remove('cut'); void sceneEl.offsetWidth; sceneEl.classList.add('cut'); }
@@ -544,7 +563,7 @@ function goRoom(room,silent,how){
       setTimeout(()=>{ const keep=inL.firstChild; bgEl.innerHTML=''; if(keep) bgEl.appendChild(keep); moving=false; $('#lens').hidden=false; placeLens(); renderNpcLayer(); },520); }
   }
   renderSpots(); renderInvBar();
-  if(!silent){ setName('guide',(invParent.rooms?invParent.name+' · '+room.name:invParent.name)+' · '+invParent.time); textEl.className='text'; nextEl.hidden=true; typeText(room.intro||invParent.intro,'player'); }
+  if(!silent){ setName('guide',(invParent.rooms?invParent.name+' · '+room.name:invParent.name)+' · '+invParent.time); textEl.className='text'; nextEl.hidden=true; typeText(room.intro||invParent.intro,'player').then(()=>dlgRest(2600)); }
 }
 /* 돋보기: 마우스·손가락·방향키로 움직이고, 누르거나 Enter·E로 조사한다. 단서는 화면에 표시되지 않는다. */
 const lens={x:50,y:55};
@@ -1030,8 +1049,8 @@ function caseTile(c,on,done){
 function renderRoles(){
   const DONE=new Set(loadEvents().filter(e=>e.kind==='case_end').map(e=>e.case));
   const C=CASES.find(c=>c.n===CASE_SEL)||CASES[0];
-  rolesEl.innerHTML=`<h2 class="roles-h">사건과 역할을 고르세요</h2>
-    <label class="sid-row">신참 법관 이름표 (번호나 별명) <input id="sidIn" type="text" maxlength="12" autocomplete="off" placeholder="예) 5반 12번" value="${esc(store.get('yj-sid')||'')}"> <small>이름은 쓰지 마세요. 선생님이 기록을 모을 때만 써요.</small></label>
+  rolesEl.innerHTML=`<div class="roles-top"><h2 class="roles-h">사건과 역할을 고르세요</h2>
+    <label class="sid-row">신참 법관 이름표 (번호나 별명) <input id="sidIn" type="text" maxlength="12" autocomplete="off" placeholder="예) 5반 12번" value="${esc(store.get('yj-sid')||'')}"> <small>이름은 쓰지 마세요. 선생님이 기록을 모을 때만 써요.</small></label></div>
     <div class="case-tabs" role="tablist">${CASES.map(c=>caseTile(c,c.n===C.n,DONE.has(c.n))).join('')}</div>
     <p class="roles-lead">${C.n===1?'사건 1은 검사 자리에서 해 볼 수 있어요.':C.lead||'사건 2부터는 변호인 자리도 열립니다. 같은 사건을 다른 자리에서 다시 해 보세요.'}</p>
     <div class="role-grid">${ROLES.map(r=>{ const ok=C.ready.includes(r.id), lockTxt=(C.locked&&C.locked[r.id])||'없는 자리'; return `<div class="role${ok?' ready':''}${C.main===r.id?' main':''}">${ok?(C.main===r.id?'<span class="lock main">기본</span>':''):`<span class="lock">${esc(lockTxt)}</span>`}<div class="role-pic" style="--glow:${r.glow}">${rolePic(r)}</div><h3>${r.name}<span>${r.who}</span></h3><p class="goal">${r.goal}</p><p class="how">${r.how}</p>${ok?storyButtons(r):`<button class="go" type="button" disabled>${C.locked&&C.locked[r.id]?esc(C.locked[r.id])+'이에요':'이 사건에는 없어요'}</button>`}</div>`; }).join('')}</div>`;
@@ -1054,7 +1073,7 @@ function backToRoles(){
   { const sub=document.querySelector('.brand span'); if(sub) sub.textContent='사료로 묻고, 증거로 판결한다'; }
   controlsEl.hidden=true,$('#pips')&&($('#pips').hidden=true); rolesEl.hidden=false; hideEvidence(); $('#invbar').hidden=true; $('#lens').hidden=true; stageEl.classList.remove('inv'); S.mode=null;
   setView('judge','judge','smile'); setName('guide'); textEl.className='text'; nextEl.hidden=true;
-  textEl.textContent='역할을 고르면 재판이 시작됩니다. 글상자를 누르면 다음 말로 넘어갑니다.';
+  textEl.textContent='';
   showTitle(); renderRoles();
 }
 
@@ -1062,6 +1081,16 @@ function backToRoles(){
 dialogEl.addEventListener('click',onAdvance);
 $('#shoutSkip').addEventListener('click',e=>{ e.stopPropagation(); if(skipCurrent) skipCurrent(); });
 $('#tcSkip').addEventListener('click',e=>{ e.stopPropagation(); if(skipCurrent) skipCurrent(); });
+{ const top=$('#top'), mb=$('#tMenu'), setMenu=on=>{ top.classList.toggle('open',on); mb.setAttribute('aria-expanded',on?'true':'false'); };
+  mb.addEventListener('click',e=>{ e.stopPropagation(); setMenu(!top.classList.contains('open')); });
+  document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#top')) setMenu(false); });
+  $('#more').addEventListener('click',e=>{ if(e.target.closest('#tJuke,#tWorkshop,#tPapers,#tTeacher,#tHome,#tFull')) setMenu(false); });
+  const fb=$('#tFull'), D=document, paint=()=>{ fb.textContent=D.fullscreenElement?'전체 화면 끄기':'전체 화면'; };
+  if(!D.documentElement.requestFullscreen) fb.hidden=true;
+  fb.addEventListener('click',()=>{ const p=D.fullscreenElement?D.exitFullscreen():D.documentElement.requestFullscreen(); if(p&&p.catch) p.catch(()=>toast('이 화면에서는 전체 화면을 켤 수 없어요')); });
+  D.addEventListener('fullscreenchange',paint);
+  $('#tHome').addEventListener('click',()=>{ openSheet(`<h2>첫 화면으로 갈까요?</h2><p class="lead">오늘 하던 곳은 사라지고, 다음에는 이 날의 처음부터 이어 할 수 있어요.</p><div class="sheet-foot"><button class="abtn" type="button" data-act="stay">계속 하기</button><button class="abtn primary" type="button" data-act="home">첫 화면으로</button></div>`,true);
+    sheetCard.querySelector('[data-act=stay]').addEventListener('click',closeSheet); sheetCard.querySelector('[data-act=home]').addEventListener('click',()=>location.reload()); }); }
 $('#tWorkshop').addEventListener('click',openWorkshop);
 $('#tTeacher').addEventListener('click',openTeacher);
 $('#tPapers').addEventListener('click',openPapers);
@@ -1129,7 +1158,8 @@ stageEl.addEventListener('pointerup',endDrag); stageEl.addEventListener('pointer
 (function dust(){ let h=''; for(let i=0;i<18;i++){ const l=(i*53)%100, t=40+(i*37)%60, d=8+(i*7)%9, dl=-(i*1.3)%12; h+=`<i style="left:${l}%;top:${t}%;animation-duration:${d}s;animation-delay:${dl}s"></i>`; } $('#dust').innerHTML=h; })();
 S.trust=bellsMax(); renderSound(); renderGauge(); renderRoles(); paintMuk(); paintPapersBtn();
 setView('judge','judge','smile'); setName('guide');
-textEl.textContent='아래에서 역할을 고르면 첫 재판이 열려요. 글상자를 누르면 다음 말로 넘어가요.';
+textEl.textContent='';
+{ const h=(ASSETS.bg||{}).lobby; if(h) document.body.style.setProperty('--hall',`url("${h}")`); }
 showTitle();
 
 if(location.hash==='#dbg') window.__dbg={setView:setView,setName:setName,titleCard:titleCard};

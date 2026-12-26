@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -34,10 +34,10 @@
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0f0e13; --surface:#1b1a22; --surface2:#24222c; --ink:#f1ebdf; --muted:#b0a690; --line:#3a3746;
-  --accent:#93b6ee; --accent-ink:#0d1320; --gold:#d9b25e;
-  --danger:#ff6b6b; --select:#5fd18c; --select-bg:#14301f; --ok:#93b6ee; --warn:#f0b44c;
-  --shadow:0 10px 30px rgba(0,0,0,.5);
+  --bg:#0c0a0f; --surface:#1c1720; --surface2:#28212c; --ink:#f6efe0; --muted:#bfb29a; --line:#4d4034;
+  --accent:#e6bb58; --accent-ink:#1a110b; --gold:#e6bb58;
+  --danger:#ff7a6b; --select:#5fd18c; --select-bg:#14301f; --ok:#e6bb58; --warn:#f0b44c;
+  --shadow:0 18px 50px rgba(0,0,0,.65);
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -232,7 +232,7 @@ button{font-family:inherit}
 .choices{display:grid;gap:10px}
 .choice{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface2);font-weight:700;line-height:1.5;color:var(--ink)}
 .choice:hover,.choice:focus-visible{border-color:var(--accent);outline:none}
-.choice .ck{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:14px}
+.choice .ck{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:14px}
 .vpart{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--surface2)}
 .vpart h3{margin:0 0 6px}
 /* 조사: 돋보기 */
@@ -767,20 +767,26 @@ pre.code{background:var(--surface2);color:var(--ink);border:2px solid var(--line
 .cb-big .cb-cnt,.cb-big .cb-paper,.cb-big .cb-hide,.cb-big .cb-vk li{font-size:15px}.cb-big .cb-cnt b,.cb-big .cb-paper b{font-size:19px}
 @media (max-width:640px){.cb-tl,.cb-big .cb-tl{grid-template-columns:1fr 1fr}.cb-big h2{font-size:28px}}
 @media (max-width:420px){.cb-tl,.cb-big .cb-tl{grid-template-columns:1fr}}
+/*THEATER*/
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
+  <header class="top" id="top">
     <div class="brand"><b>역사재판</b><span>사건 1 「백제는 왜 무너졌나」</span></div>
-    <div class="snd"><button class="tbtn" id="tSound" type="button" aria-pressed="true">소리 켬</button><input type="range" id="vol" min="0" max="100" step="5" aria-label="소리 크기"></div>
     <button class="tbtn" id="tRecord" type="button">증거 수첩</button>
     <button class="tbtn" id="tLog" type="button">대화 기록</button>
-    <button class="tbtn" id="tSpeed" type="button">글자 보통</button>
-    <button class="tbtn" id="tJuke" type="button">음악 듣기</button>
-    <button class="tbtn" id="tWorkshop" type="button">인물 갤러리</button>
-    <button class="tbtn" id="tPapers" type="button" hidden>수상한 종이</button>
-    <button class="tbtn" id="tTeacher" type="button">교사용</button>
+    <button class="tbtn tmenu" id="tMenu" type="button" aria-expanded="false">차림표</button>
+    <div class="more" id="more">
+      <div class="snd"><button class="tbtn" id="tSound" type="button" aria-pressed="true">소리 켬</button><input type="range" id="vol" min="0" max="100" step="5" aria-label="소리 크기"></div>
+      <button class="tbtn" id="tSpeed" type="button">글자 보통</button>
+      <button class="tbtn" id="tFull" type="button">전체 화면</button>
+      <button class="tbtn" id="tJuke" type="button">음악 듣기</button>
+      <button class="tbtn" id="tWorkshop" type="button">인물 갤러리</button>
+      <button class="tbtn" id="tPapers" type="button" hidden>수상한 종이</button>
+      <button class="tbtn" id="tTeacher" type="button">교사용</button>
+      <button class="tbtn only-play" id="tHome" type="button">첫 화면으로</button>
+    </div>
   </header>
 
   <div class="stage" id="stage" role="img" aria-label="역사 법정" data-mood="open">
